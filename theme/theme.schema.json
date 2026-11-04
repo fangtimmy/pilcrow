@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/flow-doc-template/theme.schema.json",
+  "title": "Flow Doc Template theme",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "name",
+    "version",
+    "page",
+    "colors",
+    "fontFamilies",
+    "fontRoles",
+    "typography",
+    "docx"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "const": 1
+    },
+    "page": {
+      "$ref": "#/$defs/page"
+    },
+    "colors": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[0-9A-Fa-f]{6}$"
+      }
+    },
+    "fontFamilies": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/fontFamily"
+      }
+    },
+    "fontRoles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/fontRole"
+      }
+    },
+    "typography": {
+      "type": "object",
+      "required": [
+        "title",
+        "subtitle",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "body",
+        "list",
+        "quote",
+        "inlineCode",
+        "codeBlock",
+        "table",
+        "caption",
+        "link",
+        "rule",
+        "image",
+        "math"
+      ],
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "docx": {
+      "$ref": "#/$defs/docx"
+    }
+  },
+  "$defs": {
+    "positiveNumber": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "nonNegativeNumber": {
+      "type": "number",
+      "minimum": 0
+    },
+    "alignment": {
+      "enum": [
+        "left",
+        "center",
+        "justify"
+      ]
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size",
+        "widthMm",
+        "heightMm",
+        "marginsMm"
+      ],
+      "properties": {
+        "size": {
+          "const": "A4"
+        },
+        "widthMm": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "heightMm": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "marginsMm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "properties": {
+            "top": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            },
+            "right": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            },
+            "bottom": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            },
+            "left": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            }
+          }
+        }
+      }
+    },
+    "fontFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "required",
+        "fontconfigNames",
+        "typstNames",
+        "cssStack",
+        "typstStack",
+        "docxName"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "fontconfigNames": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "typstNames": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cssStack": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "typstStack": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cssAlias": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cssFaces": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/fontFace"
+          }
+        },
+        "docxName": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "fontFace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weight",
+        "style",
+        "postScriptName",
+        "sources"
+      ],
+      "properties": {
+        "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "style": {
+          "enum": [
+            "normal",
+            "italic"
+          ]
+        },
+        "postScriptName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "fontRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "latin",
+        "cjk",
+        "generic"
+      ],
+      "properties": {
+        "latin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cjk": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generic": {
+          "enum": [
+            "serif",
+            "sans-serif",
+            "monospace"
+          ]
+        }
+      }
+    },
+    "docx": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "styleIds",
+        "captionPlacement",
+        "mathSupport"
+      ],
+      "properties": {
+        "language": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "latin",
+            "eastAsia"
+          ],
+          "properties": {
+            "latin": {
+              "type": "string"
+            },
+            "eastAsia": {
+              "type": "string"
+            }
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "captionPlacement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "table",
+            "figure"
+          ],
+          "properties": {
+            "table": {
+              "enum": [
+                "above"
+              ]
+            },
+            "figure": {
+              "enum": [
+                "below"
+              ]
+            }
+          }
+        },
+        "mathSupport": {
+          "enum": [
+            "best-effort",
+            "unsupported"
+          ]
+        }
+      }
+    }
+  }
+}

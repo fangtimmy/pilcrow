@@ -1,0 +1,287 @@
+import { cp, copyFile, mkdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { basename, dirname, extname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium } from "playwright-core";
+import katex from "katex";
+import MarkdownIt, { type MarkdownIt as MarkdownItInstance } from "markdown-it";
+import texmath from "markdown-it-texmath";
+import { parse as parseYaml } from "yaml";
+
+const PROJECT_ROOT = resolve(import.meta.dir, "../../..");
+const require = createRequire(import.meta.url);
+const KATEX_CSS_PATH = require.resolve("katex/dist/katex.min.css");
+const KATEX_DIST_DIR = dirname(KATEX_CSS_PATH);
+
+interface Frontmatter {
+  title?: string;
+  subtitle?: string;
+  author?: string;
+  date?: string;
+  lang?: string;
+}
+
+export interface MarkdownBuildOptions {
+  htmlOnly?: boolean;
+  chromePath?: string;
+}
+
+export interface MarkdownBuildResult {
+  htmlPath: string;
+  pdfPath?: string;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function metadataString(value: unknown): string | undefined {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString().slice(0, 10);
+  }
+  if (Array.isArray(value)) {
+    const items = value.map(metadataString).filter((item): item is string => Boolean(item));
+    return items.length > 0 ? items.join("、") : undefined;
+  }
+  return undefined;
+}
+
+function splitFrontmatter(source: string): {
+  frontmatter: Frontmatter;
+  markdown: string;
+} {
+  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!match) {
+    return { frontmatter: {}, markdown: source };
+  }
+
+  const parsed = parseYaml(match[1] ?? "");
+  if (parsed !== null && (typeof parsed !== "object" || Array.isArray(parsed))) {
+    throw new Error("Markdown frontmatter must be a YAML mapping");
+  }
+
+  const data = (parsed ?? {}) as Record<string, unknown>;
+  return {
+    frontmatter: {
+      title: metadataString(data.title),
+      subtitle: metadataString(data.subtitle),
+      author: metadataString(data.author),
+      date: metadataString(data.date),
+      lang: metadataString(data.lang),
+    },
+    markdown: source.slice(match[0].length),
+  };
+}
+
+function isExternalUrl(value: string): boolean {
+  return (
+    value.startsWith("#") ||
+    value.startsWith("//") ||
+    /^[A-Za-z][A-Za-z0-9+.-]*:/.test(value)
+  );
+}
+
+function rewriteRelativeUrls(html: string, sourceDir: string): string {
+  return html.replace(
+    /\b(src|href)=(["'])(.*?)\2/gi,
+    (match, attribute: string, quote: string, value: string) => {
+      if (!value || isExternalUrl(value)) {
+        return match;
+      }
+      const fileUrl = pathToFileURL(resolve(sourceDir, value)).href;
+      return `${attribute}=${quote}${fileUrl}${quote}`;
+    },
+  );
+}
+
+function createMarkdownRenderer(): MarkdownItInstance {
+  const markdown = new MarkdownIt({
+    html: true,
+    linkify: true,
+    typographer: false,
+    breaks: false,
+  });
+
+  markdown.use(texmath, {
+    engine: katex,
+    delimiters: "dollars",
+    katexOptions: {
+      throwOnError: true,
+      strict: "warn",
+    },
+  });
+
+  return markdown;
+}
+
+async function readStyles(): Promise<string> {
+  const paths = [
+    join(PROJECT_ROOT, "theme", "generated", "theme.css"),
+    join(import.meta.dir, "..", "styles", "base.css"),
+    join(import.meta.dir, "..", "styles", "screen.css"),
+    join(import.meta.dir, "..", "styles", "print.css"),
+  ];
+  const parts = await Promise.all(paths.map((path) => Bun.file(path).text()));
+  return parts.join("\n");
+}
+
+function renderDocumentHtml(options: {
+  bodyHtml: string;
+  frontmatter: Frontmatter;
+  fallbackTitle: string;
+  styles: string;
+}): string {
+  const lang = options.frontmatter.lang ?? "zh-CN";
+  const title = options.frontmatter.title ?? options.fallbackTitle;
+  const meta = [options.frontmatter.author, options.frontmatter.date]
+    .filter((value): value is string => Boolean(value))
+    .join(" · ");
+
+  return `<!doctype html>
+<html lang="${escapeHtml(lang)}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="flow-doc-template">
+  <title>${escapeHtml(title)}</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <style>
+${options.styles}
+  </style>
+</head>
+<body>
+  <main class="document">
+    <header class="doc-header">
+      <h1 class="doc-title">${escapeHtml(title)}</h1>
+      ${options.frontmatter.subtitle ? `<p class="doc-subtitle">${escapeHtml(options.frontmatter.subtitle)}</p>` : ""}
+      ${meta ? `<p class="doc-meta">${escapeHtml(meta)}</p>` : ""}
+    </header>
+    <article class="content">
+${options.bodyHtml}
+    </article>
+  </main>
+</body>
+</html>
+`;
+}
+
+async function copyKatexAssets(outputDir: string): Promise<void> {
+  const targetDir = join(outputDir, "assets", "katex");
+  await mkdir(targetDir, { recursive: true });
+  await copyFile(KATEX_CSS_PATH, join(targetDir, "katex.min.css"));
+  await cp(join(KATEX_DIST_DIR, "fonts"), join(targetDir, "fonts"), {
+    recursive: true,
+    force: true,
+  });
+}
+
+function findChrome(chromePath?: string): string {
+  const candidates = [
+    chromePath,
+    process.env.CHROME_PATH,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+  ].filter((candidate): candidate is string => Boolean(candidate));
+
+  for (const candidate of candidates) {
+    if (Bun.file(candidate).size > 0) {
+      return candidate;
+    }
+  }
+
+  throw new Error(
+    "Chrome executable not found. Set CHROME_PATH or pass --chrome <path>.",
+  );
+}
+
+async function renderPdf(htmlPath: string, pdfPath: string, chromePath?: string): Promise<void> {
+  const executablePath = findChrome(chromePath);
+  const browser = await chromium.launch({
+    executablePath,
+    headless: true,
+    args: ["--allow-file-access-from-files"],
+  });
+
+  try {
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "networkidle" });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all(
+        [...document.images].map((image) => {
+          if (image.complete) {
+            return Promise.resolve();
+          }
+          return new Promise<void>((resolveImage, rejectImage) => {
+            image.addEventListener("load", () => resolveImage(), { once: true });
+            image.addEventListener(
+              "error",
+              () => rejectImage(new Error(`Failed to load image: ${image.src}`)),
+              { once: true },
+            );
+          });
+        }),
+      );
+    });
+
+    await page.pdf({
+      path: pdfPath,
+      format: "A4",
+      printBackground: true,
+      preferCSSPageSize: true,
+      margin: {
+        top: "0",
+        right: "0",
+        bottom: "0",
+        left: "0",
+      },
+    });
+  } finally {
+    await browser.close();
+  }
+}
+
+export async function buildMarkdownDocument(
+  inputPath: string,
+  outputBase: string,
+  options: MarkdownBuildOptions = {},
+): Promise<MarkdownBuildResult> {
+  const absoluteInput = resolve(inputPath);
+  const absoluteOutputBase = resolve(outputBase);
+  const source = await Bun.file(absoluteInput).text();
+  const { frontmatter, markdown } = splitFrontmatter(source);
+  const markdownRenderer = createMarkdownRenderer();
+  const bodyHtml = rewriteRelativeUrls(
+    markdownRenderer.render(markdown),
+    dirname(absoluteInput),
+  );
+  const styles = await readStyles();
+  const fallbackTitle = basename(absoluteInput, extname(absoluteInput));
+  const html = renderDocumentHtml({
+    bodyHtml,
+    frontmatter,
+    fallbackTitle,
+    styles,
+  });
+
+  const htmlPath = `${absoluteOutputBase}.html`;
+  const pdfPath = `${absoluteOutputBase}.pdf`;
+  await mkdir(dirname(htmlPath), { recursive: true });
+  await copyKatexAssets(dirname(htmlPath));
+  await Bun.write(htmlPath, html);
+
+  if (options.htmlOnly) {
+    return { htmlPath };
+  }
+
+  await renderPdf(htmlPath, pdfPath, options.chromePath);
+  return { htmlPath, pdfPath };
+}

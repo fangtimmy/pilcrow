@@ -1,0 +1,49 @@
+# TypeScript DOCX
+
+`docx` 实现的流式 DOCX builder。它读取
+`theme/generated/docx-theme.json`，与 Python 版本共享页面、字体、字号、间距和
+样式 ID。
+
+## 构建样张
+
+```bash
+bun run specimen:docx-typescript
+```
+
+生成：
+
+```text
+specimens/output/specimen-docx-typescript.docx
+specimens/output/specimen-docx-typescript.pdf
+```
+
+## 构建自己的文档
+
+创建 `.ts` 文件，导出一个同步或异步的 `buildDocument(document)`：
+
+```ts
+import { DocumentBuilder, InlineMath, Text } from "./src/builder";
+
+export function buildDocument(document: DocumentBuilder): void {
+  document.addTitleBlock("文档标题", undefined, "Author", "2026-11-03");
+  document.addHeading(1, "1 章节");
+  document.addBody([
+    new Text("正文与行内公式 "),
+    new InlineMath("E = mc^2"),
+    new Text("。"),
+  ]);
+}
+```
+
+然后运行：
+
+```bash
+bun run renderers/docx-typescript/build.ts my-document.ts output.docx --pdf
+```
+
+公式通过 `docx/math` 的原生 LaTeX 转 OMML 能力生成，不依赖 Word 公式编辑器。
+PDF 由 LibreOffice headless 转换。
+
+正文使用 315 twips 固定行距，对应 15.75pt 基线。图片和独立公式段落局部使用
+自动行距。内容代码中的普通 `TextRun` 不写 `bold: false`，否则会覆盖命名标题
+样式的粗体。

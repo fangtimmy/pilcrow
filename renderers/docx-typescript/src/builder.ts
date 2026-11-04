@@ -1,0 +1,641 @@
+import { readFile } from "node:fs/promises";
+import { basename, extname, resolve } from "node:path";
+import {
+  AlignmentType,
+  BorderStyle,
+  Document,
+  ExternalHyperlink,
+  ImageRun,
+  LevelFormat,
+  LevelSuffix,
+  LineRuleType,
+  Math,
+  Packer,
+  Paragraph,
+  Table,
+  TableCell,
+  TableRow,
+  TextRun,
+  UnderlineType,
+  WidthType,
+  type IBorderOptions,
+  type IBordersOptions,
+  type ICharacterStyleOptions,
+  type ILevelsOptions,
+  type INumberingOptions,
+  type IParagraphStyleOptions,
+  type IRunStylePropertiesOptions,
+  type IStylesOptions,
+} from "docx";
+import { latexToMath } from "docx/math";
+import { imageSize } from "image-size";
+
+import {
+  type DocxStyleSpec,
+  type DocxTheme,
+  loadTheme,
+  twipsToPt,
+} from "./theme";
+
+export class Text {
+  constructor(
+    public readonly value: string,
+    public readonly bold = false,
+    public readonly italic = false,
+  ) {}
+}
+
+export class InlineCode {
+  constructor(public readonly value: string) {}
+}
+
+export class Link {
+  constructor(
+    public readonly value: string,
+    public readonly url: string,
+  ) {}
+}
+
+export class InlineMath {
+  constructor(public readonly latex: string) {}
+}
+
+export type InlinePart = Text | InlineCode | Link | InlineMath;
+export type InlineContent = string | readonly InlinePart[];
+type Block = Paragraph | Table;
+
+type RunOverrides = {
+  bold?: boolean;
+};
+
+const ALIGNMENTS = {
+  left: AlignmentType.LEFT,
+  center: AlignmentType.CENTER,
+  both: AlignmentType.BOTH,
+} as const;
+
+function hexColor(value: string): string {
+  return value.replace(/^#/, "").toUpperCase();
+}
+
+function fontAttributes(fonts: DocxTheme["documentDefaults"]["fonts"]) {
+  return {
+    ascii: fonts.latin,
+    hAnsi: fonts.latin,
+    eastAsia: fonts.eastAsia,
+    cs: fonts.latin,
+  };
+}
+
+function border(
+  value: { sizeEighthsPt: number; color: string },
+  space = 0,
+): IBorderOptions {
+  return {
+    style: BorderStyle.SINGLE,
+    size: value.sizeEighthsPt,
+    color: hexColor(value.color),
+    space,
+  };
+}
+
+function runProperties(
+  theme: DocxTheme,
+  spec: DocxStyleSpec,
+): IRunStylePropertiesOptions {
+  return {
+    font: fontAttributes(spec.fonts ?? theme.documentDefaults.fonts),
+    bold: spec.bold ?? false,
+    boldComplexScript: spec.bold ?? false,
+    italics: false,
+    color: hexColor(spec.color ?? theme.documentDefaults.color),
+    language: {
+      value: theme.documentDefaults.language.latin,
+      eastAsia: theme.documentDefaults.language.eastAsia,
+    },
+    ...(spec.sizeHalfPoints !== undefined ? { size: spec.sizeHalfPoints } : {}),
+    ...(spec.underline
+      ? {
+          underline: {
+            type: UnderlineType.SINGLE,
+            color: hexColor(theme.documentDefaults.color),
+          },
+        }
+      : {}),
+  };
+}
+
+function paragraphProperties(
+  theme: DocxTheme,
+  spec: DocxStyleSpec,
+  outlineLevel?: number,
+): IParagraphStyleOptions["paragraph"] {
+  const indent = {
+    firstLine: spec.firstLineIndentTwips ?? 0,
+    ...(spec.leftIndentTwips !== undefined
+      ? { left: spec.leftIndentTwips }
+      : {}),
+    ...(spec.rightIndentTwips !== undefined
+      ? { right: spec.rightIndentTwips }
+      : {}),
+  };
+  const borders: IBordersOptions | undefined = spec.border
+    ? (() => {
+        const result: Record<string, IBorderOptions> = {};
+        const space = globalThis.Math.round(
+          twipsToPt(spec.paddingLeftTwips ?? theme.table.cellPaddingTwips),
+        );
+        const sides =
+          spec.border.side === "all"
+            ? (["top", "bottom", "left", "right"] as const)
+            : ([spec.border.side] as const);
+        for (const side of sides) {
+          result[side] = border(spec.border, space);
+        }
+        return result;
+      })()
+    : undefined;
+
+  return {
+    alignment: ALIGNMENTS[spec.alignment ?? "left"],
+    spacing: {
+      before: spec.spaceBeforeTwips ?? 0,
+      after: spec.spaceAfterTwips ?? 0,
+      line: spec.lineSpacing?.exactTwips ?? 240,
+      lineRule: LineRuleType.EXACT,
+    },
+    indent,
+    keepNext: spec.keepNext ?? false,
+    ...(outlineLevel !== undefined ? { outlineLevel } : {}),
+    ...(borders ? { border: borders } : {}),
+  };
+}
+
+function createStyles(theme: DocxTheme): IStylesOptions {
+  const paragraphStyles: IParagraphStyleOptions[] = [];
+  const characterStyles: ICharacterStyleOptions[] = [];
+  const outlineLevels: Record<string, number> = {
+    h1: 0,
+    h2: 1,
+    h3: 2,
+    h4: 3,
+  };
+  const headingIds = new Set(
+    Object.keys(outlineLevels)
+      .map((key) => theme.styles[key]?.styleId)
+      .filter((id): id is string => id !== undefined),
+  );
+
+  for (const spec of Object.values(theme.styles)) {
+    if (spec.type === "character") {
+      characterStyles.push({
+        id: spec.styleId,
+        name: spec.name,
+        run: runProperties(theme, spec),
+      });
+      continue;
+    }
+
+    const outlineKey = Object.entries(theme.styles).find(
+      ([, candidate]) => candidate.styleId === spec.styleId,
+    )?.[0];
+    paragraphStyles.push({
+      id: spec.styleId,
+      name: spec.name,
+      basedOn: spec.styleId === "Normal" ? undefined : "Normal",
+      next: headingIds.has(spec.styleId) || spec.styleId === "Title" ? "Normal" : undefined,
+      quickFormat: true,
+      paragraph: paragraphProperties(
+        theme,
+        spec,
+        outlineKey ? outlineLevels[outlineKey] : undefined,
+      ),
+      run: runProperties(theme, spec),
+    });
+  }
+
+  return {
+    default: {
+      document: {
+        run: {
+          font: fontAttributes(theme.documentDefaults.fonts),
+          size: theme.documentDefaults.sizeHalfPoints,
+          color: hexColor(theme.documentDefaults.color),
+          language: {
+            value: theme.documentDefaults.language.latin,
+            eastAsia: theme.documentDefaults.language.eastAsia,
+          },
+        },
+      },
+    },
+    paragraphStyles,
+    characterStyles,
+  };
+}
+
+function createNumbering(theme: DocxTheme): INumberingOptions {
+  const list = theme.styles.list!;
+  const levels = (kind: "bullet" | "ordered"): ILevelsOptions[] =>
+    Array.from({ length: 9 }, (_, level) => ({
+      level,
+      format:
+        kind === "bullet" ? LevelFormat.BULLET : LevelFormat.DECIMAL,
+      text:
+        kind === "bullet"
+          ? "•"
+          : `${Array.from({ length: level + 1 }, (_, index) => `%${index + 1}`).join(".")}.`,
+      alignment: AlignmentType.START,
+      suffix: LevelSuffix.TAB,
+      style: {
+        run: runProperties(theme, list),
+        paragraph: {
+          indent: {
+            left: 420 * (level + 1),
+            hanging: 240,
+          },
+        },
+      },
+    }));
+
+  return {
+    config: [
+      { reference: "flow-bullet", levels: levels("bullet") },
+      { reference: "flow-ordered", levels: levels("ordered") },
+    ],
+  };
+}
+
+export class DocumentBuilder {
+  readonly theme: DocxTheme;
+  readonly contentWidthPt: number;
+  private readonly children: Block[] = [];
+  private listSequence = 0;
+  private documentTitle = "";
+  private documentAuthor = "";
+  private documentDescription = "";
+
+  private constructor(theme: DocxTheme) {
+    this.theme = theme;
+    const page = theme.page;
+    this.contentWidthPt = twipsToPt(
+      page.widthTwips - page.marginsTwips.left - page.marginsTwips.right,
+    );
+  }
+
+  static async create(themePath?: string): Promise<DocumentBuilder> {
+    return new DocumentBuilder(await loadTheme(themePath));
+  }
+
+  private styleId(name: string): string {
+    const id = this.theme.styleIds[name];
+    if (!id) {
+      throw new Error(`Missing DOCX style ID: ${name}`);
+    }
+    return id;
+  }
+
+  private inlineChildren(
+    content: InlineContent,
+    overrides: RunOverrides = {},
+  ): (TextRun | ExternalHyperlink | Math)[] {
+    const parts = typeof content === "string" ? [new Text(content)] : content;
+    return parts.map((part) => {
+      if (part instanceof Text) {
+        return new TextRun({
+          text: part.value,
+          ...(overrides.bold || part.bold ? { bold: true } : {}),
+          ...(part.italic ? { italics: true } : {}),
+        });
+      }
+      if (part instanceof InlineCode) {
+        return new TextRun({
+          text: part.value,
+          style: this.styleId("inlineCode"),
+          ...(overrides.bold ? { bold: true } : {}),
+        });
+      }
+      if (part instanceof Link) {
+        return new ExternalHyperlink({
+          link: part.url,
+          children: [
+            new TextRun({
+              text: part.value,
+              style: this.styleId("link"),
+              ...(overrides.bold ? { bold: true } : {}),
+            }),
+          ],
+        });
+      }
+      if (part instanceof InlineMath) {
+        return new Math({ children: latexToMath(part.latex) });
+      }
+      throw new TypeError(`Unsupported inline part: ${String(part)}`);
+    });
+  }
+
+  private pushParagraph(
+    styleId: string,
+    content?: InlineContent,
+    options: {
+      alignment?: (typeof AlignmentType)[keyof typeof AlignmentType];
+      spacing?: {
+        before?: number;
+        after?: number;
+        line?: number;
+        lineRule?: (typeof LineRuleType)[keyof typeof LineRuleType];
+      };
+      keepNext?: boolean;
+      includeIfEmpty?: boolean;
+      overrides?: RunOverrides;
+    } = {},
+  ): Paragraph {
+    const paragraph = new Paragraph({
+      style: styleId,
+      alignment: options.alignment,
+      spacing: options.spacing,
+      keepNext: options.keepNext,
+      includeIfEmpty: options.includeIfEmpty,
+      children: content === undefined
+        ? []
+        : this.inlineChildren(content, options.overrides),
+    });
+    this.children.push(paragraph);
+    return paragraph;
+  }
+
+  addParagraph(
+    content?: InlineContent,
+    styleId?: string,
+  ): Paragraph {
+    return this.pushParagraph(styleId ?? this.styleId("body"), content);
+  }
+
+  addBody(content: InlineContent): Paragraph {
+    return this.pushParagraph(this.styleId("body"), content);
+  }
+
+  addTitleBlock(
+    title: string,
+    subtitle?: string,
+    author?: string,
+    date?: string,
+  ): void {
+    this.documentTitle = title;
+    this.documentAuthor = author ?? "";
+    this.pushParagraph(this.styleId("title"), title);
+    if (subtitle) {
+      this.pushParagraph(this.styleId("subtitle"), subtitle);
+    }
+    const metadata = [author, date].filter(Boolean).join(" · ");
+    if (metadata) {
+      this.pushParagraph(this.styleId("meta"), metadata);
+    }
+  }
+
+  addHeading(level: number, text: string): Paragraph {
+    if (![1, 2, 3, 4].includes(level)) {
+      throw new Error("Only heading levels 1 through 4 are supported.");
+    }
+    return this.pushParagraph(this.styleId(`h${level}`), text);
+  }
+
+  addQuote(content: InlineContent): Paragraph {
+    return this.pushParagraph(this.styleId("quote"), content);
+  }
+
+  addList(
+    items: readonly (readonly [number, InlineContent])[],
+    ordered = false,
+  ): void {
+    const reference = ordered ? "flow-ordered" : "flow-bullet";
+    const instance = ++this.listSequence;
+    for (const [level, content] of items) {
+      this.children.push(
+        new Paragraph({
+          style: this.styleId("list"),
+          numbering: { reference, level, instance },
+          children: this.inlineChildren(content),
+        }),
+      );
+    }
+  }
+
+  addBulletList(items: readonly InlineContent[]): void {
+    this.addList(items.map((item) => [0, item] as const), false);
+  }
+
+  addNumberedList(items: readonly InlineContent[]): void {
+    this.addList(items.map((item) => [0, item] as const), true);
+  }
+
+  addCodeBlock(code: string): void {
+    const runs = code.replace(/\n$/, "").split("\n").map(
+      (line, index) =>
+        new TextRun({
+          text: line,
+          break: index === 0 ? 0 : 1,
+          noProof: true,
+        }),
+    );
+    const codeTheme = this.theme.codeBlock;
+    const codeBorder = {
+      sizeEighthsPt: codeTheme.borderSizeEighthsPt,
+      color: codeTheme.borderColor,
+    };
+    const cellMargins = {
+      top: codeTheme.paddingTopTwips,
+      right: codeTheme.paddingRightTwips,
+      bottom: codeTheme.paddingBottomTwips,
+      left: codeTheme.paddingLeftTwips,
+    };
+    this.children.push(
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        alignment: AlignmentType.CENTER,
+        borders: {
+          top: border(codeBorder),
+          bottom: border(codeBorder),
+          left: border(codeBorder),
+          right: border(codeBorder),
+          insideHorizontal: { style: BorderStyle.NIL },
+          insideVertical: { style: BorderStyle.NIL },
+        },
+        rows: [
+          new TableRow({
+            children: [
+              new TableCell({
+                margins: cellMargins,
+                children: [
+                  new Paragraph({
+                    style: this.styleId("codeBlock"),
+                    children: runs,
+                  }),
+                ],
+              }),
+            ],
+          }),
+        ],
+      }),
+    );
+  }
+
+  async addFigure(
+    path: string,
+    caption: InlineContent,
+    widthMm?: number,
+  ): Promise<void> {
+    const imagePath = resolve(path);
+    const data = await readFile(imagePath);
+    const dimensions = imageSize(data);
+    if (!dimensions.width || !dimensions.height) {
+      throw new Error(`Could not read image dimensions: ${imagePath}`);
+    }
+
+    const extension = extname(imagePath).toLowerCase();
+    const type = extension === ".jpeg" ? "jpg" : extension.slice(1);
+    if (!["png", "jpg", "gif", "bmp"].includes(type)) {
+      throw new Error(`Unsupported DOCX image type: ${extension}`);
+    }
+
+    const widthPt = widthMm ? widthMm * (72 / 25.4) : this.contentWidthPt;
+    const widthPx = widthPt * (96 / 72);
+    const heightPx = widthPx * (dimensions.height / dimensions.width);
+    this.children.push(
+      new Paragraph({
+        style: this.styleId("figure"),
+        alignment: AlignmentType.CENTER,
+        spacing: { line: 240, lineRule: LineRuleType.AUTO },
+        children: [
+          new ImageRun({
+            type: type as "png" | "jpg" | "gif" | "bmp",
+            data,
+            transformation: { width: widthPx, height: heightPx },
+            altText: {
+              name: basename(imagePath),
+              title: basename(imagePath),
+              description: basename(imagePath),
+            },
+          }),
+        ],
+      }),
+    );
+    this.pushParagraph(this.styleId("figureCaption"), caption);
+  }
+
+  addTable(
+    caption: InlineContent | undefined,
+    headers: readonly InlineContent[],
+    rows: readonly (readonly InlineContent[])[],
+  ): void {
+    if (caption !== undefined) {
+      this.pushParagraph(this.styleId("tableCaption"), caption);
+    }
+
+    const tableTheme = this.theme.table;
+    const margins = {
+      top: tableTheme.cellPaddingTwips,
+      right: tableTheme.cellPaddingTwips,
+      bottom: tableTheme.cellPaddingTwips,
+      left: tableTheme.cellPaddingTwips,
+    };
+    const cellParagraph = (content: InlineContent, bold = false) =>
+      new Paragraph({
+        style: this.styleId("table"),
+        spacing: { before: 0, after: 0 },
+        children: this.inlineChildren(content, { bold }),
+      });
+
+    const headerRow = new TableRow({
+      tableHeader: true,
+      cantSplit: true,
+      children: headers.map(
+        (content) =>
+          new TableCell({
+            children: [cellParagraph(content, tableTheme.headerBold)],
+            verticalAlign: "top",
+            borders: {
+              bottom: border(tableTheme.borderHeader),
+            },
+          }),
+      ),
+    });
+    const dataRows = rows.map(
+      (row) =>
+        new TableRow({
+          cantSplit: true,
+          children: row.map(
+            (content) =>
+              new TableCell({
+                children: [cellParagraph(content)],
+                verticalAlign: "top",
+              }),
+          ),
+        }),
+    );
+
+    this.children.push(
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        alignment: AlignmentType.CENTER,
+        margins,
+        borders: {
+          top: border(tableTheme.borderTop),
+          bottom: border(tableTheme.borderBottom),
+          left: { style: BorderStyle.NIL },
+          right: { style: BorderStyle.NIL },
+          insideHorizontal: { style: BorderStyle.NIL },
+          insideVertical: { style: BorderStyle.NIL },
+        },
+        rows: [headerRow, ...dataRows],
+      }),
+    );
+  }
+
+  addDisplayMath(latex: string): void {
+    this.children.push(new Paragraph({
+      style: this.styleId("math"),
+      alignment: AlignmentType.CENTER,
+      spacing: { line: 240, lineRule: LineRuleType.AUTO },
+      children: [new Math({ children: latexToMath(latex) })],
+    }));
+  }
+
+  addRule(): void {
+    this.pushParagraph(this.styleId("rule"), undefined, {
+      includeIfEmpty: true,
+    });
+  }
+
+  async save(path: string): Promise<string> {
+    const output = resolve(path);
+    const page = this.theme.page;
+    const document = new Document({
+      title: this.documentTitle,
+      creator: this.documentAuthor,
+      description: this.documentDescription,
+      styles: createStyles(this.theme),
+      numbering: createNumbering(this.theme),
+      sections: [
+        {
+          properties: {
+            page: {
+              size: {
+                width: page.widthTwips,
+                height: page.heightTwips,
+              },
+              margin: {
+                top: page.marginsTwips.top,
+                right: page.marginsTwips.right,
+                bottom: page.marginsTwips.bottom,
+                left: page.marginsTwips.left,
+              },
+            },
+          },
+          children: this.children,
+        },
+      ],
+    });
+    await Bun.write(output, await Packer.toBuffer(document));
+    return output;
+  }
+}

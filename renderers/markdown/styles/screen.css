@@ -1,0 +1,32 @@
+@media screen {
+  html {
+    background: #e8e8e8;
+  }
+
+  body {
+    padding: 24px 0;
+  }
+
+  .document {
+    width: var(--fd-page-width);
+    min-height: var(--fd-page-height);
+    margin: 0 auto;
+    padding: var(--fd-page-margin-top) var(--fd-page-margin-right)
+      var(--fd-page-margin-bottom) var(--fd-page-margin-left);
+    border: 1px solid var(--fd-color-code-border);
+  }
+}
+
+@media screen and (max-width: 860px) {
+  body {
+    padding: 0;
+  }
+
+  .document {
+    width: 100%;
+    min-height: auto;
+    padding: 24px;
+    border-right: 0;
+    border-left: 0;
+  }
+}
