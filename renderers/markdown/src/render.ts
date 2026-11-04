@@ -149,7 +149,7 @@ async function createMarkdownRenderer(): Promise<MarkdownItInstance> {
     },
   });
 
-  markdown.core.ruler.after("inline", "flow-image-size", (state) => {
+  markdown.core.ruler.after("inline", "pilcrow-image-size", (state) => {
     for (const [tokenIndex, token] of state.tokens.entries()) {
       if (token.type !== "inline" || !token.children) {
         continue;
@@ -177,7 +177,7 @@ async function createMarkdownRenderer(): Promise<MarkdownItInstance> {
         }
         image.meta = {
           ...(image.meta ?? {}),
-          flowFigureSize: parseFigureSizeAttributes(match[0]),
+          pilcrowFigureSize: parseFigureSizeAttributes(match[0]),
         };
         suffix.content = suffix.content.slice(match[0].length).trimStart();
         if (!suffix.content) {
@@ -193,7 +193,7 @@ async function createMarkdownRenderer(): Promise<MarkdownItInstance> {
       ) {
         onlyChild.meta = {
           ...(onlyChild.meta ?? {}),
-          flowImageFigure: true,
+          pilcrowImageFigure: true,
         };
       }
     }
@@ -204,8 +204,8 @@ async function createMarkdownRenderer(): Promise<MarkdownItInstance> {
   const defaultParagraphClose = markdown.renderer.rules.paragraph_close;
   markdown.renderer.rules.image = (tokens, index, options, env, self) => {
     const token = tokens[index]!;
-    const size = (token.meta as { flowFigureSize?: FigureSizeRequest } | null)
-      ?.flowFigureSize;
+    const size = (token.meta as { pilcrowFigureSize?: FigureSizeRequest } | null)
+      ?.pilcrowFigureSize;
     if (size) {
       const styles: string[] = [];
       if (size.widthMm !== undefined && size.heightMm !== undefined) {
@@ -236,8 +236,8 @@ async function createMarkdownRenderer(): Promise<MarkdownItInstance> {
       ? defaultImageRenderer(tokens, index, options, env, self)
       : self.renderToken(tokens, index, options);
     const isFigure = (
-      token.meta as { flowImageFigure?: boolean } | null
-    )?.flowImageFigure;
+      token.meta as { pilcrowImageFigure?: boolean } | null
+    )?.pilcrowImageFigure;
     if (isFigure && token.content.trim()) {
       return `${rendered}\n<figcaption>${escapeHtml(token.content)}</figcaption>`;
     }
@@ -250,7 +250,7 @@ async function createMarkdownRenderer(): Promise<MarkdownItInstance> {
       inline?.type === "inline" &&
       inline.children?.length === 1 &&
       image?.type === "image" &&
-      (image.meta as { flowImageFigure?: boolean } | null)?.flowImageFigure
+      (image.meta as { pilcrowImageFigure?: boolean } | null)?.pilcrowImageFigure
     ) {
       return '<figure class="image-figure">\n';
     }
@@ -271,7 +271,7 @@ async function createMarkdownRenderer(): Promise<MarkdownItInstance> {
       inline?.type === "inline" &&
       inline.children?.length === 1 &&
       image?.type === "image" &&
-      (image.meta as { flowImageFigure?: boolean } | null)?.flowImageFigure
+      (image.meta as { pilcrowImageFigure?: boolean } | null)?.pilcrowImageFigure
     ) {
       return "</figure>\n";
     }
@@ -311,7 +311,7 @@ function renderDocumentHtml(options: {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="generator" content="flow-doc-template">
+  <meta name="generator" content="pilcrow">
   <title>${escapeHtml(title)}</title>
   <link rel="stylesheet" href="assets/katex/katex.min.css">
   <style>
@@ -378,7 +378,7 @@ async function renderMermaidFences(
     const outputSvg = join(assetsDir, `${asset.hash}.svg`);
     await copyFile(asset.svgPath, outputSvg);
 
-    const token = `<!--FLOW_MERMAID_${index}_${asset.hash}-->`;
+    const token = `<!--PILCROW_MERMAID_${index}_${asset.hash}-->`;
     const alt = caption || "Mermaid 图表";
     const captionHtml = caption
       ? `\n  <figcaption>${escapeHtml(caption)}</figcaption>`

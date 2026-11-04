@@ -1,6 +1,6 @@
 #import "template.typ": *
 
-#show: flow-document.with(
+#show: pilcrow-document.with(
   title: [流式文档样式样张],
   subtitle: [Markdown、Typst 与 DOCX 的统一视觉基线],
   author: [Timmy],
@@ -72,7 +72,7 @@ export function buildDocument(options: BuildOptions): void {
 
 == 1.5 表格
 
-#flow-table(
+#pilcrow-table(
   caption: [表 1：样张覆盖的三条内容路径],
   columns: (auto, auto, 1fr),
   header: ([路径], [内容源], [主要输出]),
@@ -87,7 +87,7 @@ export function buildDocument(options: BuildOptions): void {
 
 == 1.6 图片
 
-#flow-figure(
+#pilcrow-figure(
   "/specimens/assets/pipeline.svg",
   width: 150mm,
   height: 60mm,
@@ -104,7 +104,7 @@ $ x = (-b plus.minus sqrt(b^2 - 4 a c)) / (2 a) $
 
 独立公式不编号，与前后的正文保持稳定间距。
 
-#flow-rule
+#pilcrow-rule
 
 == 1.8 结束检查
 

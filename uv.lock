@@ -13,7 +13,7 @@ wheels = [
 ]
 
 [[package]]
-name = "flow-doc-template"
+name = "pilcrow"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

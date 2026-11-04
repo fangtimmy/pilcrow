@@ -4,11 +4,11 @@ import argparse
 import importlib.util
 from pathlib import Path
 
-from flow_docx import DocumentBuilder, convert_to_pdf
+from pilcrow_docx import DocumentBuilder, convert_to_pdf
 
 
 def load_content(path: Path):
-    spec = importlib.util.spec_from_file_location("flow_docx_content", path)
+    spec = importlib.util.spec_from_file_location("pilcrow_docx_content", path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Cannot load content module: {path}")
     module = importlib.util.module_from_spec(spec)

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from flow_docx import DocumentBuilder
+from pilcrow_docx import DocumentBuilder
 
 
 def build_document(builder: DocumentBuilder) -> None:

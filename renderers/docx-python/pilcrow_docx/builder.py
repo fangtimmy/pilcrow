@@ -416,7 +416,7 @@ class DocumentBuilder:
         if style is None:
             style = self.document.styles.add_style(spec["name"], style_type)
             style.element.set(qn("w:styleId"), spec["styleId"])
-        if style.type == WD_STYLE_TYPE.PARAGRAPH and spec["styleId"].startswith("Flow"):
+        if style.type == WD_STYLE_TYPE.PARAGRAPH and spec["styleId"].startswith("Pilcrow"):
             style.base_style = self.document.styles["Normal"]
         style.hidden = False
         style.quick_style = True
@@ -778,7 +778,7 @@ def convert_to_pdf(docx_path: str | Path, output_dir: str | Path | None = None) 
     source = Path(docx_path).resolve()
     target_dir = Path(output_dir).resolve() if output_dir else source.parent
     target_dir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="flow-docx-profile-") as profile:
+    with tempfile.TemporaryDirectory(prefix="pilcrow-docx-profile-") as profile:
         command = [
             find_soffice(),
             f"-env:UserInstallation={Path(profile).as_uri()}",

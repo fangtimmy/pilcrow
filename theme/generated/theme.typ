@@ -1,5 +1,5 @@
 // Generated from theme/theme.json. Do not edit by hand.
-#let fd-theme = (
+#let pc-theme = (
   page: (
     width: 210mm,
     height: 297mm,

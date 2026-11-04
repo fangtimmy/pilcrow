@@ -35,32 +35,32 @@ function kebab(value: string): string {
 
 function cssTextVariables(prefix: string, style: TextStyleConfig, theme: Theme): string[] {
   const variables = [
-    `--fd-${prefix}-font-family: var(--fd-font-${style.font});`,
-    `--fd-${prefix}-font-size: ${formatNumber(style.sizePt)}pt;`,
-    `--fd-${prefix}-font-weight: ${style.weight};`,
-    `--fd-${prefix}-line-height: ${formatNumber(style.lineHeight)};`,
-    `--fd-${prefix}-baseline: ${formatNumber(baselinePt(style.sizePt, style.lineHeight))}pt;`,
-    `--fd-${prefix}-align: ${style.align};`,
-    `--fd-${prefix}-space-before: ${formatNumber(style.spaceBeforePt)}pt;`,
-    `--fd-${prefix}-space-after: ${formatNumber(style.spaceAfterPt)}pt;`,
-    `--fd-${prefix}-first-line-indent: ${formatNumber(style.firstLineIndentEm)}em;`,
-    `--fd-${prefix}-first-line-indent-pt: ${formatNumber(emToPt(style.firstLineIndentEm, style.sizePt))}pt;`,
+    `--pc-${prefix}-font-family: var(--pc-font-${style.font});`,
+    `--pc-${prefix}-font-size: ${formatNumber(style.sizePt)}pt;`,
+    `--pc-${prefix}-font-weight: ${style.weight};`,
+    `--pc-${prefix}-line-height: ${formatNumber(style.lineHeight)};`,
+    `--pc-${prefix}-baseline: ${formatNumber(baselinePt(style.sizePt, style.lineHeight))}pt;`,
+    `--pc-${prefix}-align: ${style.align};`,
+    `--pc-${prefix}-space-before: ${formatNumber(style.spaceBeforePt)}pt;`,
+    `--pc-${prefix}-space-after: ${formatNumber(style.spaceAfterPt)}pt;`,
+    `--pc-${prefix}-first-line-indent: ${formatNumber(style.firstLineIndentEm)}em;`,
+    `--pc-${prefix}-first-line-indent-pt: ${formatNumber(emToPt(style.firstLineIndentEm, style.sizePt))}pt;`,
   ];
 
   if (style.leftIndentEm !== undefined) {
-    variables.push(`--fd-${prefix}-left-indent: ${formatNumber(style.leftIndentEm)}em;`);
+    variables.push(`--pc-${prefix}-left-indent: ${formatNumber(style.leftIndentEm)}em;`);
     variables.push(
-      `--fd-${prefix}-left-indent-pt: ${formatNumber(emToPt(style.leftIndentEm, style.sizePt))}pt;`,
+      `--pc-${prefix}-left-indent-pt: ${formatNumber(emToPt(style.leftIndentEm, style.sizePt))}pt;`,
     );
   }
   if (style.paddingLeftEm !== undefined) {
-    variables.push(`--fd-${prefix}-padding-left: ${formatNumber(style.paddingLeftEm)}em;`);
+    variables.push(`--pc-${prefix}-padding-left: ${formatNumber(style.paddingLeftEm)}em;`);
   }
   if (style.borderWidthPt !== undefined) {
-    variables.push(`--fd-${prefix}-border-width: ${formatNumber(style.borderWidthPt)}pt;`);
+    variables.push(`--pc-${prefix}-border-width: ${formatNumber(style.borderWidthPt)}pt;`);
   }
   if (style.borderColor !== undefined) {
-    variables.push(`--fd-${prefix}-border-color: ${resolveColor(theme, style.borderColor)};`);
+    variables.push(`--pc-${prefix}-border-color: ${resolveColor(theme, style.borderColor)};`);
   }
 
   return variables;
@@ -89,24 +89,24 @@ function renderCss(theme: Theme): string {
 
   lines.push("", ":root {");
   lines.push(
-    `  --fd-page-width: ${formatNumber(theme.page.widthMm)}mm;`,
-    `  --fd-page-height: ${formatNumber(theme.page.heightMm)}mm;`,
-    `  --fd-page-margin-top: ${formatNumber(theme.page.marginsMm.top)}mm;`,
-    `  --fd-page-margin-right: ${formatNumber(theme.page.marginsMm.right)}mm;`,
-    `  --fd-page-margin-bottom: ${formatNumber(theme.page.marginsMm.bottom)}mm;`,
-    `  --fd-page-margin-left: ${formatNumber(theme.page.marginsMm.left)}mm;`,
-    `  --fd-page-content-width: calc(var(--fd-page-width) - var(--fd-page-margin-left) - var(--fd-page-margin-right));`,
+    `  --pc-page-width: ${formatNumber(theme.page.widthMm)}mm;`,
+    `  --pc-page-height: ${formatNumber(theme.page.heightMm)}mm;`,
+    `  --pc-page-margin-top: ${formatNumber(theme.page.marginsMm.top)}mm;`,
+    `  --pc-page-margin-right: ${formatNumber(theme.page.marginsMm.right)}mm;`,
+    `  --pc-page-margin-bottom: ${formatNumber(theme.page.marginsMm.bottom)}mm;`,
+    `  --pc-page-margin-left: ${formatNumber(theme.page.marginsMm.left)}mm;`,
+    `  --pc-page-content-width: calc(var(--pc-page-width) - var(--pc-page-margin-left) - var(--pc-page-margin-right));`,
   );
 
   for (const [name, color] of Object.entries(theme.colors)) {
-    lines.push(`  --fd-color-${kebab(name)}: ${color};`);
+    lines.push(`  --pc-color-${kebab(name)}: ${color};`);
   }
   for (const [name, color] of Object.entries(theme.syntaxHighlighting)) {
-    lines.push(`  --fd-syntax-${kebab(name)}: ${color};`);
+    lines.push(`  --pc-syntax-${kebab(name)}: ${color};`);
   }
 
   for (const roleId of Object.keys(theme.fontRoles)) {
-    lines.push(`  --fd-font-${kebab(roleId)}: ${cssStack(fontStack(theme, roleId, "css"))};`);
+    lines.push(`  --pc-font-${kebab(roleId)}: ${cssStack(fontStack(theme, roleId, "css"))};`);
   }
 
   for (const styleKey of [
@@ -130,51 +130,51 @@ function renderCss(theme: Theme): string {
   for (const variable of cssTextVariables("code-block", code as TextStyleConfig, theme)) {
     lines.push(`  ${variable}`);
   }
-  lines.push(`  --fd-code-block-background: ${resolveColor(theme, code.background!)};`);
-  lines.push(`  --fd-code-block-padding-top: ${formatNumber(code.paddingTopPt!)}pt;`);
-  lines.push(`  --fd-code-block-padding-right: ${formatNumber(code.paddingRightPt!)}pt;`);
-  lines.push(`  --fd-code-block-padding-bottom: ${formatNumber(code.paddingBottomPt!)}pt;`);
-  lines.push(`  --fd-code-block-padding-left: ${formatNumber(code.paddingLeftPt!)}pt;`);
+  lines.push(`  --pc-code-block-background: ${resolveColor(theme, code.background!)};`);
+  lines.push(`  --pc-code-block-padding-top: ${formatNumber(code.paddingTopPt!)}pt;`);
+  lines.push(`  --pc-code-block-padding-right: ${formatNumber(code.paddingRightPt!)}pt;`);
+  lines.push(`  --pc-code-block-padding-bottom: ${formatNumber(code.paddingBottomPt!)}pt;`);
+  lines.push(`  --pc-code-block-padding-left: ${formatNumber(code.paddingLeftPt!)}pt;`);
 
   const inlineCode = theme.typography.inlineCode;
-  lines.push(`  --fd-inline-code-font-family: var(--fd-font-${inlineCode.font});`);
-  lines.push(`  --fd-inline-code-font-size: ${formatNumber(inlineCode.sizePt!)}pt;`);
-  lines.push(`  --fd-inline-code-font-weight: ${inlineCode.weight ?? 400};`);
-  lines.push(`  --fd-inline-code-color: ${resolveColor(theme, inlineCode.color)};`);
+  lines.push(`  --pc-inline-code-font-family: var(--pc-font-${inlineCode.font});`);
+  lines.push(`  --pc-inline-code-font-size: ${formatNumber(inlineCode.sizePt!)}pt;`);
+  lines.push(`  --pc-inline-code-font-weight: ${inlineCode.weight ?? 400};`);
+  lines.push(`  --pc-inline-code-color: ${resolveColor(theme, inlineCode.color)};`);
 
   const table = theme.typography.table;
-  lines.push(`  --fd-table-font-family: var(--fd-font-${table.font});`);
-  lines.push(`  --fd-table-font-size: ${formatNumber(table.sizePt)}pt;`);
-  lines.push(`  --fd-table-line-height: ${formatNumber(table.lineHeight)};`);
-  lines.push(`  --fd-table-space-before: ${formatNumber(table.spaceBeforePt)}pt;`);
-  lines.push(`  --fd-table-space-after: ${formatNumber(table.spaceAfterPt)}pt;`);
-  lines.push(`  --fd-table-header-weight: ${table.headerWeight};`);
-  lines.push(`  --fd-table-border-top: ${formatNumber(table.borderTopPt)}pt;`);
-  lines.push(`  --fd-table-border-header: ${formatNumber(table.borderHeaderPt)}pt;`);
-  lines.push(`  --fd-table-border-bottom: ${formatNumber(table.borderBottomPt)}pt;`);
-  lines.push(`  --fd-table-border-color: ${resolveColor(theme, table.borderColor)};`);
-  lines.push(`  --fd-table-cell-padding: ${formatNumber(table.cellPaddingPt)}pt;`);
+  lines.push(`  --pc-table-font-family: var(--pc-font-${table.font});`);
+  lines.push(`  --pc-table-font-size: ${formatNumber(table.sizePt)}pt;`);
+  lines.push(`  --pc-table-line-height: ${formatNumber(table.lineHeight)};`);
+  lines.push(`  --pc-table-space-before: ${formatNumber(table.spaceBeforePt)}pt;`);
+  lines.push(`  --pc-table-space-after: ${formatNumber(table.spaceAfterPt)}pt;`);
+  lines.push(`  --pc-table-header-weight: ${table.headerWeight};`);
+  lines.push(`  --pc-table-border-top: ${formatNumber(table.borderTopPt)}pt;`);
+  lines.push(`  --pc-table-border-header: ${formatNumber(table.borderHeaderPt)}pt;`);
+  lines.push(`  --pc-table-border-bottom: ${formatNumber(table.borderBottomPt)}pt;`);
+  lines.push(`  --pc-table-border-color: ${resolveColor(theme, table.borderColor)};`);
+  lines.push(`  --pc-table-cell-padding: ${formatNumber(table.cellPaddingPt)}pt;`);
 
   const link = theme.typography.link;
-  lines.push(`  --fd-link-color: ${resolveColor(theme, link.color)};`);
-  lines.push(`  --fd-link-underline: ${link.underline ? "underline" : "none"};`);
+  lines.push(`  --pc-link-color: ${resolveColor(theme, link.color)};`);
+  lines.push(`  --pc-link-underline: ${link.underline ? "underline" : "none"};`);
 
   const rule = theme.typography.rule;
-  lines.push(`  --fd-rule-width: ${formatNumber(rule.widthPt)}pt;`);
-  lines.push(`  --fd-rule-color: ${resolveColor(theme, rule.color)};`);
-  lines.push(`  --fd-rule-space-before: ${formatNumber(rule.spaceBeforePt)}pt;`);
-  lines.push(`  --fd-rule-space-after: ${formatNumber(rule.spaceAfterPt)}pt;`);
+  lines.push(`  --pc-rule-width: ${formatNumber(rule.widthPt)}pt;`);
+  lines.push(`  --pc-rule-color: ${resolveColor(theme, rule.color)};`);
+  lines.push(`  --pc-rule-space-before: ${formatNumber(rule.spaceBeforePt)}pt;`);
+  lines.push(`  --pc-rule-space-after: ${formatNumber(rule.spaceAfterPt)}pt;`);
 
   const image = theme.typography.image;
-  lines.push(`  --fd-image-align: ${image.align};`);
-  lines.push(`  --fd-image-max-width: ${formatNumber(image.maxWidthPercent)}%;`);
-  lines.push(`  --fd-image-space-before: ${formatNumber(image.spaceBeforePt)}pt;`);
-  lines.push(`  --fd-image-space-after: ${formatNumber(image.spaceAfterPt)}pt;`);
+  lines.push(`  --pc-image-align: ${image.align};`);
+  lines.push(`  --pc-image-max-width: ${formatNumber(image.maxWidthPercent)}%;`);
+  lines.push(`  --pc-image-space-before: ${formatNumber(image.spaceBeforePt)}pt;`);
+  lines.push(`  --pc-image-space-after: ${formatNumber(image.spaceAfterPt)}pt;`);
 
   const math = theme.typography.math;
-  lines.push(`  --fd-math-display-align: ${math.displayAlign};`);
-  lines.push(`  --fd-math-space-before: ${formatNumber(math.spaceBeforePt)}pt;`);
-  lines.push(`  --fd-math-space-after: ${formatNumber(math.spaceAfterPt)}pt;`);
+  lines.push(`  --pc-math-display-align: ${math.displayAlign};`);
+  lines.push(`  --pc-math-space-before: ${formatNumber(math.spaceBeforePt)}pt;`);
+  lines.push(`  --pc-math-space-after: ${formatNumber(math.spaceAfterPt)}pt;`);
 
   lines.push("}");
   lines.push("");
@@ -374,7 +374,7 @@ function renderTypst(theme: Theme): string {
 
   return [
     "// Generated from theme/theme.json. Do not edit by hand.",
-    `#let fd-theme = ${typstValue(value)}`,
+    `#let pc-theme = ${typstValue(value)}`,
     "",
   ].join("\n");
 }
@@ -575,7 +575,7 @@ function renderDocx(theme: Theme): string {
     }),
     quote: docxParagraphStyle(theme, theme.typography.quote, {
       styleId: ids.quote!,
-      name: "Flow Quote",
+      name: "Pilcrow Quote",
       leftIndentEm: theme.typography.quote.leftIndentEm,
       border: {
         side: "left",
@@ -585,34 +585,34 @@ function renderDocx(theme: Theme): string {
     }),
     codeBlock: docxParagraphStyle(theme, theme.typography.codeBlock as TextStyleConfig, {
       styleId: ids.codeBlock!,
-      name: "Flow Code",
+      name: "Pilcrow Code",
     }),
     inlineCode: docxCharacterStyle(theme, theme.typography.inlineCode, {
       styleId: ids.inlineCode!,
-      name: "Flow Inline Code",
+      name: "Pilcrow Inline Code",
     }),
     table: docxParagraphStyle(theme, theme.typography.table as unknown as TextStyleConfig, {
       styleId: ids.table!,
-      name: "Flow Table Text",
+      name: "Pilcrow Table Text",
     }),
     tableCaption: docxParagraphStyle(theme, theme.typography.caption, {
       styleId: ids.tableCaption!,
-      name: "Flow Table Caption",
+      name: "Pilcrow Table Caption",
       keepNext: true,
     }),
     figureCaption: docxParagraphStyle(theme, theme.typography.caption, {
       styleId: ids.figureCaption!,
-      name: "Flow Figure Caption",
+      name: "Pilcrow Figure Caption",
     }),
     meta: docxParagraphStyle(theme, theme.typography.caption, {
       styleId: ids.meta!,
-      name: "Flow Meta",
+      name: "Pilcrow Meta",
       spaceBeforePt: 0,
       spaceAfterPt: theme.typography.title.spaceAfterPt,
     }),
     figure: docxParagraphStyle(theme, theme.typography.body, {
       styleId: ids.figure!,
-      name: "Flow Figure",
+      name: "Pilcrow Figure",
       align: "center",
       firstLineIndentEm: 0,
       spaceBeforePt: theme.typography.image.spaceBeforePt,
@@ -621,7 +621,7 @@ function renderDocx(theme: Theme): string {
     }),
     math: docxParagraphStyle(theme, theme.typography.body, {
       styleId: ids.math!,
-      name: "Flow Math",
+      name: "Pilcrow Math",
       align: "center",
       firstLineIndentEm: 0,
       spaceBeforePt: theme.typography.math.spaceBeforePt,
@@ -637,7 +637,7 @@ function renderDocx(theme: Theme): string {
       },
       {
         styleId: ids.rule!,
-        name: "Flow Rule",
+        name: "Pilcrow Rule",
         firstLineIndentEm: 0,
         keepNext: true,
         spaceBeforePt: theme.typography.rule.spaceBeforePt,
@@ -658,7 +658,7 @@ function renderDocx(theme: Theme): string {
       },
       {
         styleId: ids.link!,
-        name: "Flow Hyperlink",
+        name: "Pilcrow Hyperlink",
       },
     ),
   };

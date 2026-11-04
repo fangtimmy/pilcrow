@@ -13,7 +13,7 @@ bun run specimen:typst
 ```typst
 #import "renderers/typst/template.typ": *
 
-#show: flow-document.with(
+#show: pilcrow-document.with(
   title: [文档标题],
   subtitle: [副标题],
   author: [作者],
@@ -27,17 +27,17 @@ bun run specimen:typst
 
 ## 辅助函数
 
-- `flow-table(caption: ..., columns: ..., header: ..., rows: ...)`：三线表，
+- `pilcrow-table(caption: ..., columns: ..., header: ..., rows: ...)`：三线表，
   题注和表格保持在同一块中，避免题注孤立在页尾。
-- `flow-figure("/assets/image.svg", width: 120mm, height: 80mm, caption: [...])`：
+- `pilcrow-figure("/assets/image.svg", width: 120mm, height: 80mm, caption: [...])`：
   图片路径使用相对项目根目录的绝对路径，宽高可选。
-- `flow-rule`：与 Markdown 分隔线一致的中性灰横线。
+- `pilcrow-rule`：与 Markdown 分隔线一致的中性灰横线。
 
 `width` 和 `height` 是等比缩放边界框：模板先用 `measure()` 读取图片自然尺寸，
 只给一边时自动推导另一边，两边都给时取较小比例，图形完整放入且不变形；不提供
 时默认最大 160mm × 205mm，不放大小图。构建脚本中的 Mermaid 参数只接受毫米值。
 
-构建脚本会把 `mermaid` fence 转成 `flow-figure()`：
+构建脚本会把 `mermaid` fence 转成 `pilcrow-figure()`：
 
 ````markdown
 ```mermaid {width=90mm height=160mm} 图 1：程序流程
@@ -47,13 +47,13 @@ flowchart TD
 ````
 
 语言名后的文本作为图注。图表由 Pele 预渲染为自包含 SVG，构建脚本按 SVG 的固有
-宽高计算毫米尺寸，再用 `flow-figure()` 居中嵌入。请使用 `typst:build`，不要对
+宽高计算毫米尺寸，再用 `pilcrow-figure()` 居中嵌入。请使用 `typst:build`，不要对
 含 Mermaid fence 的源文件直接执行裸 `typst compile`。
 
 较复杂或需要复用的图表建议使用独立 `.mmd`：
 
 ```typst
-#flow-mermaid(
+#pilcrow-mermaid(
   "diagrams/program-flow.mmd",
   width: 90mm,
   height: 160mm,
@@ -63,7 +63,7 @@ flowchart TD
 
 路径相对当前 `.typ` 文件解析，支持可选的 `width:`、`height:` 和
 `caption: [Typst 内容]` 参数。
-构建脚本完成 Pele 渲染后会将其重写为带毫米宽高的 `flow-figure()`。普通 Typst
+构建脚本完成 Pele 渲染后会将其重写为带毫米宽高的 `pilcrow-figure()`。普通 Typst
 raw block 和 `//` 注释中的同名文本不会被扫描。
 
 ## 引擎校准

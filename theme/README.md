@@ -38,8 +38,8 @@ Typst 是否都能找到主题声明的字体。`fonts:chrome` 使用 Chromium C
 
 | 用途 | Fontconfig、DOCX | CSS 角色别名 | Typst |
 | --- | --- | --- | --- |
-| 正文中文 W7/W19 | 梦源宋体 CN | `Flow Body CJK` | Dream Han Serif |
-| 标题中文 W8/W21 | 梦源黑体 CN | `Flow Heading CJK` | Dream Han Sans |
+| 正文中文 W7/W19 | 梦源宋体 CN | `Pilcrow Body CJK` | Dream Han Serif |
+| 标题中文 W8/W21 | 梦源黑体 CN | `Pilcrow Heading CJK` | Dream Han Sans |
 | 代码 | Maple Mono NF CN | 直接使用 | Maple Mono NF |
 | 正文西文 | Times New Roman | 直接使用 | Times New Roman |
 | 标题西文 | Arial | 直接使用 | Arial |

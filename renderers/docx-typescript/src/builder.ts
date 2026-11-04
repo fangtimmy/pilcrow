@@ -270,8 +270,8 @@ function createNumbering(theme: DocxTheme): INumberingOptions {
 
   return {
     config: [
-      { reference: "flow-bullet", levels: levels("bullet") },
-      { reference: "flow-ordered", levels: levels("ordered") },
+      { reference: "pilcrow-bullet", levels: levels("bullet") },
+      { reference: "pilcrow-ordered", levels: levels("ordered") },
     ],
   };
 }
@@ -418,7 +418,7 @@ export class DocumentBuilder {
     items: readonly (readonly [number, InlineContent])[],
     ordered = false,
   ): void {
-    const reference = ordered ? "flow-ordered" : "flow-bullet";
+    const reference = ordered ? "pilcrow-ordered" : "pilcrow-bullet";
     const instance = ++this.listSequence;
     for (const [level, content] of items) {
       this.children.push(

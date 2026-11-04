@@ -67,17 +67,17 @@ Courier New。
 
 | 用途 | Fontconfig、DOCX | CSS 角色别名 | Typst | PostScript 名 |
 | --- | --- | --- | --- | --- |
-| 正文中文常规 | 梦源宋体 CN W7 | `Flow Body CJK` | Dream Han Serif | `DreamHanSerifCN-W7` |
-| 正文中文粗体 | 梦源宋体 CN W19 | `Flow Body CJK` | Dream Han Serif | `DreamHanSerifCN-W19` |
-| 标题中文常规 | 梦源黑体 CN W8 | `Flow Heading CJK` | Dream Han Sans | `DreamHanSansCN-W8` |
-| 标题中文粗体 | 梦源黑体 CN W21 | `Flow Heading CJK` | Dream Han Sans | `DreamHanSansCN-W21` |
+| 正文中文常规 | 梦源宋体 CN W7 | `Pilcrow Body CJK` | Dream Han Serif | `DreamHanSerifCN-W7` |
+| 正文中文粗体 | 梦源宋体 CN W19 | `Pilcrow Body CJK` | Dream Han Serif | `DreamHanSerifCN-W19` |
+| 标题中文常规 | 梦源黑体 CN W8 | `Pilcrow Heading CJK` | Dream Han Sans | `DreamHanSansCN-W8` |
+| 标题中文粗体 | 梦源黑体 CN W21 | `Pilcrow Heading CJK` | Dream Han Sans | `DreamHanSansCN-W21` |
 | 正文西文 | Times New Roman | 直接使用 | Times New Roman | 系统字体面 |
 | 标题西文 | Arial | 直接使用 | Arial | 系统字体面 |
 | 代码 | Maple Mono NF CN | 直接使用 | Maple Mono NF | `MapleMono-NF-CN-Regular` |
 
 Chromium 将字体族名 `梦源宋体 CN` 解析为默认 W4，而不是正文目标 W7。因此生成
 CSS 必须通过 `@font-face` 的 `local()` 明确指定 `Dream Han Serif CN W7` 等
-具体字面，并映射到 `Flow Body CJK` 和 `Flow Heading CJK`。普通 `font-family`
+具体字面，并映射到 `Pilcrow Body CJK` 和 `Pilcrow Heading CJK`。普通 `font-family`
 栈不得直接依赖梦源字体族名来选择字重。
 
 替换机器或字体版本后必须重新检查别名。字体中文 family name、英文 family name、
@@ -227,7 +227,7 @@ DOCX 若直接写 `line="360"` 和 `lineRule="auto"`，Word/LibreOffice 会按�
 - 显式尺寸仍受 160mm × 205mm 的内容区安全上限约束。
 - Markdown 中图片尺寸必须紧随图片语法；图片独占一段时，`alt` 文本同时作为
   图注。
-- Typst 使用 `flow-figure(..., width: ..., height: ...)`。
+- Typst 使用 `pilcrow-figure(..., width: ..., height: ...)`。
 - 两个 DOCX builder 分别暴露毫米参数或尺寸对象。
 
 ### 10.2 Mermaid 图表

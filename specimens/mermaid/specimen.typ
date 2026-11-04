@@ -1,6 +1,6 @@
 #import "../../renderers/typst/template.typ": *
 
-#show: flow-document.with(
+#show: pilcrow-document.with(
   title: [Mermaid 跨路径样张],
   subtitle: [同源图表在 Markdown、Typst 与 DOCX 中的流式嵌入],
   author: [Timmy],
@@ -25,7 +25,7 @@ flowchart LR
 
 下面的流程图覆盖中文节点、判断框、带文字连线、回环和纵向窄版布局。
 
-#flow-mermaid(
+#pilcrow-mermaid(
   "judgement-loop.mmd",
   width: 60mm,
   height: 170mm,

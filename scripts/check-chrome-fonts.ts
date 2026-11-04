@@ -74,7 +74,7 @@ async function main(): Promise<void> {
     executablePath: findChrome(),
     headless: true,
   });
-  const tempDir = await mkdtemp(join(tmpdir(), "flow-font-check-"));
+  const tempDir = await mkdtemp(join(tmpdir(), "pilcrow-font-check-"));
   const htmlPath = join(tempDir, "font-check.html");
   await Bun.write(
     htmlPath,

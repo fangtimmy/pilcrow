@@ -102,7 +102,7 @@ assert(
   typstSource.includes(
     '  "judgement-loop.mmd",\n  width: 60mm,\n  height: 170mm,',
   ),
-  "Typst sample: missing flow-mermaid file call",
+  "Typst sample: missing pilcrow-mermaid file call",
 );
 
 const docxChecks = [

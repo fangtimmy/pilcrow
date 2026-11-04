@@ -1,78 +1,78 @@
-#import "../../theme/generated/theme.typ": fd-theme
+#import "../../theme/generated/theme.typ": pc-theme
 
-#let fd-black = rgb(fd-theme.color.text)
+#let pc-black = rgb(pc-theme.color.text)
 // Calibrate Dream Han Serif text to an approximate 18.9pt baseline interval.
-#let fd-body-leading = 11.25pt
-#let fd-code-leading = 7.3pt
-#let fd-heading-weight = 721
-#let fd-list-indent = 15.4pt
-#let fd-image-max-height = 205mm
+#let pc-body-leading = 11.25pt
+#let pc-code-leading = 7.3pt
+#let pc-heading-weight = 721
+#let pc-list-indent = 15.4pt
+#let pc-image-max-height = 205mm
 // Adapter overrides are calibrated against PDF text bounding boxes.
-#let fd-heading-above = (1.8pt, 7.9pt, 4.5pt, 8.5pt)
-#let fd-heading-below = (12.95pt, 12.5pt, 9.9pt, 8.95pt)
-#let fd-quote-above = -2.5pt
-#let fd-code-above = 11.7pt
-#let fd-list-above = 17.5pt
-#let fd-title-below = 26pt
-#let fd-subtitle-below = 26.4pt
-#let fd-meta-below = 21.6pt
+#let pc-heading-above = (1.8pt, 7.9pt, 4.5pt, 8.5pt)
+#let pc-heading-below = (12.95pt, 12.5pt, 9.9pt, 8.95pt)
+#let pc-quote-above = -2.5pt
+#let pc-code-above = 11.7pt
+#let pc-list-above = 17.5pt
+#let pc-title-below = 26pt
+#let pc-subtitle-below = 26.4pt
+#let pc-meta-below = 21.6pt
 
-#let flow-code-frame(body) = block(
+#let pilcrow-code-frame(body) = block(
   width: 100%,
-  above: fd-theme.typography.codeBlock.spaceBefore + fd-code-above,
-  below: fd-theme.typography.codeBlock.spaceAfter,
+  above: pc-theme.typography.codeBlock.spaceBefore + pc-code-above,
+  below: pc-theme.typography.codeBlock.spaceAfter,
   inset: (
-    top: fd-theme.typography.codeBlock.paddingTop,
-    right: fd-theme.typography.codeBlock.paddingRight,
-    bottom: fd-theme.typography.codeBlock.paddingBottom,
-    left: fd-theme.typography.codeBlock.paddingLeft,
+    top: pc-theme.typography.codeBlock.paddingTop,
+    right: pc-theme.typography.codeBlock.paddingRight,
+    bottom: pc-theme.typography.codeBlock.paddingBottom,
+    left: pc-theme.typography.codeBlock.paddingLeft,
   ),
-  stroke: fd-theme.typography.codeBlock.borderWidth
-    + rgb(fd-theme.typography.codeBlock.borderColor),
-  fill: rgb(fd-theme.typography.codeBlock.background),
+  stroke: pc-theme.typography.codeBlock.borderWidth
+    + rgb(pc-theme.typography.codeBlock.borderColor),
+  fill: rgb(pc-theme.typography.codeBlock.background),
   {
-    set par(leading: fd-code-leading, first-line-indent: 0pt, justify: false)
+    set par(leading: pc-code-leading, first-line-indent: 0pt, justify: false)
     set text(
-      font: fd-theme.typography.codeBlock.font,
-      size: fd-theme.typography.codeBlock.size,
-      weight: fd-theme.typography.codeBlock.weight,
-      fill: fd-black,
+      font: pc-theme.typography.codeBlock.font,
+      size: pc-theme.typography.codeBlock.size,
+      weight: pc-theme.typography.codeBlock.weight,
+      fill: pc-black,
     )
     body
   },
 )
 
-#let flow-code-block(body) = flow-code-frame(body)
+#let pilcrow-code-block(body) = pilcrow-code-frame(body)
 
-#let flow-caption(
+#let pilcrow-caption(
   body,
-  space-before: fd-theme.typography.caption.spaceBefore,
-  space-after: fd-theme.typography.caption.spaceAfter,
+  space-before: pc-theme.typography.caption.spaceBefore,
+  space-after: pc-theme.typography.caption.spaceAfter,
 ) = block(
   width: 100%,
   above: space-before,
   below: space-after,
   align(center, text(
-    font: fd-theme.typography.caption.font,
-    size: fd-theme.typography.caption.size,
-    weight: fd-theme.typography.caption.weight,
+    font: pc-theme.typography.caption.font,
+    size: pc-theme.typography.caption.size,
+    weight: pc-theme.typography.caption.weight,
     body,
   )),
 )
 
-#let flow-table(caption: none, columns: auto, header: (), rows: ()) = block(
+#let pilcrow-table(caption: none, columns: auto, header: (), rows: ()) = block(
   width: 100%,
-  above: fd-theme.typography.table.spaceBefore,
-  below: fd-theme.typography.table.spaceAfter,
+  above: pc-theme.typography.table.spaceBefore,
+  below: pc-theme.typography.table.spaceAfter,
   breakable: false,
   {
     if caption != none {
-      flow-caption(caption, space-before: 0pt)
+      pilcrow-caption(caption, space-before: 0pt)
     }
     set text(
-      font: fd-theme.typography.table.font,
-      size: fd-theme.typography.table.size,
-      weight: fd-theme.typography.table.weight,
+      font: pc-theme.typography.table.font,
+      size: pc-theme.typography.table.size,
+      weight: pc-theme.typography.table.weight,
     )
     set par(
       leading: 5.7pt,
@@ -83,31 +83,31 @@
       columns: columns,
       stroke: none,
       inset: (
-        x: fd-theme.typography.table.cellPadding,
-        y: fd-theme.typography.table.cellPadding,
+        x: pc-theme.typography.table.cellPadding,
+        y: pc-theme.typography.table.cellPadding,
       ),
       align: left + horizon,
-      table.hline(stroke: fd-theme.typography.table.borderTop + fd-black),
+      table.hline(stroke: pc-theme.typography.table.borderTop + pc-black),
       table.header(..header.map(cell => text(
-        weight: fd-theme.typography.table.headerWeight,
+        weight: pc-theme.typography.table.headerWeight,
         cell,
       ))),
-      table.hline(stroke: fd-theme.typography.table.borderHeader + fd-black),
+      table.hline(stroke: pc-theme.typography.table.borderHeader + pc-black),
       ..rows.flatten(),
-      table.hline(stroke: fd-theme.typography.table.borderBottom + fd-black),
+      table.hline(stroke: pc-theme.typography.table.borderBottom + pc-black),
     )
   },
 )
 
-#let flow-figure(
+#let pilcrow-figure(
   source,
   caption: none,
   width: none,
   height: none,
 ) = block(
   width: 100%,
-  above: fd-theme.typography.image.spaceBefore,
-  below: fd-theme.typography.image.spaceAfter,
+  above: pc-theme.typography.image.spaceBefore,
+  below: pc-theme.typography.image.spaceAfter,
   breakable: false,
   {
     layout(size => {
@@ -124,22 +124,22 @@
       let requested-width = natural.width * requested-scale
       let requested-height = natural.height * requested-scale
       let max-width = (
-        size.width * fd-theme.typography.image.maxWidthPercent / 100
+        size.width * pc-theme.typography.image.maxWidthPercent / 100
       )
       let cap-scale = calc.min(
         1,
         max-width / requested-width,
-        fd-image-max-height / requested-height,
+        pc-image-max-height / requested-height,
       )
       let scale = requested-scale * cap-scale
       align(center)[
         #image(source, width: natural.width * scale)
         #if caption != none {
-          v(fd-theme.typography.caption.spaceBefore)
+          v(pc-theme.typography.caption.spaceBefore)
           text(
-            font: fd-theme.typography.caption.font,
-            size: fd-theme.typography.caption.size,
-            weight: fd-theme.typography.caption.weight,
+            font: pc-theme.typography.caption.font,
+            size: pc-theme.typography.caption.size,
+            weight: pc-theme.typography.caption.weight,
             caption,
           )
         }
@@ -148,16 +148,16 @@
   },
 )
 
-#let flow-rule = block(
-  above: fd-theme.typography.rule.spaceBefore,
-  below: fd-theme.typography.rule.spaceAfter,
+#let pilcrow-rule = block(
+  above: pc-theme.typography.rule.spaceBefore,
+  below: pc-theme.typography.rule.spaceAfter,
   line(
     length: 100%,
-    stroke: fd-theme.typography.rule.width + rgb(fd-theme.typography.rule.color),
+    stroke: pc-theme.typography.rule.width + rgb(pc-theme.typography.rule.color),
   ),
 )
 
-#let flow-document(
+#let pilcrow-document(
   title: none,
   subtitle: none,
   author: none,
@@ -165,17 +165,17 @@
   body,
 ) = {
   set page(
-    width: fd-theme.page.width,
-    height: fd-theme.page.height,
-    margin: fd-theme.page.margin,
-    fill: rgb(fd-theme.color.page),
+    width: pc-theme.page.width,
+    height: pc-theme.page.height,
+    margin: pc-theme.page.margin,
+    fill: rgb(pc-theme.color.page),
   )
 
   set text(
-    font: fd-theme.font.body,
-    size: fd-theme.typography.body.size,
-    weight: fd-theme.typography.body.weight,
-    fill: fd-black,
+    font: pc-theme.font.body,
+    size: pc-theme.typography.body.size,
+    weight: pc-theme.typography.body.weight,
+    fill: pc-black,
     lang: "zh",
     region: "cn",
     hyphenate: false,
@@ -183,10 +183,10 @@
   )
   set raw(theme: none)
   set par(
-    leading: fd-body-leading,
-    spacing: fd-body-leading,
+    leading: pc-body-leading,
+    spacing: pc-body-leading,
     first-line-indent: (
-      amount: fd-theme.typography.body.firstLineIndent,
+      amount: pc-theme.typography.body.firstLineIndent,
       all: true,
     ),
     justify: true,
@@ -194,92 +194,92 @@
 
   set heading(numbering: none)
   show heading.where(level: 1): it => block(
-    above: fd-theme.typography.h1.spaceBefore + fd-heading-above.at(0),
-    below: fd-theme.typography.h1.spaceAfter + fd-heading-below.at(0),
+    above: pc-theme.typography.h1.spaceBefore + pc-heading-above.at(0),
+    below: pc-theme.typography.h1.spaceAfter + pc-heading-below.at(0),
     sticky: true,
     text(
-      font: fd-theme.typography.h1.font,
-      size: fd-theme.typography.h1.size,
-      weight: fd-heading-weight,
+      font: pc-theme.typography.h1.font,
+      size: pc-theme.typography.h1.size,
+      weight: pc-heading-weight,
       it.body,
     ),
   )
   show heading.where(level: 2): it => block(
-    above: fd-theme.typography.h2.spaceBefore + fd-heading-above.at(1),
-    below: fd-theme.typography.h2.spaceAfter + fd-heading-below.at(1),
+    above: pc-theme.typography.h2.spaceBefore + pc-heading-above.at(1),
+    below: pc-theme.typography.h2.spaceAfter + pc-heading-below.at(1),
     sticky: true,
     text(
-      font: fd-theme.typography.h2.font,
-      size: fd-theme.typography.h2.size,
-      weight: fd-heading-weight,
+      font: pc-theme.typography.h2.font,
+      size: pc-theme.typography.h2.size,
+      weight: pc-heading-weight,
       it.body,
     ),
   )
   show heading.where(level: 3): it => block(
-    above: fd-theme.typography.h3.spaceBefore + fd-heading-above.at(2),
-    below: fd-theme.typography.h3.spaceAfter + fd-heading-below.at(2),
+    above: pc-theme.typography.h3.spaceBefore + pc-heading-above.at(2),
+    below: pc-theme.typography.h3.spaceAfter + pc-heading-below.at(2),
     sticky: true,
     text(
-      font: fd-theme.typography.h3.font,
-      size: fd-theme.typography.h3.size,
-      weight: fd-heading-weight,
+      font: pc-theme.typography.h3.font,
+      size: pc-theme.typography.h3.size,
+      weight: pc-heading-weight,
       it.body,
     ),
   )
   show heading.where(level: 4): it => block(
-    above: fd-theme.typography.h4.spaceBefore + fd-heading-above.at(3),
-    below: fd-theme.typography.h4.spaceAfter + fd-heading-below.at(3),
+    above: pc-theme.typography.h4.spaceBefore + pc-heading-above.at(3),
+    below: pc-theme.typography.h4.spaceAfter + pc-heading-below.at(3),
     sticky: true,
     text(
-      font: fd-theme.typography.h4.font,
-      size: fd-theme.typography.h4.size,
-      weight: fd-heading-weight,
+      font: pc-theme.typography.h4.font,
+      size: pc-theme.typography.h4.size,
+      weight: pc-heading-weight,
       it.body,
     ),
   )
 
   set list(
-    indent: fd-list-indent,
+    indent: pc-list-indent,
     body-indent: 0.35em,
-    spacing: fd-body-leading,
+    spacing: pc-body-leading,
     tight: true,
   )
   set enum(
-    indent: fd-list-indent,
+    indent: pc-list-indent,
     body-indent: 0.35em,
-    spacing: fd-body-leading,
+    spacing: pc-body-leading,
     tight: true,
     numbering: "1.",
   )
-  show list: it => block(above: fd-list-above, it)
+  show list: it => block(above: pc-list-above, it)
 
   show quote.where(block: true): it => pad(
-    left: fd-theme.typography.quote.leftIndent,
+    left: pc-theme.typography.quote.leftIndent,
     block(
       width: 100%,
-      above: fd-theme.typography.quote.spaceBefore + fd-quote-above,
-      below: fd-body-leading,
-      inset: (left: fd-theme.typography.quote.paddingLeft),
+      above: pc-theme.typography.quote.spaceBefore + pc-quote-above,
+      below: pc-body-leading,
+      inset: (left: pc-theme.typography.quote.paddingLeft),
       stroke: (
-        left: fd-theme.typography.quote.borderWidth + fd-black,
+        left: pc-theme.typography.quote.borderWidth + pc-black,
       ),
       it.body,
     ),
   )
 
   show raw.where(block: false): set text(
-    font: fd-theme.typography.inlineCode.font,
-    size: fd-theme.typography.inlineCode.size,
-    weight: fd-theme.typography.inlineCode.weight,
-    fill: rgb(fd-theme.typography.inlineCode.color),
+    font: pc-theme.typography.inlineCode.font,
+    size: pc-theme.typography.inlineCode.size,
+    weight: pc-theme.typography.inlineCode.weight,
+    fill: rgb(pc-theme.typography.inlineCode.color),
   )
-  show raw.where(block: true): flow-code-frame
+  show raw.where(block: true): pilcrow-code-frame
 
-  show link: it => underline(text(fill: rgb(fd-theme.typography.link.color), it))
+  show link: it => underline(text(fill: rgb(pc-theme.typography.link.color), it))
   show math.equation.where(block: true): it => block(
     width: 100%,
-    above: fd-theme.typography.math.spaceBefore,
-    below: fd-theme.typography.math.spaceAfter,
+    above: pc-theme.typography.math.spaceBefore,
+    below: pc-theme.typography.math.spaceAfter,
     breakable: false,
     align(center, it),
   )
@@ -287,12 +287,12 @@
   if title != none {
     block(
       width: 100%,
-      above: fd-theme.typography.title.spaceBefore,
-      below: fd-title-below,
+      above: pc-theme.typography.title.spaceBefore,
+      below: pc-title-below,
       align(center, text(
-        font: fd-theme.typography.title.font,
-        size: fd-theme.typography.title.size,
-        weight: fd-heading-weight,
+        font: pc-theme.typography.title.font,
+        size: pc-theme.typography.title.size,
+        weight: pc-heading-weight,
         title,
       )),
     )
@@ -300,12 +300,12 @@
   if subtitle != none {
     block(
       width: 100%,
-      above: fd-theme.typography.subtitle.spaceBefore,
-      below: fd-subtitle-below,
+      above: pc-theme.typography.subtitle.spaceBefore,
+      below: pc-subtitle-below,
       align(center, text(
-        font: fd-theme.typography.subtitle.font,
-        size: fd-theme.typography.subtitle.size,
-        weight: fd-theme.typography.subtitle.weight,
+        font: pc-theme.typography.subtitle.font,
+        size: pc-theme.typography.subtitle.size,
+        weight: pc-theme.typography.subtitle.weight,
         subtitle,
       )),
     )
@@ -320,12 +320,12 @@
     }
     block(
       width: 100%,
-      above: fd-theme.typography.caption.spaceBefore,
-      below: fd-meta-below,
+      above: pc-theme.typography.caption.spaceBefore,
+      below: pc-meta-below,
       align(center, text(
-        font: fd-theme.typography.caption.font,
-        size: fd-theme.typography.caption.size,
-        weight: fd-theme.typography.caption.weight,
+        font: pc-theme.typography.caption.font,
+        size: pc-theme.typography.caption.size,
+        weight: pc-theme.typography.caption.weight,
         metadata,
       )),
     )

@@ -82,17 +82,17 @@
     "h4": "Heading4",
     "body": "Normal",
     "list": "ListParagraph",
-    "quote": "FlowQuote",
-    "codeBlock": "FlowCode",
-    "inlineCode": "FlowInlineCode",
-    "table": "FlowTableText",
-    "tableCaption": "FlowTableCaption",
-    "figureCaption": "FlowFigureCaption",
-    "meta": "FlowMeta",
-    "figure": "FlowFigure",
-    "math": "FlowMath",
-    "rule": "FlowRule",
-    "link": "FlowHyperlink"
+    "quote": "PilcrowQuote",
+    "codeBlock": "PilcrowCode",
+    "inlineCode": "PilcrowInlineCode",
+    "table": "PilcrowTableText",
+    "tableCaption": "PilcrowTableCaption",
+    "figureCaption": "PilcrowFigureCaption",
+    "meta": "PilcrowMeta",
+    "figure": "PilcrowFigure",
+    "math": "PilcrowMath",
+    "rule": "PilcrowRule",
+    "link": "PilcrowHyperlink"
   },
   "styles": {
     "body": {
@@ -289,8 +289,8 @@
       "leftIndentTwips": 420
     },
     "quote": {
-      "styleId": "FlowQuote",
-      "name": "Flow Quote",
+      "styleId": "PilcrowQuote",
+      "name": "Pilcrow Quote",
       "type": "paragraph",
       "fonts": {
         "latin": "Times New Roman",
@@ -320,8 +320,8 @@
       }
     },
     "codeBlock": {
-      "styleId": "FlowCode",
-      "name": "Flow Code",
+      "styleId": "PilcrowCode",
+      "name": "Pilcrow Code",
       "type": "paragraph",
       "fonts": {
         "latin": "Maple Mono NF CN",
@@ -344,8 +344,8 @@
       "widowControl": true
     },
     "inlineCode": {
-      "styleId": "FlowInlineCode",
-      "name": "Flow Inline Code",
+      "styleId": "PilcrowInlineCode",
+      "name": "Pilcrow Inline Code",
       "type": "character",
       "fonts": {
         "latin": "Maple Mono NF CN",
@@ -359,8 +359,8 @@
       "underline": false
     },
     "table": {
-      "styleId": "FlowTableText",
-      "name": "Flow Table Text",
+      "styleId": "PilcrowTableText",
+      "name": "Pilcrow Table Text",
       "type": "paragraph",
       "fonts": {
         "latin": "Times New Roman",
@@ -383,8 +383,8 @@
       "widowControl": true
     },
     "tableCaption": {
-      "styleId": "FlowTableCaption",
-      "name": "Flow Table Caption",
+      "styleId": "PilcrowTableCaption",
+      "name": "Pilcrow Table Caption",
       "type": "paragraph",
       "fonts": {
         "latin": "Times New Roman",
@@ -407,8 +407,8 @@
       "widowControl": true
     },
     "figureCaption": {
-      "styleId": "FlowFigureCaption",
-      "name": "Flow Figure Caption",
+      "styleId": "PilcrowFigureCaption",
+      "name": "Pilcrow Figure Caption",
       "type": "paragraph",
       "fonts": {
         "latin": "Times New Roman",
@@ -431,8 +431,8 @@
       "widowControl": true
     },
     "meta": {
-      "styleId": "FlowMeta",
-      "name": "Flow Meta",
+      "styleId": "PilcrowMeta",
+      "name": "Pilcrow Meta",
       "type": "paragraph",
       "fonts": {
         "latin": "Times New Roman",
@@ -455,8 +455,8 @@
       "widowControl": true
     },
     "figure": {
-      "styleId": "FlowFigure",
-      "name": "Flow Figure",
+      "styleId": "PilcrowFigure",
+      "name": "Pilcrow Figure",
       "type": "paragraph",
       "fonts": {
         "latin": "Times New Roman",
@@ -479,8 +479,8 @@
       "widowControl": true
     },
     "math": {
-      "styleId": "FlowMath",
-      "name": "Flow Math",
+      "styleId": "PilcrowMath",
+      "name": "Pilcrow Math",
       "type": "paragraph",
       "fonts": {
         "latin": "Times New Roman",
@@ -503,8 +503,8 @@
       "widowControl": true
     },
     "rule": {
-      "styleId": "FlowRule",
-      "name": "Flow Rule",
+      "styleId": "PilcrowRule",
+      "name": "Pilcrow Rule",
       "type": "paragraph",
       "fonts": {
         "latin": "Times New Roman",
@@ -532,8 +532,8 @@
       }
     },
     "link": {
-      "styleId": "FlowHyperlink",
-      "name": "Flow Hyperlink",
+      "styleId": "PilcrowHyperlink",
+      "name": "Pilcrow Hyperlink",
       "type": "character",
       "fonts": {
         "latin": "Times New Roman",

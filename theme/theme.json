@@ -113,7 +113,7 @@
       "typstNames": [
         "Dream Han Serif"
       ],
-      "cssAlias": "Flow Body CJK",
+      "cssAlias": "Pilcrow Body CJK",
       "cssFaces": [
         {
           "weight": 400,
@@ -135,7 +135,7 @@
         }
       ],
       "cssStack": [
-        "Flow Body CJK",
+        "Pilcrow Body CJK",
         "Source Han Serif SC",
         "Noto Serif CJK SC",
         "Songti SC"
@@ -156,7 +156,7 @@
       "typstNames": [
         "Dream Han Sans"
       ],
-      "cssAlias": "Flow Heading CJK",
+      "cssAlias": "Pilcrow Heading CJK",
       "cssFaces": [
         {
           "weight": 400,
@@ -178,7 +178,7 @@
         }
       ],
       "cssStack": [
-        "Flow Heading CJK",
+        "Pilcrow Heading CJK",
         "Source Han Sans SC",
         "Noto Sans CJK SC",
         "Heiti SC"
@@ -406,17 +406,17 @@
       "h4": "Heading4",
       "body": "Normal",
       "list": "ListParagraph",
-      "quote": "FlowQuote",
-      "codeBlock": "FlowCode",
-      "inlineCode": "FlowInlineCode",
-      "table": "FlowTableText",
-      "tableCaption": "FlowTableCaption",
-      "figureCaption": "FlowFigureCaption",
-    "meta": "FlowMeta",
-    "figure": "FlowFigure",
-    "math": "FlowMath",
-    "rule": "FlowRule",
-      "link": "FlowHyperlink"
+      "quote": "PilcrowQuote",
+      "codeBlock": "PilcrowCode",
+      "inlineCode": "PilcrowInlineCode",
+      "table": "PilcrowTableText",
+      "tableCaption": "PilcrowTableCaption",
+      "figureCaption": "PilcrowFigureCaption",
+    "meta": "PilcrowMeta",
+    "figure": "PilcrowFigure",
+    "math": "PilcrowMath",
+    "rule": "PilcrowRule",
+      "link": "PilcrowHyperlink"
     },
     "captionPlacement": {
       "table": "above",

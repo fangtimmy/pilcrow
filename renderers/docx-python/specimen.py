@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from flow_docx import (
+from pilcrow_docx import (
     DocumentBuilder,
     InlineCode,
     InlineMath,

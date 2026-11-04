@@ -1,7 +1,8 @@
-# Flow Doc Template
+# Pilcrow
 
-面向个人长期复用的流式文档模板。内容可以分别使用 Markdown、Typst、Python 或
-TypeScript 编写，但最终输出共享同一套中文办公文档视觉规范。
+Pilcrow 即段落符号 `¶`。这是一个面向个人长期复用的流式文档模板。内容可以分别
+使用 Markdown、Typst、Python 或 TypeScript 编写，但最终输出共享同一套中文
+办公文档视觉规范。
 
 四条渲染路径均已实现。Markdown、Typst、Python DOCX 和 TypeScript DOCX
 都能从同一组主题令牌生成 3 页 A4 语义样张。四条路径另有一组 Mermaid
@@ -133,9 +134,9 @@ flowchart TD
 bun run typst:build path/to/input.typ path/to/output.pdf
 ```
 
-内容文件通过 `renderers/typst/template.typ` 的 `flow-document` 入口套用统一
-样式。三线表、图片题注和分隔线分别使用 `flow-table`、`flow-figure` 和
-`flow-rule`。详细约束见 [Typst 渲染器](renderers/typst/README.md)。
+内容文件通过 `renderers/typst/template.typ` 的 `pilcrow-document` 入口套用统一
+样式。三线表、图片题注和分隔线分别使用 `pilcrow-table`、`pilcrow-figure` 和
+`pilcrow-rule`。详细约束见 [Typst 渲染器](renderers/typst/README.md)。
 
 仓库内样张：
 
@@ -153,12 +154,12 @@ flowchart TD
 ````
 
 fence 语言名之后的文本作为图注。也可以直接调用
-`flow-figure("/绝对或根目录相对路径.svg", caption: [...])`。
+`pilcrow-figure("/绝对或根目录相对路径.svg", caption: [...])`。
 
 普通图片和 Mermaid 都可以传毫米边界框：
 
 ```typst
-#flow-figure(
+#pilcrow-figure(
   "/assets/architecture.svg",
   width: 120mm,
   height: 80mm,
@@ -169,7 +170,7 @@ fence 语言名之后的文本作为图注。也可以直接调用
 较复杂或需要复用的图表建议放在独立 `.mmd` 文件，并使用高层入口：
 
 ```typst
-#flow-mermaid(
+#pilcrow-mermaid(
   "diagrams/program-flow.mmd",
   width: 90mm,
   height: 160mm,
@@ -178,7 +179,7 @@ fence 语言名之后的文本作为图注。也可以直接调用
 ```
 
 路径相对当前 `.typ` 文件解析。构建脚本会读取 `.mmd`、调用 Pele，并把它重写成
-带明确毫米宽高的 `flow-figure()`。由于两种 Mermaid 写法都需要预处理，Typst
+带明确毫米宽高的 `pilcrow-figure()`。由于两种 Mermaid 写法都需要预处理，Typst
 内容仍应通过 `bun run typst:build` 编译。
 
 ## Python DOCX 使用
@@ -249,7 +250,7 @@ Mermaid source
 
 Pele 输出的 CSS 变量会在构建阶段展平，SVG 不包含 `foreignObject` 或
 `var(--...)`。Markdown 把 SVG 复制到输出目录的 `assets/mermaid/`；Typst 支持
-内联 fence 和 `#flow-mermaid("*.mmd")` 两种入口；两份 DOCX 都写入 SVG 主图和
+内联 fence 和 `#pilcrow-mermaid("*.mmd")` 两种入口；两份 DOCX 都写入 SVG 主图和
 PNG fallback。生成资源按源码哈希缓存在 `outputs/cache/mermaid/`。
 
 默认显示边界为 160mm × 205mm，不放大固有尺寸较小或分辨率较低的图。图表高度

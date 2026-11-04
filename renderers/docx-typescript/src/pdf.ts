@@ -26,7 +26,7 @@ export async function convertToPdf(
 ): Promise<string> {
   const source = resolve(docxPath);
   const targetDir = resolve(outputDir ?? dirname(source));
-  const profile = await mkdtemp(resolve(tmpdir(), "flow-docx-profile-"));
+  const profile = await mkdtemp(resolve(tmpdir(), "pilcrow-docx-profile-"));
 
   try {
     const command = [

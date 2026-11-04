@@ -248,7 +248,7 @@ export async function ensureMermaidAsset(
     fontFamily: DIAGRAM_FONT,
     fontFamilyMono: MONO_FONT,
     fontSize: BASE_FONT_SIZE,
-    idPrefix: `flow-mermaid-${hash.slice(0, 8)}`,
+    idPrefix: `pilcrow-mermaid-${hash.slice(0, 8)}`,
     responsive: false,
     maxWidth: 900,
     autoDirection: false,

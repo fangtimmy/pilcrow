@@ -80,7 +80,7 @@ function typstCodeBlock(segments: HighlightedSegment[]): string {
       }
     }
   }
-  return `#flow-code-block[${body.join("")}]`;
+  return `#pilcrow-code-block[${body.join("")}]`;
 }
 
 function typstText(value: string): string {
@@ -113,7 +113,7 @@ async function transformMermaidBlocks(source: string): Promise<string> {
       ? `, caption: [${typstText(caption)}]`
       : "";
     output.push(
-      `#flow-figure(${JSON.stringify(assetPath)}, width: ${formatMillimeters(size.widthMm)}${captionArgument})`,
+      `#pilcrow-figure(${JSON.stringify(assetPath)}, width: ${formatMillimeters(size.widthMm)}${captionArgument})`,
     );
     cursor = match.index + match[0].length;
   }
@@ -237,7 +237,7 @@ function parseMermaidFileCall(body: string): {
   const pathLiteral = args.shift();
   if (!pathLiteral || !/^"(?:[^"\\]|\\.)*"$/.test(pathLiteral)) {
     throw new Error(
-      "flow-mermaid expects a quoted .mmd path as its first argument.",
+      "pilcrow-mermaid expects a quoted .mmd path as its first argument.",
     );
   }
   const path = JSON.parse(pathLiteral) as string;
@@ -250,28 +250,28 @@ function parseMermaidFileCall(body: string): {
     }
     const separator = argument.indexOf(":");
     if (separator < 0) {
-      throw new Error(`Unexpected flow-mermaid argument: ${argument}`);
+      throw new Error(`Unexpected pilcrow-mermaid argument: ${argument}`);
     }
     const key = argument.slice(0, separator).trim();
     const value = argument.slice(separator + 1).trim();
     if (key === "caption") {
       if (!value.startsWith("[") || findBalancedEnd(value, 0) !== value.length - 1) {
-        throw new Error("flow-mermaid caption must use Typst content brackets.");
+        throw new Error("pilcrow-mermaid caption must use Typst content brackets.");
       }
       caption = value.slice(1, -1);
     } else if (key === "width") {
-      size.widthMm = parseTypstMillimeters(value, "flow-mermaid width");
+      size.widthMm = parseTypstMillimeters(value, "pilcrow-mermaid width");
     } else if (key === "height") {
-      size.heightMm = parseTypstMillimeters(value, "flow-mermaid height");
+      size.heightMm = parseTypstMillimeters(value, "pilcrow-mermaid height");
     } else {
-      throw new Error(`Unsupported flow-mermaid argument: ${key}`);
+      throw new Error(`Unsupported pilcrow-mermaid argument: ${key}`);
     }
   }
   return { path, caption, size };
 }
 
 async function transformMermaidFiles(source: string): Promise<string> {
-  const pattern = /#flow-mermaid\s*\(/g;
+  const pattern = /#pilcrow-mermaid\s*\(/g;
   const skipped = skippedTypstRanges(source);
   const output: string[] = [];
   let cursor = 0;
@@ -309,7 +309,7 @@ async function transformMermaidFiles(source: string): Promise<string> {
 
     output.push(source.slice(cursor, match.index));
     output.push(
-      `#flow-figure(${JSON.stringify(assetPath)}, width: ${formatMillimeters(size.widthMm)}${captionArgument})`,
+      `#pilcrow-figure(${JSON.stringify(assetPath)}, width: ${formatMillimeters(size.widthMm)}${captionArgument})`,
     );
     cursor = close + 1;
     pattern.lastIndex = close + 1;
@@ -359,7 +359,7 @@ let temporaryPath: string | undefined;
 if (transformedSource !== source) {
   temporaryPath = resolve(
     dirname(inputPath),
-    `.flow-build-${inputName}-${process.pid}.typ`,
+    `.pilcrow-build-${inputName}-${process.pid}.typ`,
   );
   await Bun.write(temporaryPath, transformedSource);
   compilePath = temporaryPath;

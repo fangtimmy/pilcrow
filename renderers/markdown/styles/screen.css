@@ -8,12 +8,12 @@
   }
 
   .document {
-    width: var(--fd-page-width);
-    min-height: var(--fd-page-height);
+    width: var(--pc-page-width);
+    min-height: var(--pc-page-height);
     margin: 0 auto;
-    padding: var(--fd-page-margin-top) var(--fd-page-margin-right)
-      var(--fd-page-margin-bottom) var(--fd-page-margin-left);
-    border: 1px solid var(--fd-color-code-border);
+    padding: var(--pc-page-margin-top) var(--pc-page-margin-right)
+      var(--pc-page-margin-bottom) var(--pc-page-margin-left);
+    border: 1px solid var(--pc-color-code-border);
   }
 }
 

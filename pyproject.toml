@@ -1,5 +1,5 @@
 [project]
-name = "flow-doc-template"
+name = "pilcrow"
 version = "0.1.0"
 description = "Unified flow-layout document style templates for Markdown, Typst, and DOCX."
 requires-python = ">=3.13"

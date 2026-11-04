@@ -43,14 +43,14 @@ Markdown -> HTML       Typst source      Python / TypeScript
       "fontconfigNames": ["梦源宋体 CN", "Dream Han Serif CN"],
       "typstNames": ["Dream Han Serif"],
       "cssStack": [
-        "Flow Body CJK",
+        "Pilcrow Body CJK",
         "Source Han Serif SC",
         "Noto Serif CJK SC",
         "Songti SC"
       ],
       "typstStack": ["Dream Han Serif", "Songti SC"],
       "docxName": "梦源宋体 CN",
-      "cssAlias": "Flow Body CJK",
+      "cssAlias": "Pilcrow Body CJK",
       "cssFaces": [
         {
           "weight": 400,
@@ -169,8 +169,8 @@ Pele 版本和静态化器版本，避免依赖升级后复用旧文件。
 
 - Markdown 把 `.svg` 复制到输出目录的 `assets/mermaid/`，替换 fence 为
   `<figure class="mermaid-diagram">`。
-- Typst 构建脚本把 Mermaid fence 或 `#flow-mermaid("*.mmd")` 替换成
-  `flow-figure()`，按 SVG 固有宽高计算毫米尺寸。
+- Typst 构建脚本把 Mermaid fence 或 `#pilcrow-mermaid("*.mmd")` 替换成
+  `pilcrow-figure()`，按 SVG 固有宽高计算毫米尺寸。
 - TypeScript DOCX 使用 `ImageRun({ type: "svg", fallback: { type: "png" } })`。
 - Python DOCX 先用 `add_picture()` 建立 PNG 显示关系，再添加
   `asvg:svgBlip` 扩展和 SVG relationship。
@@ -188,7 +188,7 @@ Markdown / Typst / TypeScript DOCX
   -> renderers/shared/figure-size.ts
 
 Python DOCX
-  -> renderers/docx-python/flow_docx/sizing.py
+  -> renderers/docx-python/pilcrow_docx/sizing.py
 ```
 
 两个实现都执行：
@@ -204,8 +204,8 @@ TypeScript 的尺寸契约由 `bun run figure:check` 同时验证。
 
 Markdown 在 inline 解析后读取图片后的 `{width=... height=...}` token，并跳过
 fenced code block。若图片独占一段，渲染器将其提升为 `image-figure`，以 `alt`
-作为图注。Typst 构建脚本解析 Mermaid fence 信息串以及 `#flow-figure()` /
-`#flow-mermaid()` 的毫米参数。两个 DOCX builder 在写入 `add_picture` 前即计算
+作为图注。Typst 构建脚本解析 Mermaid fence 信息串以及 `#pilcrow-figure()` /
+`#pilcrow-mermaid()` 的毫米参数。两个 DOCX builder 在写入 `add_picture` 前即计算
 最终尺寸。
 
 Mermaid 尺寸还会触发两类构建警告：
@@ -281,12 +281,12 @@ Typst 不内置 Tree-sitter 运行时，因此 `bun run typst:build` 会在编�
 扫描 fenced code block，并生成直接可排版的 Typst 着色文本。模板只保留代码块
 边框、内边距、字体和行距规则，不包含近似词法高亮器。
 
-同一个构建脚本也会先把 `mermaid` fence 和 `#flow-mermaid("*.mmd")` 转成静态
-SVG，并输出带明确毫米宽高的 `flow-figure()` 调用。转换顺序在 Lumis 代码块处理
+同一个构建脚本也会先把 `mermaid` fence 和 `#pilcrow-mermaid("*.mmd")` 转成静态
+SVG，并输出带明确毫米宽高的 `pilcrow-figure()` 调用。转换顺序在 Lumis 代码块处理
 之前，避免 Mermaid 被当作普通代码高亮。文件入口中的 `.mmd` 路径相对当前
 `.typ` 文件解析；普通 raw block 和行注释中的同名文本不会被扫描。
 
-`flow-figure()` 同时接受可选的 `width:` 和 `height:` Typst length，但构建脚本和
+`pilcrow-figure()` 同时接受可选的 `width:` 和 `height:` Typst length，但构建脚本和
 文档入口只支持毫米值。模板用 `measure()` 取得图片自然尺寸，计算单一缩放比例后
 显式写入最终宽度，因此双边尺寸和默认安全上限都不依赖 `fit` 的隐式布局行为。
 
@@ -422,7 +422,7 @@ Maple Mono NF CN         Maple Mono NF
 ## 8. 目录规划
 
 ```text
-flow-doc-template/
+pilcrow/
   docs/
   theme/
     theme.json

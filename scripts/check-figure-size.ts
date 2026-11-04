@@ -130,7 +130,7 @@ const python = Bun.spawnSync(
     "python",
     "-c",
     [
-      "from flow_docx.sizing import fit_figure_size as f",
+      "from pilcrow_docx.sizing import fit_figure_size as f",
       "s = f(100, 200, width_mm=50, height_mm=60)",
       "assert abs(s.width_mm - 30) < 0.001",
       "assert abs(s.height_mm - 60) < 0.001",

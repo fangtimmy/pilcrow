@@ -215,7 +215,7 @@ Maple Mono NF CN         Maple Mono NF
 - 使用 Resvg 从同一静态 SVG 生成 DOCX 的 PNG fallback。
 - 按源码哈希缓存 SVG、PNG 和元数据。
 - 四条路径分别接入静态 SVG：Markdown `<figure>`、Typst fence 与
-  `#flow-mermaid("*.mmd")`、TypeScript DOCX `ImageRun` SVG fallback、
+  `#pilcrow-mermaid("*.mmd")`、TypeScript DOCX `ImageRun` SVG fallback、
   Python DOCX `asvg:svgBlip`。
 - 增加独立 Mermaid 跨路径样张和契约检查。
 
@@ -249,7 +249,7 @@ Maple Mono NF CN         Maple Mono NF
 - 定义“等比放入边界框”的语义：单边推导另一边，双边取较小缩放比例，不拉伸。
 - 共享 TypeScript 尺寸工具，并在 Python builder 中实现同构尺寸逻辑。
 - Markdown 支持普通图片后的尺寸属性；独占一段时把 `alt` 自动转成图注。
-- Typst `flow-figure()` / `flow-mermaid()` 和两个 DOCX builder 增加宽高参数。
+- Typst `pilcrow-figure()` / `pilcrow-mermaid()` 和两个 DOCX builder 增加宽高参数。
 - 对高度达到 190mm 或缩放后图中文字低于约 7pt 的 Mermaid 发出构建警告。
 - Markdown 对图片前的粗体短标签增加分页粘附，减少“流程图”等导语孤行。
 - 增加 `bun run figure:check`，同时检查 TypeScript/Python 尺寸语义和四路径输出。

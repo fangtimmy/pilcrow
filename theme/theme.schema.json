@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/flow-doc-template/theme.schema.json",
-  "title": "Flow Doc Template theme",
+  "$id": "https://example.invalid/pilcrow/theme.schema.json",
+  "title": "Pilcrow theme",
   "type": "object",
   "additionalProperties": false,
   "required": [

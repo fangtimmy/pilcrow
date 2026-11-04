@@ -111,7 +111,7 @@ Carlito 或 PingFang 回退。LibreOffice 对梦源通用 family name 选择一�
 - Markdown HTML 包含两个 `mermaid-diagram` figure，并把 SVG 复制到
   `assets/mermaid/`。
 - Typst 以毫米尺寸嵌入同一 SVG，不拉伸小图。
-- Typst 样张同时验证内联 Mermaid fence 和 `#flow-mermaid("*.mmd", caption: ...)`
+- Typst 样张同时验证内联 Mermaid fence 和 `#pilcrow-mermaid("*.mmd", caption: ...)`
   预处理入口。
 - 两份 DOCX 各包含两个 SVG 和两个 PNG fallback，`document.xml` 有
   `asvg:svgBlip`，关系表同时指向 `.svg` 和 `.png`，内容类型包含
