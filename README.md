@@ -4,7 +4,8 @@
 TypeScript 编写，但最终输出共享同一套中文办公文档视觉规范。
 
 四条渲染路径均已实现。Markdown、Typst、Python DOCX 和 TypeScript DOCX
-都能从同一组主题令牌生成 3 页 A4 语义样张。
+都能从同一组主题令牌生成 3 页 A4 语义样张。四条路径另有一组 Mermaid
+跨路径样张，用于验证同一图表源码以静态 SVG 嵌入各文档。
 
 ## 快速开始
 
@@ -16,7 +17,7 @@ uv sync
 bun run check
 ```
 
-然后一条命令生成四条路径的样张：
+然后一条命令生成四条路径的样张及 Mermaid 跨路径样张：
 
 ```sh
 bun run specimen:all
@@ -43,7 +44,7 @@ bun run verify
 Markdown 不是统一内容源。每个渲染器接受对应生态的原生内容，只共享视觉令牌、
 样式名称、字体和验收样张。
 
-一键构建四个样张后，文件位于：
+一键构建全部样张后，文件位于：
 
 ```text
 specimens/output/specimen-markdown.html
@@ -53,6 +54,13 @@ specimens/output/specimen-docx-python.docx
 specimens/output/specimen-docx-python.pdf
 specimens/output/specimen-docx-typescript.docx
 specimens/output/specimen-docx-typescript.pdf
+specimens/output/specimen-mermaid-markdown.html
+specimens/output/specimen-mermaid-markdown.pdf
+specimens/output/specimen-mermaid-typst.pdf
+specimens/output/specimen-mermaid-docx-python.docx
+specimens/output/specimen-mermaid-docx-python.pdf
+specimens/output/specimen-mermaid-docx-typescript.docx
+specimens/output/specimen-mermaid-docx-typescript.pdf
 ```
 
 ## 固定约束
@@ -63,6 +71,8 @@ specimens/output/specimen-docx-typescript.pdf
 - 正文为五号字、办公文档 1.5 倍行距（18.9pt 基线）、首行缩进 2 字符、两端对齐。
 - Python 统一使用 `uv`，JavaScript/TypeScript 统一使用 `bun`。
 - 不通过 `md -> docx` 或 `md -> typst` 强行生成其他格式。
+- Mermaid 是图表源而不是文档内容单源；四条路径使用同一份 Pele 生成的静态
+  SVG，不存在 `mermaid -> markdown -> docx/typst` 的内容转换。
 
 ## 文档
 
@@ -93,6 +103,17 @@ KaTeX；公式字体和相关资源会复制到输出目录。
 bun run specimen:markdown
 ```
 
+Mermaid fence 会替换为内嵌 SVG，语言名后的文本作为图注：
+
+````markdown
+```mermaid 图 1：程序流程
+flowchart TD
+  A[开始] --> B[结束]
+```
+````
+
+生成的 SVG 位于输出路径同级的 `assets/mermaid/`，HTML 和 PDF 都引用本地资源。
+
 ## Typst 使用
 
 ```sh
@@ -109,6 +130,28 @@ bun run typst:build path/to/input.typ path/to/output.pdf
 bun run specimen:typst
 ```
 
+Typst 构建脚本会把 `mermaid` fence 替换成已生成的自包含 SVG：
+
+````markdown
+```mermaid 图 1：程序流程
+flowchart TD
+  A[开始] --> B[结束]
+```
+````
+
+fence 语言名之后的文本作为图注。也可以直接调用
+`flow-figure("/绝对或根目录相对路径.svg", caption: [...])`。
+
+较复杂或需要复用的图表建议放在独立 `.mmd` 文件，并使用高层入口：
+
+```typst
+#flow-mermaid("diagrams/program-flow.mmd", caption: [图 2：程序流程])
+```
+
+路径相对当前 `.typ` 文件解析。构建脚本会读取 `.mmd`、调用 Pele，并把它重写成
+带明确毫米宽高的 `flow-figure()`。由于两种 Mermaid 写法都需要预处理，Typst
+内容仍应通过 `bun run typst:build` 编译。
+
 ## Python DOCX 使用
 
 ```sh
@@ -118,6 +161,15 @@ bun run specimen:docx-python
 自有内容模块需要导出 `build_document(document)`，再通过
 `renderers/docx-python/build.py` 构建。API、公式和 LibreOffice 转换说明见
 [Python DOCX 渲染器](renderers/docx-python/README.md)。
+
+Mermaid 图表通过 `add_mermaid(source, caption)` 添加，例如：
+
+```python
+builder.add_mermaid(
+    "flowchart LR\n  A[开始] --> B[结束]",
+    "图 1：程序流程",
+)
+```
 
 ## TypeScript DOCX 使用
 
@@ -132,6 +184,39 @@ bun run renderers/docx-typescript/build.ts my-document.ts output.docx --pdf
 ```
 
 详细说明见 [TypeScript DOCX 渲染器](renderers/docx-typescript/README.md)。
+
+TypeScript builder 提供相同的异步入口：
+
+```ts
+await document.addMermaid(
+  "flowchart LR\n  A[开始] --> B[结束]",
+  "图 1：程序流程",
+);
+```
+
+## Mermaid 支持
+
+Markdown、Typst、Python DOCX 和 TypeScript DOCX 共用
+`renderers/shared/mermaid.ts`：
+
+```text
+Mermaid source
+  -> Pele 1.13
+  -> 自包含静态 SVG
+  -> Markdown / Typst / DOCX
+```
+
+Pele 输出的 CSS 变量会在构建阶段展平，SVG 不包含 `foreignObject` 或
+`var(--...)`。Markdown 把 SVG 复制到输出目录的 `assets/mermaid/`；Typst 支持
+内联 fence 和 `#flow-mermaid("*.mmd")` 两种入口；两份 DOCX 都写入 SVG 主图和
+PNG fallback。生成资源按源码哈希缓存在 `outputs/cache/mermaid/`。
+
+命令行调试单个图表：
+
+```sh
+printf 'flowchart LR\n  A[开始] --> B[结束]\n' \
+  | bun run scripts/render-mermaid.ts --json
+```
 
 ## 工具链
 
@@ -152,7 +237,7 @@ bun run check
 分别执行主题一致性、严格字体、Chromium 字体面和 TypeScript 检查时，可使用
 `theme:check`、`fonts:strict`、`fonts:chrome` 和 `typecheck`。
 
-两个 DOCX 样张生成后，可运行：
+全部样张生成后，可运行：
 
 ```sh
 bun run pdf:check
@@ -161,3 +246,5 @@ bun run docx:check
 
 `pdf:check` 检查四份 PDF 的页数、A4 尺寸、正文基线和代码高亮色；`docx:check`
 检查页面、命名样式、编号、原生公式、默认字体回退和两份 DOCX 的关键样式契约。
+`mermaid:check` 检查 Mermaid 样张的 HTML 资源、静态 SVG、DOCX 的 SVG/PNG
+关系和四份 PDF 的页面尺寸与关键字体。

@@ -33,6 +33,29 @@ bun run specimen:typst
   的绝对路径。
 - `flow-rule`：与 Markdown 分隔线一致的中性灰横线。
 
+构建脚本会把 `mermaid` fence 转成 `flow-figure()`：
+
+````markdown
+```mermaid 图 1：程序流程
+flowchart TD
+  A[开始] --> B[结束]
+```
+````
+
+语言名后的文本作为图注。图表由 Pele 预渲染为自包含 SVG，构建脚本按 SVG 的固有
+宽高计算毫米尺寸，再用 `flow-figure()` 居中嵌入。请使用 `typst:build`，不要对
+含 Mermaid fence 的源文件直接执行裸 `typst compile`。
+
+较复杂或需要复用的图表建议使用独立 `.mmd`：
+
+```typst
+#flow-mermaid("diagrams/program-flow.mmd", caption: [图 2：程序流程])
+```
+
+路径相对当前 `.typ` 文件解析，只支持可选的 `caption: [Typst 内容]` 参数。
+构建脚本完成 Pele 渲染后会将其重写为带毫米宽高的 `flow-figure()`。普通 Typst
+raw block 和 `//` 注释中的同名文本不会被扫描。
+
 ## 引擎校准
 
 Typst 的 leading 与 CSS `line-height` 含义不同。模板内部把 10.5pt 正文的

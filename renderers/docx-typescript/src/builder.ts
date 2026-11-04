@@ -30,6 +30,10 @@ import {
 import { latexToMath } from "docx/math";
 import { imageSize } from "image-size";
 
+import {
+  ensureMermaidAsset,
+  fitMermaidSize,
+} from "../../shared/mermaid";
 import { highlightCode } from "./highlight";
 import {
   type DocxStyleSpec,
@@ -549,6 +553,50 @@ export class DocumentBuilder {
       }),
     );
     this.pushParagraph(this.styleId("figureCaption"), caption);
+  }
+
+  async addMermaid(
+    source: string,
+    caption?: InlineContent,
+  ): Promise<void> {
+    const asset = await ensureMermaidAsset(source);
+    const size = fitMermaidSize(asset);
+    const widthPx = size.widthMm * (96 / 25.4);
+    const heightPx = size.heightMm * (96 / 25.4);
+    const [svg, png] = await Promise.all([
+      readFile(asset.svgPath),
+      readFile(asset.pngPath),
+    ]);
+
+    this.children.push(
+      new Paragraph({
+        style: this.styleId("figure"),
+        alignment: AlignmentType.CENTER,
+        spacing: { line: 240, lineRule: LineRuleType.AUTO },
+        children: [
+          new ImageRun({
+            type: "svg",
+            data: svg,
+            fallback: {
+              type: "png",
+              data: png,
+            },
+            transformation: {
+              width: widthPx,
+              height: heightPx,
+            },
+            altText: {
+              name: "Mermaid diagram",
+              title: "Mermaid diagram",
+              description: "Mermaid diagram",
+            },
+          }),
+        ],
+      }),
+    );
+    if (caption !== undefined) {
+      this.pushParagraph(this.styleId("figureCaption"), caption);
+    }
   }
 
   addTable(

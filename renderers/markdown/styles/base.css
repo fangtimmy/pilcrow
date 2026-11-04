@@ -267,6 +267,11 @@ body {
   margin: 0 auto;
 }
 
+.content .mermaid-diagram img {
+  width: auto;
+  max-height: 205mm;
+}
+
 .content figure figcaption {
   margin: var(--fd-caption-space-before) 0 0;
 }

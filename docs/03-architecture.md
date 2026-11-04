@@ -140,6 +140,45 @@ Markdown 使用 `@lumis-sh/markdown-it-lumis` 输出内联样式 HTML；TypeScri
 预转换成 Typst 着色内容；Python DOCX 使用 Lumis 的 Python 运行时
 `fastpylight.tokenize()`。四条路径共用同一份色板和 scope 到类别映射。
 
+### 3.2 Mermaid 静态 SVG 管线
+
+Mermaid 是图表源，不是文档内容的单一来源。四条路径不把 Mermaid 转成 Markdown、
+Typst 或 DOCX 文本，而是共享同一个预渲染资产：
+
+```text
+Mermaid source
+  -> Pele 1.13
+  -> 展平 CSS 变量的静态 SVG
+  -> 同源 PNG fallback
+  -> Markdown / Typst / Python DOCX / TypeScript DOCX
+```
+
+共享实现位于 `renderers/shared/mermaid.ts`。Pele 生成的 `<svg>` 可能包含页面
+CSS 变量和 `foreignObject`，不能直接交给 Typst 或 LibreOffice。构建阶段执行：
+
+- 替换 `--pele-*` 和内部 `--_*` 变量为具体值。
+- 内联有限的 `style` 属性，并移除根 SVG 的 `style`。
+- 写入明确的 `width`、`height`、字体和前景色。
+- 拒绝仍含 `foreignObject` 或 `var(--...)` 的结果。
+- 使用 Resvg 从同一静态 SVG 生成 PNG fallback。
+
+资产按规范化源码的 SHA-256 哈希缓存到 `outputs/cache/mermaid/`。缓存键同时包含
+Pele 版本和静态化器版本，避免依赖升级后复用旧文件。
+
+各路径消费方式：
+
+- Markdown 把 `.svg` 复制到输出目录的 `assets/mermaid/`，替换 fence 为
+  `<figure class="mermaid-diagram">`。
+- Typst 构建脚本把 Mermaid fence 或 `#flow-mermaid("*.mmd")` 替换成
+  `flow-figure()`，按 SVG 固有宽高计算毫米尺寸。
+- TypeScript DOCX 使用 `ImageRun({ type: "svg", fallback: { type: "png" } })`。
+- Python DOCX 先用 `add_picture()` 建立 PNG 显示关系，再添加
+  `asvg:svgBlip` 扩展和 SVG relationship。
+
+图表最大显示宽度为 160mm，最大高度为 205mm。只等比缩小，不放大小图。Markdown
+使用 `<img>`，其他路径嵌入同一个静态 SVG，因此图形几何在各渲染器中一致；图中
+文字最终命中的字体面仍可能由 SVG 渲染器决定。
+
 ## 4. Markdown 渲染器
 
 ### 4.1 技术选择
@@ -156,6 +195,7 @@ Markdown 使用 `@lumis-sh/markdown-it-lumis` 输出内联样式 HTML；TypeScri
 
 ```text
 Markdown
+  -> Mermaid fence 预渲染为 SVG figure
   -> Markdown AST
   -> 语义 HTML
   -> 浏览器加载本地字体和 CSS
@@ -200,6 +240,11 @@ Typst 不内置 Tree-sitter 运行时，因此 `bun run typst:build` 会在编�
 扫描 fenced code block，并生成直接可排版的 Typst 着色文本。模板只保留代码块
 边框、内边距、字体和行距规则，不包含近似词法高亮器。
 
+同一个构建脚本也会先把 `mermaid` fence 和 `#flow-mermaid("*.mmd")` 转成静态
+SVG，并输出带明确毫米宽高的 `flow-figure()` 调用。转换顺序在 Lumis 代码块处理
+之前，避免 Mermaid 被当作普通代码高亮。文件入口中的 `.mmd` 路径相对当前
+`.typ` 文件解析；普通 raw block 和行注释中的同名文本不会被扫描。
+
 ### 5.2 字体
 
 模板使用字体数组完成中英文回退。构建时传入项目字体目录或使用系统字体，并在
@@ -232,6 +277,7 @@ Python 和 TypeScript 两个 builder 提供同构能力：
 - 相同的样式 ID 和样式显示名
 - 相同的标题层级
 - 相同的正文、列表、引用、代码、表格和图注规格
+- 相同的 Mermaid SVG 主图和 PNG fallback 约定
 - 相同的字体映射
 - 接近相同的公式能力
 

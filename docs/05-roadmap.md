@@ -206,6 +206,41 @@ Maple Mono NF CN         Maple Mono NF
   字号和约 14.25pt 代码基线。
 - `bun run verify` 通过，包含 84 项 PDF 检查和 450 项 DOCX 契约检查。
 
+## P9：Mermaid 静态 SVG 支持
+
+状态：已完成
+
+- 采用 Pele 作为 Mermaid 渲染器，不使用浏览器 Mermaid.js 或 Merman。
+- 建立共享静态化器，展平 CSS 变量并拒绝 `foreignObject` 和残留变量。
+- 使用 Resvg 从同一静态 SVG 生成 DOCX 的 PNG fallback。
+- 按源码哈希缓存 SVG、PNG 和元数据。
+- 四条路径分别接入静态 SVG：Markdown `<figure>`、Typst fence 与
+  `#flow-mermaid("*.mmd")`、TypeScript DOCX `ImageRun` SVG fallback、
+  Python DOCX `asvg:svgBlip`。
+- 增加独立 Mermaid 跨路径样张和契约检查。
+
+技术选择记录：
+
+- Pele 输出的流程图在 Typst 和 LibreOffice 中均可正常显示。
+- Merman 的 Typst 结果可用，但 LibreOffice 读取 DOCX 内嵌 SVG 时节点出现黑块，
+  因此排除。
+- Pele 原始 SVG 依赖 CSS 变量；必须静态化后才能可靠进入非浏览器渲染器。
+- DOCX 始终保留 PNG 主关系加 SVG 扩展的结构，兼容不读取 SVG 的阅读器。
+
+验收结果：
+
+- `bun run specimen:mermaid` 生成四份 2 页 A4 PDF。
+- Mermaid 样张覆盖横向基本流程，以及带中文判断、文字连线、回环和纵向窄版布局的
+  流程图。
+- Typst 样张同时覆盖内联 fence 和独立 `.mmd` 高层入口；后者适合复杂图表和复用。
+- 四份输出共用同一对 SVG/PNG 哈希资产，图形几何一致。
+- 用户提供的 `实验二实验报告.md` 已通过 Markdown 管线生成 11 页 A4 PDF，两个
+  原生 Mermaid fence 均正常显示。
+- `bun run mermaid:check` 通过 109 项检查，覆盖 HTML 资源、静态 SVG、DOCX
+  SVG/PNG 关系、内容类型、页面尺寸和关键字体。
+- 当前正式验收以 flowchart 为主；Pele 支持的其他图类型尚未逐一进入 LibreOffice
+  视觉样张。
+
 ## 暂缓能力
 
 以下能力不进入首版：

@@ -15,11 +15,14 @@ import {
   getLumisHighlighter,
   LUMIS_THEME,
 } from "../../shared/lumis";
+import { ensureMermaidAsset } from "../../shared/mermaid";
 
 const PROJECT_ROOT = resolve(import.meta.dir, "../../..");
 const require = createRequire(import.meta.url);
 const KATEX_CSS_PATH = require.resolve("katex/dist/katex.min.css");
 const KATEX_DIST_DIR = dirname(KATEX_CSS_PATH);
+const MERMAID_FENCE_PATTERN =
+  /(^```mermaid(?:[ \t]+([^\r\n]*))?[ \t]*\r?\n)([\s\S]*?)(^```[ \t]*$)/gm;
 
 interface Frontmatter {
   title?: string;
@@ -200,6 +203,52 @@ async function copyKatexAssets(outputDir: string): Promise<void> {
   });
 }
 
+async function renderMermaidFences(
+  markdown: string,
+  outputDir: string,
+): Promise<{
+  markdown: string;
+  replacements: Array<{ token: string; html: string }>;
+}> {
+  const replacements: Array<{ token: string; html: string }> = [];
+  const assetsDir = join(outputDir, "assets", "mermaid");
+  await mkdir(assetsDir, { recursive: true });
+
+  let index = 0;
+  let output = "";
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = MERMAID_FENCE_PATTERN.exec(markdown)) !== null) {
+    output += markdown.slice(cursor, match.index);
+    const caption = match[2]?.trim();
+    const source = (match[3] ?? "")
+      .replaceAll("\r\n", "\n")
+      .replace(/\n$/, "");
+    const asset = await ensureMermaidAsset(source);
+    const outputSvg = join(assetsDir, `${asset.hash}.svg`);
+    await copyFile(asset.svgPath, outputSvg);
+
+    const token = `<!--FLOW_MERMAID_${index}_${asset.hash}-->`;
+    const alt = caption || "Mermaid 图表";
+    const captionHtml = caption
+      ? `\n  <figcaption>${escapeHtml(caption)}</figcaption>`
+      : "";
+    replacements.push({
+      token,
+      html: `<figure class="mermaid-diagram">
+  <img src="assets/mermaid/${asset.hash}.svg" width="${asset.width}" height="${asset.height}" alt="${escapeHtml(alt)}">${captionHtml}
+</figure>`,
+    });
+    output += `\n\n${token}\n\n`;
+    cursor = match.index + match[0].length;
+    index += 1;
+  }
+
+  output += markdown.slice(cursor);
+  return { markdown: output, replacements };
+}
+
 function findChrome(chromePath?: string): string {
   const candidates = [
     chromePath,
@@ -275,11 +324,18 @@ export async function buildMarkdownDocument(
   const absoluteOutputBase = resolve(outputBase);
   const source = await Bun.file(absoluteInput).text();
   const { frontmatter, markdown } = splitFrontmatter(source);
+  const htmlPath = `${absoluteOutputBase}.html`;
+  const pdfPath = `${absoluteOutputBase}.pdf`;
+  await mkdir(dirname(htmlPath), { recursive: true });
+  const mermaid = await renderMermaidFences(markdown, dirname(htmlPath));
   const markdownRenderer = await createMarkdownRenderer();
-  const bodyHtml = rewriteRelativeUrls(
-    markdownRenderer.render(markdown),
+  let bodyHtml = rewriteRelativeUrls(
+    markdownRenderer.render(mermaid.markdown),
     dirname(absoluteInput),
   );
+  for (const replacement of mermaid.replacements) {
+    bodyHtml = bodyHtml.replace(replacement.token, replacement.html);
+  }
   const styles = await readStyles();
   const fallbackTitle = basename(absoluteInput, extname(absoluteInput));
   const html = renderDocumentHtml({
@@ -289,9 +345,6 @@ export async function buildMarkdownDocument(
     styles,
   });
 
-  const htmlPath = `${absoluteOutputBase}.html`;
-  const pdfPath = `${absoluteOutputBase}.pdf`;
-  await mkdir(dirname(htmlPath), { recursive: true });
   await copyKatexAssets(dirname(htmlPath));
   await Bun.write(htmlPath, html);
 

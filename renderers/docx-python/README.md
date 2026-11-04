@@ -23,10 +23,21 @@ def build_document(document: DocumentBuilder) -> None:
 - `add_title_block`、`add_heading`
 - `add_body`、`add_quote`、`add_code_block`
 - `add_bullet_list`、`add_numbered_list`、`add_list`
-- `add_table`、`add_figure`、`add_rule`
+- `add_table`、`add_figure`、`add_mermaid`、`add_rule`
 - `add_display_math`
 
 行内内容由 `Text`、`InlineCode`、`Link` 和 `InlineMath` 组合。
+
+Mermaid 图表由共享 Pele 管线生成静态 SVG 和 PNG：
+
+```python
+builder.add_mermaid(
+    "flowchart LR\n  A[开始] --> B[结束]",
+    "图 1：程序流程",
+)
+```
+
+DOCX 中 PNG 是通用显示关系，SVG 通过 `asvg:svgBlip` 作为首选图像写入。
 
 ## 约束
 
@@ -39,4 +50,6 @@ def build_document(document: DocumentBuilder) -> None:
   使用自动行距，避免裁切。
 - OMML 输出会展开转换器的 `m:box` 行容器，并为平方根补全隐藏次数，保证
   LibreOffice 正常显示。
+- Mermaid 构建通过 `bun run scripts/render-mermaid.ts --json` 调用共享渲染器；
+  Python 进程不自行解析 Mermaid。
 - PDF 转换通过 LibreOffice headless 完成，并使用临时用户配置目录避免锁冲突。

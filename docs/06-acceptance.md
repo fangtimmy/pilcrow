@@ -9,9 +9,11 @@ bun run specimen:markdown
 bun run specimen:typst
 bun run specimen:docx-python
 bun run specimen:docx-typescript
+bun run specimen:mermaid
 bun run check
 bun run pdf:check
 bun run docx:check
+bun run mermaid:check
 ```
 
 所有命令在项目根目录执行。Python 入口由 `uv run` 调用，TypeScript 入口由
@@ -89,12 +91,37 @@ LibreOffice DOCX：
 代码        MapleMono-NF-CN-Regular
 ```
 
-两份 DOCX 生成的 PDF 都嵌入 Times New Roman、Times New Roman Italic、Arial、
-Arial Bold、Maple Mono NF CN 和梦源字体面，没有 Calibri、Carlito 或 PingFang
-回退。LibreOffice 对梦源通用 family name 选择一个相邻字重面，属于已记录的引擎
-差异，不影响正文 10.5pt、标题层级、粗体和西文斜体关系。
+两份 DOCX 生成的 PDF 在正文和标题中嵌入 Times New Roman、Times New Roman
+Italic、Arial、Arial Bold、Maple Mono NF CN 和梦源字体面，没有 Calibri、
+Carlito 或 PingFang 回退。LibreOffice 对梦源通用 family name 选择一个相邻字重
+面，属于已记录的引擎差异，不影响正文 10.5pt、标题层级、粗体和西文斜体关系。
 
-## 5. 允许的差异
+## 5. Mermaid 跨路径验收
+
+`bun run specimen:mermaid` 的四份 PDF 均为 2 页 A4，并覆盖两张图：
+
+- 横向基本流程。
+- 带中文判断框、文字连线、回环和纵向窄版布局的流程。
+
+共同资产契约：
+
+- SVG 不含 `foreignObject`、CSS 变量或页面依赖。
+- SVG 根节点有明确固有宽高和 Arial + 梦源黑体字体栈。
+- Markdown HTML 包含两个 `mermaid-diagram` figure，并把 SVG 复制到
+  `assets/mermaid/`。
+- Typst 以毫米尺寸嵌入同一 SVG，不拉伸小图。
+- Typst 样张同时验证内联 Mermaid fence 和 `#flow-mermaid("*.mmd", caption: ...)`
+  预处理入口。
+- 两份 DOCX 各包含两个 SVG 和两个 PNG fallback，`document.xml` 有
+  `asvg:svgBlip`，关系表同时指向 `.svg` 和 `.png`，内容类型包含
+  `image/svg+xml`。
+- Mermaid 检查共 109 项，四份 PDF 的 A4 尺寸、页数和关键正文字体均通过。
+
+用户提供的 `实验二实验报告.md` 另做真实内容验收：Markdown 管线成功生成 11 页
+A4 PDF，两个 Mermaid fence 均被替换为 SVG，中文节点、判断框、连线标签和窄版
+纵向布局正常。
+
+## 6. 允许的差异
 
 - 不同引擎的分页位置和断行不完全相同。
 - Markdown 使用 KaTeX 数学字体，Typst 使用 Typst 数学字体，DOCX 使用 OMML
@@ -107,11 +134,20 @@ Arial Bold、Maple Mono NF CN 和梦源字体面，没有 Calibri、Carlito 或 
 - Lumis 的 JS 与 Python 运行时语言目录不完全相同；未知语言在 DOCX 中回退为
   纯文本，但样张使用的 TypeScript 在四条路径中均能识别。
 - 代码块允许跨页；超长代码跨页后的边框连续性不在当前样张验收范围内。
+- Mermaid SVG 的图形几何来自同一资产，但图中文字最终由 SVG 渲染器选择字体面。
+  Typst 可能使用 `ArialUnicodeMS`，LibreOffice 可能使用 `PingFangSC` 处理中文
+  图表标签；这不影响正文和标题的字体契约。
+- Pele/Resvg/LibreOffice 的抗锯齿和字形栅格化不完全相同，但图表边界和节点位置
+  来自同一 SVG。
 
-## 6. 剩余风险
+## 7. 剩余风险
 
 - DOCX 已通过 LibreOffice 26.2 转 PDF；尚未在 Microsoft Word 图形界面逐页人工
   检查。OOXML 样式、字体槽位和 OMML 结构由契约脚本检查。
 - 当前公式样张明确验证上下标、分式和根号。求和、积分、矩阵和多行对齐属于目标
   范围，但尚未加入正式视觉样张。
+- DOCX 中的 SVG 主图和 PNG fallback 已通过 LibreOffice 与 OOXML 契约检查，
+  尚未在 Microsoft Word 图形界面中逐图检查。
+- 当前 Mermaid 正式样张只覆盖 flowchart；其他 Pele 支持的图类型需在新增用例时
+  继续做 Typst/LibreOffice 视觉验收。
 - 更换机器、字体版本或 LibreOffice 版本后，应重新运行字体预检和本验收样张。

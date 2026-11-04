@@ -19,6 +19,11 @@ from docx.shared import Mm, Pt, RGBColor
 
 from .highlight import highlight_code
 from .math import latex_to_omml
+from .mermaid import (
+    attach_svg_picture,
+    ensure_mermaid_asset,
+    fit_mermaid_size,
+)
 from .theme import PROJECT_ROOT, load_theme, twips_to_pt
 
 
@@ -636,6 +641,24 @@ class DocumentBuilder:
         )
         paragraph.add_run().add_picture(str(Path(path).resolve()), width=width)
         self.add_paragraph(caption, "figureCaption")
+
+    def add_mermaid(
+        self,
+        source: str,
+        caption: InlineContent | None = None,
+    ) -> None:
+        asset = ensure_mermaid_asset(source)
+        width_mm, height_mm = fit_mermaid_size(asset)
+        paragraph = self.add_paragraph(style_id="figure")
+        paragraph.paragraph_format.line_spacing = 1.0
+        paragraph.add_run().add_picture(
+            str(asset.png_path),
+            width=Mm(width_mm),
+            height=Mm(height_mm),
+        )
+        attach_svg_picture(self.document, paragraph, asset)
+        if caption is not None:
+            self.add_paragraph(caption, "figureCaption")
 
     def add_table(
         self,

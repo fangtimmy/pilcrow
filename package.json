@@ -18,11 +18,17 @@
     "specimen:docx-python": "uv run python renderers/docx-python/build.py renderers/docx-python/specimen.py specimens/output/specimen-docx-python.docx --pdf",
     "docx-ts:build": "bun run renderers/docx-typescript/build.ts",
     "specimen:docx-typescript": "bun run renderers/docx-typescript/build.ts renderers/docx-typescript/specimen.ts specimens/output/specimen-docx-typescript.docx --pdf",
-    "specimen:all": "bun run specimen:markdown && bun run specimen:typst && bun run specimen:docx-python && bun run specimen:docx-typescript",
+    "specimen:mermaid-markdown": "bun run renderers/markdown/src/cli.ts specimens/mermaid/specimen.md specimens/output/specimen-mermaid-markdown",
+    "specimen:mermaid-typst": "bun run scripts/build-typst.ts specimens/mermaid/specimen.typ specimens/output/specimen-mermaid-typst.pdf",
+    "specimen:mermaid-docx-python": "uv run python renderers/docx-python/build.py renderers/docx-python/mermaid_specimen.py specimens/output/specimen-mermaid-docx-python.docx --pdf",
+    "specimen:mermaid-docx-typescript": "bun run renderers/docx-typescript/build.ts renderers/docx-typescript/mermaid-specimen.ts specimens/output/specimen-mermaid-docx-typescript.docx --pdf",
+    "specimen:mermaid": "bun run specimen:mermaid-markdown && bun run specimen:mermaid-typst && bun run specimen:mermaid-docx-python && bun run specimen:mermaid-docx-typescript",
+    "specimen:all": "bun run specimen:markdown && bun run specimen:typst && bun run specimen:docx-python && bun run specimen:docx-typescript && bun run specimen:mermaid",
     "pdf:check": "bun run scripts/check-pdf.ts",
     "docx:check": "bun run scripts/check-docx.ts",
+    "mermaid:check": "bun run scripts/check-mermaid.ts",
     "check": "bun run theme:check && bun run fonts:strict && bun run fonts:chrome && bun run typecheck",
-    "verify": "bun run check && bun run pdf:check && bun run docx:check"
+    "verify": "bun run check && bun run pdf:check && bun run docx:check && bun run mermaid:check"
   },
   "devDependencies": {
     "@types/bun": "latest",
@@ -41,11 +47,13 @@
     "@lumis-sh/wasm-typescript": "^0.26.4",
     "@lumis-sh/wasm-typst": "^0.26.4",
     "@lumis-sh/wasm-yaml": "^0.26.4",
+    "@resvg/resvg-js": "2.6.2",
     "docx": "^9.15.1",
     "image-size": "^2.0.4",
     "katex": "^0.19.1",
     "markdown-it": "^15.0.3",
     "markdown-it-texmath": "^1.0.0",
+    "pele": "1.13.0",
     "playwright-core": "^1.64.1",
     "yaml": "^2.9.1"
   }
