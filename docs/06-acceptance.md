@@ -1,6 +1,6 @@
 # 一致性验收
 
-验收日期：2026-11-03
+验收日期：2026-11-04
 
 ## 1. 构建命令
 
@@ -10,6 +10,7 @@ bun run specimen:typst
 bun run specimen:docx-python
 bun run specimen:docx-typescript
 bun run check
+bun run pdf:check
 bun run docx:check
 ```
 
@@ -20,13 +21,15 @@ bun run docx:check
 
 | 路径 | 页数 | PDF 页面尺寸 | 正文基线 | 公式 |
 | --- | ---: | --- | ---: | --- |
-| Markdown / Chromium | 3 | 594.96 × 841.92pt | 15.75pt | KaTeX |
-| Typst | 3 | 595.28 × 841.89pt | 15.75pt | Typst 原生数学 |
-| Python DOCX / LibreOffice | 3 | 595.30 × 841.89pt | 15.75pt | 原生 OMML |
-| TypeScript DOCX / LibreOffice | 3 | 595.30 × 841.89pt | 15.75pt | 原生 OMML |
+| Markdown / Chromium | 3 | 594.96 × 841.92pt | 18.75pt | KaTeX |
+| Typst | 3 | 595.28 × 841.89pt | 18.90pt | Typst 原生数学 |
+| Python DOCX / LibreOffice | 3 | 595.30 × 841.89pt | 18.90pt | 原生 OMML |
+| TypeScript DOCX / LibreOffice | 3 | 595.30 × 841.89pt | 18.90pt | 原生 OMML |
 
 页面尺寸的少量小数差异来自浏览器、Typst 和 LibreOffice 对 A4 点的换算，不构成
-版式差异。四条路径均为单栏、四边 25mm 页边距、无页眉页脚、无页码。
+版式差异。Markdown 的 18.75pt 是 Chromium 打印布局对 18.9pt 的量化结果，
+与其他路径相差 0.15pt。四条路径均为单栏、四边 25mm 页边距、无页眉页脚、
+无页码。
 
 ## 3. 视觉检查
 
@@ -39,14 +42,30 @@ bun run docx:check
 - 粗体、斜体入口、行内代码和黑色下划线链接
 - 无序列表、有序列表和嵌套列表
 - 左侧竖线引用块
-- 无高亮的等宽代码块
+- 带低饱和语法高亮的等宽代码块
 - 三线表、表头和表格题注
 - 居中图片和图注
 - 行内公式、独立公式、分式和根号
 - 分隔线及其后的正文恢复
 
-页面背景为白色，文字为黑色，只使用代码边框 `#D0D0D0` 和分隔线 `#B0B0B0`
-两种中性灰。
+页面背景为白色，正文和标题为黑色；辅助线只使用代码边框 `#D0D0D0` 和分隔线
+`#B0B0B0`。代码高亮使用主题固定的低饱和调色板：
+
+| Token | 颜色 |
+| --- | --- |
+| 注释 | `#6E7781` |
+| 关键字 | `#CF222E` |
+| 字符串 | `#0A3069` |
+| 数字 | `#0550AE` |
+| 函数 | `#8250DF` |
+| 类型 | `#953800` |
+| 属性 | `#116329` |
+| 元信息 | `#0969DA` |
+
+四条路径均使用 Lumis Tree-sitter 语义作用域。Markdown 和 TypeScript DOCX
+使用 JavaScript 运行时，Python DOCX 使用 `fastpylight`，Typst 在构建阶段由
+Lumis 预处理器着色。`pdf:check` 还会检查每份 PDF 第二页是否实际包含
+Maple Mono 字体下的多组非黑色语法色。
 
 ## 4. 字体检查
 
@@ -83,6 +102,10 @@ Arial Bold、Maple Mono NF CN 和梦源字体面，没有 Calibri、Carlito 或 
 - LibreOffice 选中的梦源常规字重比其他两条路径略重一级。
 - DOCX 的标题、列表和表格由 Word 排版模型决定，字符间距与 Chromium/Typst
   存在细微差异。
+- Typst 使用更窄的中文标点挤压和断行规则；样张已校准到与其他路径接近的正文
+  基线、标题位置和总页数，但不保证同一段落在同一页结束。
+- Lumis 的 JS 与 Python 运行时语言目录不完全相同；未知语言在 DOCX 中回退为
+  纯文本，但样张使用的 TypeScript 在四条路径中均能识别。
 - 代码块允许跨页；超长代码跨页后的边框连续性不在当前样张验收范围内。
 
 ## 6. 剩余风险

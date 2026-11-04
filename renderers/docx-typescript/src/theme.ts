@@ -11,6 +11,16 @@ export type DocxFonts = {
   eastAsia: string;
 };
 
+export type DocxSyntaxCategory =
+  | "comment"
+  | "keyword"
+  | "string"
+  | "number"
+  | "function"
+  | "type"
+  | "property"
+  | "meta";
+
 export type DocxStyleSpec = {
   styleId: string;
   name: string;
@@ -64,6 +74,8 @@ export type DocxTheme = {
     };
     color: string;
   };
+  syntaxHighlighting: Record<DocxSyntaxCategory, string>;
+  syntaxScopes: Record<DocxSyntaxCategory, string[]>;
   styleIds: Record<string, string>;
   styles: Record<string, DocxStyleSpec>;
   table: {

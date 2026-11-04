@@ -30,6 +30,7 @@ import {
 import { latexToMath } from "docx/math";
 import { imageSize } from "image-size";
 
+import { highlightCode } from "./highlight";
 import {
   type DocxStyleSpec,
   type DocxTheme,
@@ -428,15 +429,43 @@ export class DocumentBuilder {
     this.addList(items.map((item) => [0, item] as const), true);
   }
 
-  addCodeBlock(code: string): void {
-    const runs = code.replace(/\n$/, "").split("\n").map(
-      (line, index) =>
-        new TextRun({
-          text: line,
-          break: index === 0 ? 0 : 1,
-          noProof: true,
-        }),
-    );
+  addCodeBlock(code: string, language?: string): void {
+    const lines: Array<Array<{ text: string; color?: string; italics?: boolean }>> = [[]];
+    for (const segment of highlightCode(code.replace(/\n$/, ""), language)) {
+      const parts = segment.text.split("\n");
+      for (const [index, part] of parts.entries()) {
+        if (index > 0) {
+          lines.push([]);
+        }
+        if (part) {
+          lines.at(-1)!.push({
+            text: part,
+            color: segment.category
+              ? hexColor(this.theme.syntaxHighlighting[segment.category])
+              : undefined,
+            italics: segment.category === "comment",
+          });
+        }
+      }
+    }
+    const runs = lines.flatMap((line, index) => {
+      if (line.length === 0) {
+        return [
+          new TextRun({
+            text: "",
+            break: index === 0 ? undefined : 1,
+            noProof: true,
+          }),
+        ];
+      }
+      return line.map((part, partIndex) => new TextRun({
+        text: part.text,
+        break: index > 0 && partIndex === 0 ? 1 : undefined,
+        color: part.color,
+        italics: part.italics,
+        noProof: true,
+      }));
+    });
     const codeTheme = this.theme.codeBlock;
     const codeBorder = {
       sizeEighthsPt: codeTheme.borderSizeEighthsPt,

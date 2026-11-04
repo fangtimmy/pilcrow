@@ -114,7 +114,8 @@ def build_document(document: DocumentBuilder) -> None:
         "  // 所有渲染器共用同一套样式令牌\n"
         "  const target = options.target;\n"
         "  console.log(`building ${target}`);\n"
-        "}"
+        "}",
+        "ts",
     )
 
     document.add_heading(2, "1.5 表格")

@@ -78,7 +78,7 @@ Markdown -> HTML       Typst source      Python / TypeScript
     "body": {
       "font": "body",
       "sizePt": 10.5,
-      "lineHeight": 1.5,
+      "lineHeight": 1.8,
       "firstLineIndentEm": 2,
       "align": "justify"
     }
@@ -91,18 +91,20 @@ Markdown -> HTML       Typst source      Python / TypeScript
 
 - 使用物理单位和相对字号表达，不存储浏览器像素值。
 - 字体分词保存西文、中文和回退列表。
-- 颜色只允许中性色。
+- 正文组件只使用中性色；代码高亮使用固定、低饱和的 `syntaxHighlighting`
+  调色板，`syntaxScopes` 把 Lumis scope 映射到调色板类别。
 - 组件参数按语义角色组织。
 - 不在主题文件中保存具体文档内容。
 
 ## 3. 生成物
 
-从主题源生成三类适配物：
+从主题源生成四类适配物：
 
 | 生成物 | 使用方 |
 | --- | --- |
 | CSS variables / print CSS | Markdown HTML 管线 |
 | Typst token 文件 | Typst 模板 |
+| Lumis theme JSON | Markdown、TypeScript DOCX、Typst 预处理器 |
 | DOCX style specification | Python 和 TypeScript DOCX builder |
 
 生成物由构建过程产生，不手工修改。当前仓库提交生成物，以便模板直接使用，并
@@ -114,8 +116,29 @@ CSS 生成器还必须输出带具体 `local()` 字面的 `@font-face`。这是 
 ```text
 theme/generated/theme.css
 theme/generated/theme.typ
+theme/generated/lumis-theme.json
 theme/generated/docx-theme.json
 ```
+
+### 3.1 代码高亮
+
+代码高亮统一由 Lumis Tree-sitter 运行时产生语义 scope，不维护四套手写词法器：
+
+```text
+theme.syntaxHighlighting + theme.syntaxScopes
+                  |
+          lumis-theme.json
+                  |
+  +---------------+----------------+----------------+
+  |               |                |                |
+Markdown       TypeScript DOCX   Typst build    Python DOCX
+markdown-it    highlightIter     preprocess     fastpylight
+```
+
+Markdown 使用 `@lumis-sh/markdown-it-lumis` 输出内联样式 HTML；TypeScript DOCX
+使用 `highlightIter()` 生成着色 run；Typst 构建脚本把 fenced code block
+预转换成 Typst 着色内容；Python DOCX 使用 Lumis 的 Python 运行时
+`fastpylight.tokenize()`。四条路径共用同一份色板和 scope 到类别映射。
 
 ## 4. Markdown 渲染器
 
@@ -124,6 +147,7 @@ theme/generated/docx-theme.json
 - 运行时：Bun
 - 语言：TypeScript
 - Markdown：解析为 AST 后生成受控语义 HTML
+- 代码高亮：`@lumis-sh/markdown-it-lumis` + 项目生成的 Lumis 主题
 - 数学：KaTeX
 - PDF：Playwright 控制的 Chromium
 - 样式：屏幕预览 CSS 和打印 CSS 分开组织
@@ -172,6 +196,10 @@ Typst 模板提供一个入口函数，统一套用：
 
 内容文件只负责填写元数据和正文，不重复定义样式。
 
+Typst 不内置 Tree-sitter 运行时，因此 `bun run typst:build` 会在编译前用 Lumis
+扫描 fenced code block，并生成直接可排版的 Typst 着色文本。模板只保留代码块
+边框、内边距、字体和行距规则，不包含近似词法高亮器。
+
 ### 5.2 字体
 
 模板使用字体数组完成中英文回退。构建时传入项目字体目录或使用系统字体，并在
@@ -180,7 +208,7 @@ Typst 模板提供一个入口函数，统一套用：
 Typst 的 leading 不能直接等同于 CSS 的 1.5。实现时使用受控样张校准基线距离，
 并将换算封装在模板内部，不让内容文件感知。当前校准值：
 
-- 正文 `leading: 8.1pt`，对应约 15.75pt 基线间距。
+- 正文 `leading: 11.25pt`，对应约 18.9pt 基线间距。
 - 代码块 `leading: 7.3pt`，对应约 14.25pt 基线间距。
 - 标题字体面使用数值字重 721 命中梦源黑体 W21。
 - 标题、题注和引用块的垂直间距通过 PDF 文本包围盒另行校准。
@@ -352,14 +380,14 @@ bun run <node-docx-build> content.ts
 
 - 生成物与主题源一致。
 - 单位换算符合预期。
-- 只包含允许的中性色。
+- 只包含允许的中性色和固定的语法高亮色。
 
 ### 11.2 渲染测试
 
 - 每个渲染器都能处理完整语义样张。
 - HTML PDF、Typst PDF 和两个 DOCX PDF 都能成功生成。
 - Markdown 样张必须保持 A4 页面尺寸，并成功嵌入正文、标题和代码字体。
-- Typst 样张必须保持 A4 页面尺寸、约 15.75pt 的正文基线间距和预期字体面。
+- Typst 样张必须保持 A4 页面尺寸、约 18.9pt 的正文基线间距和预期字体面。
 - 文本不溢出、图片不超宽、表格不超宽。
 - Markdown 和 Typst 的公式可正确显示。
 - DOCX 公式至少满足已声明的支持级别。

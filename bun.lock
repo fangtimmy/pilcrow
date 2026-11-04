@@ -4,6 +4,18 @@
   "workspaces": {
     "": {
       "dependencies": {
+        "@lumis-sh/lumis": "^0.10.2",
+        "@lumis-sh/markdown-it-lumis": "^0.3.3",
+        "@lumis-sh/wasm-bash": "^0.26.7",
+        "@lumis-sh/wasm-comment": "^0.26.4",
+        "@lumis-sh/wasm-css": "^0.26.5",
+        "@lumis-sh/wasm-html": "^0.26.5",
+        "@lumis-sh/wasm-javascript": "^0.26.4",
+        "@lumis-sh/wasm-json": "^0.26.6",
+        "@lumis-sh/wasm-python": "^0.26.6",
+        "@lumis-sh/wasm-typescript": "^0.26.4",
+        "@lumis-sh/wasm-typst": "^0.26.4",
+        "@lumis-sh/wasm-yaml": "^0.26.4",
         "docx": "^9.15.1",
         "image-size": "^2.0.4",
         "katex": "^0.19.1",
@@ -19,6 +31,48 @@
     },
   },
   "packages": {
+    "@lumis-sh/lumis": ["@lumis-sh/lumis@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis/-/lumis-0.10.2.tgz", { "dependencies": { "@noble/hashes": "2.4.0", "pathe": "2.0.3", "semver": "7.8.5" }, "optionalDependencies": { "@lumis-sh/lumis-native-darwin-arm64": "0.10.2", "@lumis-sh/lumis-native-darwin-x64": "0.10.2", "@lumis-sh/lumis-native-linux-arm64-gnu": "0.10.2", "@lumis-sh/lumis-native-linux-arm64-musl": "0.10.2", "@lumis-sh/lumis-native-linux-x64-gnu": "0.10.2", "@lumis-sh/lumis-native-linux-x64-musl": "0.10.2", "@lumis-sh/lumis-native-win32-arm64-msvc": "0.10.2", "@lumis-sh/lumis-native-win32-x64-msvc": "0.10.2" } }, "sha512-HIf4/3mA3TJcjh3q4ao+zKxH8wX0PYqA37HraU4/+YG3GR/kp4YCUeRHdaDFCEV1crhB/NmYCwQkCe4fnlziiQ=="],
+
+    "@lumis-sh/lumis-native-darwin-arm64": ["@lumis-sh/lumis-native-darwin-arm64@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-darwin-arm64/-/lumis-native-darwin-arm64-0.10.2.tgz", { "os": "darwin", "cpu": "arm64" }, "sha512-O+6h0rRdslxEbAl9LNhooc5ZZxgvEhndv+TZlQ/MrTMry30phi0VhUCgKYEbgwhzPZkaCBv9TOmGVvQbhNuvkQ=="],
+
+    "@lumis-sh/lumis-native-darwin-x64": ["@lumis-sh/lumis-native-darwin-x64@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-darwin-x64/-/lumis-native-darwin-x64-0.10.2.tgz", { "os": "darwin", "cpu": "x64" }, "sha512-YFhuTgtCTCpoKmkmqZxGz7KQe0m/skHF1FmomA9G6B8N+BidEpOV1B8q3jSwnp5k8ocIGf0ASGLpsPYyvwekcQ=="],
+
+    "@lumis-sh/lumis-native-linux-arm64-gnu": ["@lumis-sh/lumis-native-linux-arm64-gnu@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-linux-arm64-gnu/-/lumis-native-linux-arm64-gnu-0.10.2.tgz", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-kwuMulJH0gniQuNbsDI2B0qAO9xFABQoCj4j6dUXQwYSeY3la6rkSOyD1ny8/8jLMWLtH9RLOxJxltgRoiHCFw=="],
+
+    "@lumis-sh/lumis-native-linux-arm64-musl": ["@lumis-sh/lumis-native-linux-arm64-musl@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-linux-arm64-musl/-/lumis-native-linux-arm64-musl-0.10.2.tgz", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-+5wPmVN+PPl5wtdyx3OABqBYnyOZkciGuAMmg3czdNqs9t4H3+CzfxcFcQM4NpLLa8TnYFariLEN2XqT9HvGOw=="],
+
+    "@lumis-sh/lumis-native-linux-x64-gnu": ["@lumis-sh/lumis-native-linux-x64-gnu@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-linux-x64-gnu/-/lumis-native-linux-x64-gnu-0.10.2.tgz", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-UGt4qDgNuYASKkDgktvVfge3jfOWclCtfGU0YL4a0DWhabAy13vzyaq/eICU9c0tAn1v30bQ1KJd3C3PWj+lgA=="],
+
+    "@lumis-sh/lumis-native-linux-x64-musl": ["@lumis-sh/lumis-native-linux-x64-musl@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-linux-x64-musl/-/lumis-native-linux-x64-musl-0.10.2.tgz", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-8mFzww2fPppq+Fo+tgYHnJzZoDKR5dowzwtO6rgaGD6C+6Uz4oBtAuhaan3QO1CI9oaLFHD4bDkUF9lRB5803w=="],
+
+    "@lumis-sh/lumis-native-win32-arm64-msvc": ["@lumis-sh/lumis-native-win32-arm64-msvc@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-win32-arm64-msvc/-/lumis-native-win32-arm64-msvc-0.10.2.tgz", { "os": "win32", "cpu": "arm64" }, "sha512-mTTsZm+yw7WkC3IdrWK872/xR7BKRHlcskUphuufhLBPA3U2svk8f4sFd6kkPs7k4rPzyfVoNbip62wb0wsPyA=="],
+
+    "@lumis-sh/lumis-native-win32-x64-msvc": ["@lumis-sh/lumis-native-win32-x64-msvc@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-win32-x64-msvc/-/lumis-native-win32-x64-msvc-0.10.2.tgz", { "os": "win32", "cpu": "x64" }, "sha512-Leb7+VFI/5+Jk/TrAwE9yQnF6GzcZkKuP+pnKrq5Wo5aXcvYNk3QZeb/p/9NYgAJq56FwM/4FF635KEfuFW7WA=="],
+
+    "@lumis-sh/markdown-it-lumis": ["@lumis-sh/markdown-it-lumis@0.3.3", "https://registry.npmmirror.com/@lumis-sh/markdown-it-lumis/-/markdown-it-lumis-0.3.3.tgz", { "dependencies": { "markdown-it": "^15.0.3" }, "peerDependencies": { "@lumis-sh/lumis": "^0.10.2" } }, "sha512-Qv5KXf0/YtDItPkEmhasp0P7NK7CVXR7H2ivNtU1qbBblBtW58uugzvhrwhO4fneVbO+SwtdGuqfaLB7x1NmMA=="],
+
+    "@lumis-sh/wasm-bash": ["@lumis-sh/wasm-bash@0.26.7", "https://registry.npmmirror.com/@lumis-sh/wasm-bash/-/wasm-bash-0.26.7.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-7trWhHl432vzhyftdwu5wTCl6n50SrjYkTkwNLJKa0exje7D2mrHFU4iQjyrFXvOP0bYiCfCSWmTOn4YF6HanA=="],
+
+    "@lumis-sh/wasm-comment": ["@lumis-sh/wasm-comment@0.26.4", "https://registry.npmmirror.com/@lumis-sh/wasm-comment/-/wasm-comment-0.26.4.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-Q6IVFnA5dIZDzr6/JoGstcRx8VFEXauO5hH/eC7m8a7ATrcYDqWmvYUPTioTHLgjurh7YaQ4a1lhAY6U/gwwag=="],
+
+    "@lumis-sh/wasm-css": ["@lumis-sh/wasm-css@0.26.5", "https://registry.npmmirror.com/@lumis-sh/wasm-css/-/wasm-css-0.26.5.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-58W3GwhUu0J/Nwos9UMpfXCBpjTLKJREZK7TetYI9bWOCXswiI4Bf9D1K3TIWuEji/lw4+alStJdIQ2PjHms+g=="],
+
+    "@lumis-sh/wasm-html": ["@lumis-sh/wasm-html@0.26.5", "https://registry.npmmirror.com/@lumis-sh/wasm-html/-/wasm-html-0.26.5.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-eBDPXTwi4LMDxpadrNkyCcj5K4EmpcWqafxz2vS5r8kZjBILTldLtsbRLoypPoV1PIqA3Gux/YWjt1revsVfTQ=="],
+
+    "@lumis-sh/wasm-javascript": ["@lumis-sh/wasm-javascript@0.26.4", "https://registry.npmmirror.com/@lumis-sh/wasm-javascript/-/wasm-javascript-0.26.4.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-R0wKf4T73Bg190lKeGoqWh0I57MpeRm4DPeDQLxD8+g14ZUezwLcksr/KvR3/XlAlFp8i95g4ssp3vhB6RP17g=="],
+
+    "@lumis-sh/wasm-json": ["@lumis-sh/wasm-json@0.26.6", "https://registry.npmmirror.com/@lumis-sh/wasm-json/-/wasm-json-0.26.6.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-VQQBWW4yBllOR2s/xETEM3QUHjPBbQWvQZNGsWxUYjdJSRjT9ZatcFL9sdEzv22POR2ByC98hJqQf2rofSqPhQ=="],
+
+    "@lumis-sh/wasm-python": ["@lumis-sh/wasm-python@0.26.6", "https://registry.npmmirror.com/@lumis-sh/wasm-python/-/wasm-python-0.26.6.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-anO2jDiMVtzV3IbyjMAZTql81POdFfCCu58OqLp1R3ICBKkztnmlCGlDVy8ZJDosDs6eM9m3SKL4rWKbPrLPKw=="],
+
+    "@lumis-sh/wasm-typescript": ["@lumis-sh/wasm-typescript@0.26.4", "https://registry.npmmirror.com/@lumis-sh/wasm-typescript/-/wasm-typescript-0.26.4.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-YrLrI4QKojiWtKE4/2Wiy3gc41VbzeOFNeEHxFCjwpzahhIamTBLH5XTQbZ4nl7askT0jeV6p7aljHpDVMDmLA=="],
+
+    "@lumis-sh/wasm-typst": ["@lumis-sh/wasm-typst@0.26.4", "https://registry.npmmirror.com/@lumis-sh/wasm-typst/-/wasm-typst-0.26.4.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-zAhcaRsVNs86F0MUipsUqFf0+LOKWFAmYJiie3wMOpOIKvpGQtBujz5BwBomxyexSg0vLAmrZ4noWUkdarnATg=="],
+
+    "@lumis-sh/wasm-yaml": ["@lumis-sh/wasm-yaml@0.26.4", "https://registry.npmmirror.com/@lumis-sh/wasm-yaml/-/wasm-yaml-0.26.4.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-S+k/EvQX3XwKjywXuYX32GkgIrergZB32kRsijQBFXY9UT/pLTwLAVYWKiNalz03xrODUIOhIUl3nAyQuZ3S8A=="],
+
+    "@noble/hashes": ["@noble/hashes@2.4.0", "https://registry.npmmirror.com/@noble/hashes/-/hashes-2.4.0.tgz", {}, "sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA=="],
+
     "@types/bun": ["@types/bun@1.4.4", "https://registry.npmmirror.com/@types/bun/-/bun-1.4.4.tgz", { "dependencies": { "bun-types": "1.4.4" } }, "sha512-9wkRDXUXK124pEnAutE6n/l18j+i9GC5IAHK8TmX/2nlySETmky0OU6yL5U8pW1AoKh++AN9auDCr647BfurjQ=="],
 
     "@types/node": ["@types/node@26.6.6", "https://registry.npmmirror.com/@types/node/-/node-26.6.6.tgz", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog=="],
@@ -89,9 +143,13 @@
 
     "nanoid": ["nanoid@6.0.2", "https://registry.npmmirror.com/nanoid/-/nanoid-6.0.2.tgz", { "bin": { "nanoid": "bin/nanoid.js" } }, "sha512-hIvVOb9Qr1p/9CNNLOe0OlWvgx/ziTsVwKN/GDSsuArN2K0wDiafP3s0SWmsm7o2BdnyS8Z9Z64NFBUbn6ziBg=="],
 
+    "pathe": ["pathe@2.0.3", "https://registry.npmmirror.com/pathe/-/pathe-2.0.3.tgz", {}, "sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w=="],
+
     "playwright-core": ["playwright-core@1.64.1", "https://registry.npmmirror.com/playwright-core/-/playwright-core-1.64.1.tgz", { "bin": { "playwright-core": "cli.js" } }, "sha512-BC4s8y6SEVA6Q1rSxZTto8hI1KUI3xXlHGZgvGqP4IqPdI/a6FX9H29IDNz7vKo9l21b6LfYosScPL6M3xxyDQ=="],
 
     "punycode.js": ["punycode.js@2.3.1", "https://registry.npmmirror.com/punycode.js/-/punycode.js-2.3.1.tgz", {}, "sha512-uxFIHU0YlHYhDQtV4R9J6a52SLx28BCjT+4ieh7IGbgwVJWO+km431c4yRlREUAsAmt/uMjQUyQHNEPf0M39CA=="],
+
+    "semver": ["semver@7.8.5", "https://registry.npmmirror.com/semver/-/semver-7.8.5.tgz", { "bin": { "semver": "bin/semver.js" } }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
 
     "typescript": ["typescript@7.0.2", "https://registry.npmmirror.com/typescript/-/typescript-7.0.2.tgz", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.0.2", "@typescript/typescript-darwin-arm64": "7.0.2", "@typescript/typescript-darwin-x64": "7.0.2", "@typescript/typescript-freebsd-arm64": "7.0.2", "@typescript/typescript-freebsd-x64": "7.0.2", "@typescript/typescript-linux-arm": "7.0.2", "@typescript/typescript-linux-arm64": "7.0.2", "@typescript/typescript-linux-loong64": "7.0.2", "@typescript/typescript-linux-mips64el": "7.0.2", "@typescript/typescript-linux-ppc64": "7.0.2", "@typescript/typescript-linux-riscv64": "7.0.2", "@typescript/typescript-linux-s390x": "7.0.2", "@typescript/typescript-linux-x64": "7.0.2", "@typescript/typescript-netbsd-arm64": "7.0.2", "@typescript/typescript-netbsd-x64": "7.0.2", "@typescript/typescript-openbsd-arm64": "7.0.2", "@typescript/typescript-openbsd-x64": "7.0.2", "@typescript/typescript-sunos-x64": "7.0.2", "@typescript/typescript-win32-arm64": "7.0.2", "@typescript/typescript-win32-x64": "7.0.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA=="],
 

@@ -36,7 +36,14 @@ bun run specimen:typst
 ## 引擎校准
 
 Typst 的 leading 与 CSS `line-height` 含义不同。模板内部把 10.5pt 正文的
-`leading` 校准为 8.1pt，使 PDF 中连续正文基线间距约为 15.75pt。标题上下的
+`leading` 校准为 11.25pt，使 PDF 中连续正文基线间距约为 18.9pt。标题上下的
 `block` 间距也经过 PDF 包围盒对校，不直接复用 CSS 的 margin 数值。
 
 不要把这些数值移动到内容文件；内容文件只写语义内容。
+
+## 代码高亮
+
+Typst 本身不运行 Lumis。`bun run typst:build` 会先找出 fenced code block，
+用 Lumis token 流生成 Typst 的着色文本，再调用 `typst compile`。因此请使用
+构建脚本，不要直接对需要高亮的源文件执行裸 `typst compile`。无语言或未知
+语言的代码块会保留为普通 raw block。

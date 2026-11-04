@@ -34,7 +34,8 @@ def build_document(document: DocumentBuilder) -> None:
 - 列表使用 Word 多级编号定义，不用手工输入项目符号。
 - 表格使用三线边框，题注样式带 `keepNext`。
 - 代码块使用单格表格形成完整边框和内边距，文字样式为 `FlowCode`。
-- 正文使用 315 twips 固定行距，使 PDF 基线为 15.75pt；图片和独立公式段落局部
+- 代码块通过 `fastpylight.tokenize()` 生成 Lumis scope，再映射到共享语法色。
+- 正文使用 378 twips 固定行距，使 PDF 基线为 18.9pt；图片和独立公式段落局部
   使用自动行距，避免裁切。
 - OMML 输出会展开转换器的 `m:box` 行容器，并为平方根补全隐藏次数，保证
   LibreOffice 正常显示。

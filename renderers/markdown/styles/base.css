@@ -16,7 +16,7 @@ body {
   font-family: var(--fd-font-body);
   font-size: var(--fd-body-font-size);
   font-weight: var(--fd-body-font-weight);
-  line-height: var(--fd-body-line-height);
+  line-height: var(--fd-body-baseline);
   text-rendering: optimizeLegibility;
 }
 
@@ -69,7 +69,7 @@ body {
   font-family: var(--fd-body-font-family);
   font-size: var(--fd-body-font-size);
   font-weight: var(--fd-body-font-weight);
-  line-height: var(--fd-body-line-height);
+  line-height: var(--fd-body-baseline);
   text-align: var(--fd-body-align);
   text-indent: var(--fd-body-first-line-indent);
   text-justify: inter-ideograph;
@@ -140,7 +140,7 @@ body {
   padding-left: var(--fd-list-left-indent);
   font-family: var(--fd-list-font-family);
   font-size: var(--fd-list-font-size);
-  line-height: var(--fd-list-line-height);
+  line-height: var(--fd-list-baseline);
 }
 
 .content li {
@@ -190,7 +190,7 @@ body {
   font-family: var(--fd-code-block-font-family);
   font-size: var(--fd-code-block-font-size);
   font-weight: var(--fd-code-block-font-weight);
-  line-height: var(--fd-code-block-line-height);
+  line-height: var(--fd-code-block-baseline);
   text-align: var(--fd-code-block-align);
   text-indent: 0;
   white-space: pre-wrap;

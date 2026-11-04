@@ -5,6 +5,7 @@ import { PROJECT_ROOT } from "../renderers/docx-typescript/src/theme";
 
 type Theme = {
   styleIds: Record<string, string>;
+  syntaxHighlighting: Record<string, string>;
   styles: Record<
     string,
     {
@@ -202,6 +203,15 @@ function checkDocument(path: string, theme: Theme): void {
   assert(/<m:oMath>/.test(documentXml), `${label}: native OMML`);
   assert(/<w:drawing>/.test(documentXml), `${label}: figure drawing`);
   assert(/<w:tblBorders>/.test(documentXml), `${label}: table borders`);
+  for (const [category, color] of Object.entries(theme.syntaxHighlighting)) {
+    if (!["comment", "keyword", "string", "type"].includes(category)) {
+      continue;
+    }
+    assert(
+      new RegExp(`<w:color\\b[^>]*w:val="${color.slice(1)}"`).test(documentXml),
+      `${label}: missing ${category} syntax color`,
+    );
+  }
 }
 
 function checkPdf(path: string): void {
@@ -243,8 +253,10 @@ function checkPdf(path: string): void {
   )?.[1];
   assert(first && second, `${basename(path)}: body baseline sample`);
   const baseline = Math.abs(Number(second) - Number(first));
+  const targetBaseline = (theme.styles.body?.lineSpacing?.exactTwips ?? 0) / 20;
+  assert(targetBaseline > 0, `${basename(path)}: body line spacing token`);
   assert(
-    Math.abs(baseline - 15.75) < 0.2,
+    Math.abs(baseline - targetBaseline) < 0.2,
     `${basename(path)}: body baseline is ${baseline.toFixed(3)}pt`,
   );
 }

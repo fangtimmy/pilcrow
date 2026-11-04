@@ -40,6 +40,14 @@
   --fd-color-page: #FFFFFF;
   --fd-color-code-border: #D0D0D0;
   --fd-color-rule: #B0B0B0;
+  --fd-syntax-comment: #6E7781;
+  --fd-syntax-keyword: #CF222E;
+  --fd-syntax-string: #0A3069;
+  --fd-syntax-number: #0550AE;
+  --fd-syntax-function: #8250DF;
+  --fd-syntax-type: #953800;
+  --fd-syntax-property: #116329;
+  --fd-syntax-meta: #0969DA;
   --fd-font-body: "Times New Roman", "Liberation Serif", "Flow Body CJK", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "serif";
   --fd-font-heading: "Arial", "Liberation Sans", "Flow Heading CJK", "Source Han Sans SC", "Noto Sans CJK SC", "Heiti SC", "sans-serif";
   --fd-font-mono: "Maple Mono NF CN", "monospace";
@@ -106,8 +114,8 @@
   --fd-body-font-family: var(--fd-font-body);
   --fd-body-font-size: 10.5pt;
   --fd-body-font-weight: 400;
-  --fd-body-line-height: 1.5;
-  --fd-body-baseline: 15.75pt;
+  --fd-body-line-height: 1.8;
+  --fd-body-baseline: 18.9pt;
   --fd-body-align: justify;
   --fd-body-space-before: 0pt;
   --fd-body-space-after: 0pt;
@@ -116,8 +124,8 @@
   --fd-list-font-family: var(--fd-font-body);
   --fd-list-font-size: 10.5pt;
   --fd-list-font-weight: 400;
-  --fd-list-line-height: 1.5;
-  --fd-list-baseline: 15.75pt;
+  --fd-list-line-height: 1.8;
+  --fd-list-baseline: 18.9pt;
   --fd-list-align: justify;
   --fd-list-space-before: 0pt;
   --fd-list-space-after: 0pt;
@@ -128,8 +136,8 @@
   --fd-quote-font-family: var(--fd-font-body);
   --fd-quote-font-size: 10.5pt;
   --fd-quote-font-weight: 400;
-  --fd-quote-line-height: 1.5;
-  --fd-quote-baseline: 15.75pt;
+  --fd-quote-line-height: 1.8;
+  --fd-quote-baseline: 18.9pt;
   --fd-quote-align: justify;
   --fd-quote-space-before: 6pt;
   --fd-quote-space-after: 6pt;

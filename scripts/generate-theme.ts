@@ -101,6 +101,9 @@ function renderCss(theme: Theme): string {
   for (const [name, color] of Object.entries(theme.colors)) {
     lines.push(`  --fd-color-${kebab(name)}: ${color};`);
   }
+  for (const [name, color] of Object.entries(theme.syntaxHighlighting)) {
+    lines.push(`  --fd-syntax-${kebab(name)}: ${color};`);
+  }
 
   for (const roleId of Object.keys(theme.fontRoles)) {
     lines.push(`  --fd-font-${kebab(roleId)}: ${cssStack(fontStack(theme, roleId, "css"))};`);
@@ -296,6 +299,9 @@ function renderTypst(theme: Theme): string {
     color: Object.fromEntries(
       Object.entries(theme.colors).map(([key, color]) => [key, color]),
     ),
+    syntax: Object.fromEntries(
+      Object.entries(theme.syntaxHighlighting).map(([key, color]) => [key, color]),
+    ),
     font: {
       body: typstFontStack(theme, "body"),
       heading: typstFontStack(theme, "heading"),
@@ -371,6 +377,37 @@ function renderTypst(theme: Theme): string {
     `#let fd-theme = ${typstValue(value)}`,
     "",
   ].join("\n");
+}
+
+function renderLumisTheme(theme: Theme): string {
+  const highlights: Record<
+    string,
+    { fg: string; bg?: string; italic?: boolean }
+  > = {
+    normal: {
+      fg: resolveColor(theme, "text"),
+      bg: resolveColor(theme, "page"),
+    },
+  };
+
+  for (const [category, scopes] of Object.entries(theme.syntaxScopes)) {
+    for (const scope of scopes) {
+      highlights[scope] = {
+        fg: theme.syntaxHighlighting[category as keyof typeof theme.syntaxHighlighting],
+        ...(category === "comment" ? { italic: true } : {}),
+      };
+    }
+  }
+
+  return `${JSON.stringify(
+    {
+      name: theme.name,
+      appearance: "light",
+      highlights,
+    },
+    null,
+    2,
+  )}\n`;
 }
 
 function docxAlignment(alignment: Alignment): "left" | "center" | "both" {
@@ -650,6 +687,8 @@ function renderDocx(theme: Theme): string {
       language: theme.docx.language,
       color: resolveColor(theme, "text"),
     },
+    syntaxHighlighting: theme.syntaxHighlighting,
+    syntaxScopes: theme.syntaxScopes,
     styleIds: ids,
     styles,
     table: {
@@ -702,6 +741,7 @@ async function main(): Promise<void> {
   const outputs: Record<string, string> = {
     [join(OUTPUT_DIR, "theme.css")]: renderCss(theme),
     [join(OUTPUT_DIR, "theme.typ")]: renderTypst(theme),
+    [join(OUTPUT_DIR, "lumis-theme.json")]: renderLumisTheme(theme),
     [join(OUTPUT_DIR, "docx-theme.json")]: renderDocx(theme),
   };
 

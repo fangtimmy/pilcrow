@@ -20,12 +20,16 @@ bun run check
 
 ```sh
 bun run specimen:all
+bun run verify
 ```
 
 所需系统工具为 `typst`、`fc-list`、Chromium 和 LibreOffice，所需字体为本项目
 主题中列出的 Times New Roman、Arial、Maple Mono NF CN 和梦源宋体/黑体。
 `fonts:strict` 检查 fontconfig 和 Typst，`fonts:chrome` 检查 Chromium 中的实际
-字体面；`bun run check` 会依次执行两项检查。
+字体面；`bun run check` 会依次执行两项检查。四条路径统一使用
+[Lumis](https://lumis.sh/) 的 Tree-sitter 语义作用域：JavaScript/TypeScript
+路径使用 Lumis 包，Python DOCX 使用其 Python 运行时 `fastpylight`，Typst 在
+构建阶段由 Lumis 预处理代码块。
 
 ## 输出路径
 
@@ -55,8 +59,8 @@ specimens/output/specimen-docx-typescript.pdf
 
 - 单一默认主题，不提供多套视觉皮肤。
 - 只处理流式排版，不处理固定版式、复杂分页和自动交叉引用。
-- 页面为白底黑字，不引入品牌色或语法高亮色。
-- 正文为五号字、1.5 倍行距、首行缩进 2 字符、两端对齐。
+- 页面为白底黑字，不引入品牌色；代码使用固定的低饱和语法高亮色。
+- 正文为五号字、办公文档 1.5 倍行距（18.9pt 基线）、首行缩进 2 字符、两端对齐。
 - Python 统一使用 `uv`，JavaScript/TypeScript 统一使用 `bun`。
 - 不通过 `md -> docx` 或 `md -> typst` 强行生成其他格式。
 
@@ -151,8 +155,9 @@ bun run check
 两个 DOCX 样张生成后，可运行：
 
 ```sh
+bun run pdf:check
 bun run docx:check
 ```
 
-该命令检查页面、命名样式、编号、原生公式、默认字体回退和两份 DOCX 的关键样式
-契约。
+`pdf:check` 检查四份 PDF 的页数、A4 尺寸、正文基线和代码高亮色；`docx:check`
+检查页面、命名样式、编号、原生公式、默认字体回退和两份 DOCX 的关键样式契约。

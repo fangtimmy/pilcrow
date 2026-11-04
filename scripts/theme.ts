@@ -5,6 +5,17 @@ export const THEME_PATH = join(PROJECT_ROOT, "theme", "theme.json");
 
 export type Alignment = "left" | "center" | "justify";
 export type FontTarget = "css" | "typst";
+export type SyntaxCategory =
+  | "comment"
+  | "keyword"
+  | "string"
+  | "number"
+  | "function"
+  | "type"
+  | "property"
+  | "meta";
+
+export type SyntaxScopes = Record<SyntaxCategory, string[]>;
 
 export interface FontFamilyConfig {
   label: string;
@@ -103,6 +114,8 @@ export interface Theme {
     };
   };
   colors: Record<string, string>;
+  syntaxHighlighting: Record<SyntaxCategory, string>;
+  syntaxScopes: SyntaxScopes;
   fontFamilies: Record<string, FontFamilyConfig>;
   fontRoles: Record<string, FontRoleConfig>;
   typography: {
@@ -247,6 +260,55 @@ export function validateTheme(value: unknown): asserts value is Theme {
   for (const [name, color] of Object.entries(colors)) {
     if (!/^#[0-9A-Fa-f]{6}$/.test(requireString(color, `theme.colors.${name}`))) {
       throw new Error(`theme.colors.${name} must be a six-digit hex color`);
+    }
+  }
+
+  const syntax = requireRecord(
+    root.syntaxHighlighting,
+    "theme.syntaxHighlighting",
+  );
+  for (const category of [
+    "comment",
+    "keyword",
+    "string",
+    "number",
+    "function",
+    "type",
+    "property",
+    "meta",
+  ] as const) {
+    const color = requireString(
+      syntax[category],
+      `theme.syntaxHighlighting.${category}`,
+    );
+    if (!/^#[0-9A-Fa-f]{6}$/.test(color)) {
+      throw new Error(
+        `theme.syntaxHighlighting.${category} must be a six-digit hex color`,
+      );
+    }
+  }
+
+  const syntaxScopes = requireRecord(root.syntaxScopes, "theme.syntaxScopes");
+  const seenScopes = new Set<string>();
+  for (const category of [
+    "comment",
+    "keyword",
+    "string",
+    "number",
+    "function",
+    "type",
+    "property",
+    "meta",
+  ] as const) {
+    const scopes = requireStringArray(
+      syntaxScopes[category],
+      `theme.syntaxScopes.${category}`,
+    );
+    for (const scope of scopes) {
+      if (seenScopes.has(scope)) {
+        throw new Error(`theme.syntaxScopes contains duplicate scope: ${scope}`);
+      }
+      seenScopes.add(scope);
     }
   }
 

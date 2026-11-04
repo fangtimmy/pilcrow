@@ -101,6 +101,7 @@ export async function buildDocument(document: DocumentBuilder): Promise<void> {
       + "  const target = options.target;\n"
       + "  console.log(`building ${target}`);\n"
       + "}",
+    "ts",
   );
 
   document.addHeading(2, "1.5 表格");

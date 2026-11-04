@@ -10,6 +10,8 @@
     "version",
     "page",
     "colors",
+    "syntaxHighlighting",
+    "syntaxScopes",
     "fontFamilies",
     "fontRoles",
     "typography",
@@ -30,12 +32,50 @@
       "$ref": "#/$defs/page"
     },
     "colors": {
+      "$ref": "#/$defs/colorMap"
+    },
+    "syntaxHighlighting": {
       "type": "object",
-      "minProperties": 1,
-      "additionalProperties": {
-        "type": "string",
-        "pattern": "^#[0-9A-Fa-f]{6}$"
+      "additionalProperties": false,
+      "required": [
+        "comment",
+        "keyword",
+        "string",
+        "number",
+        "function",
+        "type",
+        "property",
+        "meta"
+      ],
+      "properties": {
+        "comment": {
+          "$ref": "#/$defs/color"
+        },
+        "keyword": {
+          "$ref": "#/$defs/color"
+        },
+        "string": {
+          "$ref": "#/$defs/color"
+        },
+        "number": {
+          "$ref": "#/$defs/color"
+        },
+        "function": {
+          "$ref": "#/$defs/color"
+        },
+        "type": {
+          "$ref": "#/$defs/color"
+        },
+        "property": {
+          "$ref": "#/$defs/color"
+        },
+        "meta": {
+          "$ref": "#/$defs/color"
+        }
       }
+    },
+    "syntaxScopes": {
+      "$ref": "#/$defs/syntaxScopes"
     },
     "fontFamilies": {
       "type": "object",
@@ -81,6 +121,66 @@
     }
   },
   "$defs": {
+    "syntaxScopes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comment",
+        "keyword",
+        "string",
+        "number",
+        "function",
+        "type",
+        "property",
+        "meta"
+      ],
+      "properties": {
+        "comment": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "keyword": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "string": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "number": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "function": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "type": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "property": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "meta": {
+          "$ref": "#/$defs/scopeList"
+        }
+      }
+    },
+    "scopeList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+(?:\\.[a-z0-9_]+)*$"
+      }
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "colorMap": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/color"
+      }
+    },
     "positiveNumber": {
       "type": "number",
       "exclusiveMinimum": 0

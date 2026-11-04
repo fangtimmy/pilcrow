@@ -5,7 +5,20 @@
 
 - `generated/theme.css`
 - `generated/theme.typ`
+- `generated/lumis-theme.json`
 - `generated/docx-theme.json`
+
+正文行距使用办公文档语义的 1.5 倍：10.5pt 正文对应约 18.9pt 基线。
+`syntaxHighlighting` 定义四条路径共享的低饱和代码高亮色，`syntaxScopes` 把
+Lumis 的点分 scope 映射到这些语义类别。生成器据此产出 Lumis 主题 JSON：
+
+- Markdown 使用 `@lumis-sh/markdown-it-lumis` 和同一份 Lumis 主题。
+- TypeScript DOCX 使用 Lumis token 流生成着色 run。
+- Python DOCX 使用 `fastpylight.tokenize()`，再按 `syntaxScopes` 映射颜色。
+- Typst 构建脚本先用 Lumis 预处理 fenced code block，再写成 Typst 着色内容。
+
+修改颜色时只改 `syntaxHighlighting`；修改 token 分类时只改 `syntaxScopes`，
+不要在各渲染器中复制映射表。
 
 ## 检查
 

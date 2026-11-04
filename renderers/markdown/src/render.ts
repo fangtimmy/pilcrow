@@ -2,11 +2,19 @@ import { cp, copyFile, mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+
+import { htmlInline } from "@lumis-sh/lumis/formatters";
+import { fromHighlighter } from "@lumis-sh/markdown-it-lumis";
 import { chromium } from "playwright-core";
 import katex from "katex";
 import MarkdownIt, { type MarkdownIt as MarkdownItInstance } from "markdown-it";
 import texmath from "markdown-it-texmath";
 import { parse as parseYaml } from "yaml";
+
+import {
+  getLumisHighlighter,
+  LUMIS_THEME,
+} from "../../shared/lumis";
 
 const PROJECT_ROOT = resolve(import.meta.dir, "../../..");
 const require = createRequire(import.meta.url);
@@ -102,13 +110,22 @@ function rewriteRelativeUrls(html: string, sourceDir: string): string {
   );
 }
 
-function createMarkdownRenderer(): MarkdownItInstance {
+async function createMarkdownRenderer(): Promise<MarkdownItInstance> {
+  const highlighter = await getLumisHighlighter();
   const markdown = new MarkdownIt({
     html: true,
     linkify: true,
     typographer: false,
     breaks: false,
   });
+  markdown.use(fromHighlighter(highlighter, {
+    formatter: (language) => htmlInline({
+      language,
+      theme: LUMIS_THEME,
+      preClass: "code-block",
+      includeHighlights: true,
+    }),
+  }));
 
   markdown.use(texmath, {
     engine: katex,
@@ -258,7 +275,7 @@ export async function buildMarkdownDocument(
   const absoluteOutputBase = resolve(outputBase);
   const source = await Bun.file(absoluteInput).text();
   const { frontmatter, markdown } = splitFrontmatter(source);
-  const markdownRenderer = createMarkdownRenderer();
+  const markdownRenderer = await createMarkdownRenderer();
   const bodyHtml = rewriteRelativeUrls(
     markdownRenderer.render(markdown),
     dirname(absoluteInput),

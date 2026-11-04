@@ -2,7 +2,7 @@
 
 `docx` 实现的流式 DOCX builder。它读取
 `theme/generated/docx-theme.json`，与 Python 版本共享页面、字体、字号、间距和
-样式 ID。
+样式 ID。代码块通过 Lumis token 流映射到共享语法色。
 
 ## 构建样张
 
@@ -44,6 +44,6 @@ bun run renderers/docx-typescript/build.ts my-document.ts output.docx --pdf
 公式通过 `docx/math` 的原生 LaTeX 转 OMML 能力生成，不依赖 Word 公式编辑器。
 PDF 由 LibreOffice headless 转换。
 
-正文使用 315 twips 固定行距，对应 15.75pt 基线。图片和独立公式段落局部使用
+正文使用 378 twips 固定行距，对应 18.9pt 基线。图片和独立公式段落局部使用
 自动行距。内容代码中的普通 `TextRun` 不写 `bold: false`，否则会覆盖命名标题
 样式的粗体。

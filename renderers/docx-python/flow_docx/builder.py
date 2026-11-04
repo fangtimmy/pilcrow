@@ -17,6 +17,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
 
+from .highlight import highlight_code
 from .math import latex_to_omml
 from .theme import PROJECT_ROOT, load_theme, twips_to_pt
 
@@ -570,7 +571,7 @@ class DocumentBuilder:
     def add_numbered_list(self, items: Sequence[InlineContent]) -> None:
         self.add_list([(0, item) for item in items], ordered=True)
 
-    def add_code_block(self, code: str) -> None:
+    def add_code_block(self, code: str, language: str | None = None) -> None:
         table = self.document.add_table(rows=1, cols=1)
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
         table.autofit = True
@@ -605,8 +606,20 @@ class DocumentBuilder:
         cell = table.cell(0, 0)
         paragraph = cell.paragraphs[0]
         paragraph.style = self.style("codeBlock")
-        run = paragraph.add_run(code.rstrip("\n"))
-        run.font.no_proof = True
+        syntax = self.theme["syntaxHighlighting"]
+        for text, category in highlight_code(
+            code.rstrip("\n"),
+            language,
+            self.theme["syntaxScopes"],
+        ):
+            run = paragraph.add_run(text)
+            run.font.no_proof = True
+            if category is not None:
+                run.font.color.rgb = RGBColor.from_string(
+                    _hex_color(syntax[category])
+                )
+                if category == "comment":
+                    run.italic = True
 
     def add_figure(
         self,

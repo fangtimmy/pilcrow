@@ -26,6 +26,53 @@
     },
     "color": "#000000"
   },
+  "syntaxHighlighting": {
+    "comment": "#6E7781",
+    "keyword": "#CF222E",
+    "string": "#0A3069",
+    "number": "#0550AE",
+    "function": "#8250DF",
+    "type": "#953800",
+    "property": "#116329",
+    "meta": "#0969DA"
+  },
+  "syntaxScopes": {
+    "comment": [
+      "comment"
+    ],
+    "keyword": [
+      "keyword"
+    ],
+    "string": [
+      "string",
+      "character"
+    ],
+    "number": [
+      "number",
+      "boolean",
+      "constant"
+    ],
+    "function": [
+      "function"
+    ],
+    "type": [
+      "type",
+      "constructor",
+      "namespace",
+      "module"
+    ],
+    "property": [
+      "property",
+      "variable.member",
+      "attribute",
+      "tag.attribute",
+      "label"
+    ],
+    "meta": [
+      "meta",
+      "tag"
+    ]
+  },
   "styleIds": {
     "title": "Title",
     "subtitle": "Subtitle",
@@ -63,8 +110,8 @@
       "alignment": "both",
       "lineSpacing": {
         "rule": "auto",
-        "value": 360,
-        "exactTwips": 315
+        "value": 432,
+        "exactTwips": 378
       },
       "spaceBeforeTwips": 0,
       "spaceAfterTwips": 0,
@@ -231,8 +278,8 @@
       "alignment": "both",
       "lineSpacing": {
         "rule": "auto",
-        "value": 360,
-        "exactTwips": 315
+        "value": 432,
+        "exactTwips": 378
       },
       "spaceBeforeTwips": 0,
       "spaceAfterTwips": 0,
@@ -256,8 +303,8 @@
       "alignment": "both",
       "lineSpacing": {
         "rule": "auto",
-        "value": 360,
-        "exactTwips": 315
+        "value": 432,
+        "exactTwips": 378
       },
       "spaceBeforeTwips": 120,
       "spaceAfterTwips": 120,
@@ -422,8 +469,8 @@
       "alignment": "center",
       "lineSpacing": {
         "rule": "auto",
-        "value": 360,
-        "exactTwips": 315
+        "value": 432,
+        "exactTwips": 378
       },
       "spaceBeforeTwips": 120,
       "spaceAfterTwips": 80,
@@ -446,8 +493,8 @@
       "alignment": "center",
       "lineSpacing": {
         "rule": "auto",
-        "value": 360,
-        "exactTwips": 315
+        "value": 432,
+        "exactTwips": 378
       },
       "spaceBeforeTwips": 120,
       "spaceAfterTwips": 120,

@@ -1,17 +1,47 @@
 #import "../../theme/generated/theme.typ": fd-theme
 
 #let fd-black = rgb(fd-theme.color.text)
-// Calibrated separately from CSS: this is the value that brings ten and a half
-// point Dream Han Serif text to a 15.75pt baseline interval.
-#let fd-body-leading = 8.1pt
+// Calibrate Dream Han Serif text to an approximate 18.9pt baseline interval.
+#let fd-body-leading = 11.25pt
 #let fd-code-leading = 7.3pt
 #let fd-heading-weight = 721
 #let fd-list-indent = 15.4pt
-#let fd-heading-above = (1.8pt, 2.4pt, 1.8pt, 2.4pt)
-#let fd-heading-below = (5.8pt, 4.9pt, 4pt, 2.1pt)
+// Adapter overrides are calibrated against PDF text bounding boxes.
+#let fd-heading-above = (1.8pt, 7.9pt, 4.5pt, 8.5pt)
+#let fd-heading-below = (12.95pt, 12.5pt, 9.9pt, 8.95pt)
+#let fd-quote-above = -2.5pt
+#let fd-code-above = 11.7pt
+#let fd-list-above = 17.5pt
 #let fd-title-below = 26pt
 #let fd-subtitle-below = 26.4pt
 #let fd-meta-below = 21.6pt
+
+#let flow-code-frame(body) = block(
+  width: 100%,
+  above: fd-theme.typography.codeBlock.spaceBefore + fd-code-above,
+  below: fd-theme.typography.codeBlock.spaceAfter,
+  inset: (
+    top: fd-theme.typography.codeBlock.paddingTop,
+    right: fd-theme.typography.codeBlock.paddingRight,
+    bottom: fd-theme.typography.codeBlock.paddingBottom,
+    left: fd-theme.typography.codeBlock.paddingLeft,
+  ),
+  stroke: fd-theme.typography.codeBlock.borderWidth
+    + rgb(fd-theme.typography.codeBlock.borderColor),
+  fill: rgb(fd-theme.typography.codeBlock.background),
+  {
+    set par(leading: fd-code-leading, first-line-indent: 0pt, justify: false)
+    set text(
+      font: fd-theme.typography.codeBlock.font,
+      size: fd-theme.typography.codeBlock.size,
+      weight: fd-theme.typography.codeBlock.weight,
+      fill: fd-black,
+    )
+    body
+  },
+)
+
+#let flow-code-block(body) = flow-code-frame(body)
 
 #let flow-caption(
   body,
@@ -196,12 +226,13 @@
     tight: true,
     numbering: "1.",
   )
+  show list: it => block(above: fd-list-above, it)
 
   show quote.where(block: true): it => pad(
     left: fd-theme.typography.quote.leftIndent,
     block(
       width: 100%,
-      above: fd-theme.typography.quote.spaceBefore,
+      above: fd-theme.typography.quote.spaceBefore + fd-quote-above,
       below: fd-body-leading,
       inset: (left: fd-theme.typography.quote.paddingLeft),
       stroke: (
@@ -217,30 +248,7 @@
     weight: fd-theme.typography.inlineCode.weight,
     fill: rgb(fd-theme.typography.inlineCode.color),
   )
-  show raw.where(block: true): it => block(
-    width: 100%,
-    above: fd-theme.typography.codeBlock.spaceBefore,
-    below: fd-theme.typography.codeBlock.spaceAfter,
-    inset: (
-      top: fd-theme.typography.codeBlock.paddingTop,
-      right: fd-theme.typography.codeBlock.paddingRight,
-      bottom: fd-theme.typography.codeBlock.paddingBottom,
-      left: fd-theme.typography.codeBlock.paddingLeft,
-    ),
-    stroke: fd-theme.typography.codeBlock.borderWidth
-      + rgb(fd-theme.typography.codeBlock.borderColor),
-    fill: rgb(fd-theme.typography.codeBlock.background),
-    {
-      set par(leading: fd-code-leading, first-line-indent: 0pt, justify: false)
-      set text(
-        font: fd-theme.typography.codeBlock.font,
-        size: fd-theme.typography.codeBlock.size,
-        weight: fd-theme.typography.codeBlock.weight,
-        fill: fd-black,
-      )
-      it
-    },
-  )
+  show raw.where(block: true): flow-code-frame
 
   show link: it => underline(text(fill: rgb(fd-theme.typography.link.color), it))
   show math.equation.where(block: true): it => block(

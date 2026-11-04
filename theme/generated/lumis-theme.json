@@ -1,0 +1,68 @@
+{
+  "name": "plain-office-cn",
+  "appearance": "light",
+  "highlights": {
+    "normal": {
+      "fg": "#000000",
+      "bg": "#FFFFFF"
+    },
+    "comment": {
+      "fg": "#6E7781",
+      "italic": true
+    },
+    "keyword": {
+      "fg": "#CF222E"
+    },
+    "string": {
+      "fg": "#0A3069"
+    },
+    "character": {
+      "fg": "#0A3069"
+    },
+    "number": {
+      "fg": "#0550AE"
+    },
+    "boolean": {
+      "fg": "#0550AE"
+    },
+    "constant": {
+      "fg": "#0550AE"
+    },
+    "function": {
+      "fg": "#8250DF"
+    },
+    "type": {
+      "fg": "#953800"
+    },
+    "constructor": {
+      "fg": "#953800"
+    },
+    "namespace": {
+      "fg": "#953800"
+    },
+    "module": {
+      "fg": "#953800"
+    },
+    "property": {
+      "fg": "#116329"
+    },
+    "variable.member": {
+      "fg": "#116329"
+    },
+    "attribute": {
+      "fg": "#116329"
+    },
+    "tag.attribute": {
+      "fg": "#116329"
+    },
+    "label": {
+      "fg": "#116329"
+    },
+    "meta": {
+      "fg": "#0969DA"
+    },
+    "tag": {
+      "fg": "#0969DA"
+    }
+  }
+}

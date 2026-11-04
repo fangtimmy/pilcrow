@@ -18,10 +18,10 @@
 - 实现字体检测，确认梦源宋体、梦源黑体、Times New Roman、Arial 和
   Maple Mono NF CN 的实际 family name。
 - 定义 `theme.json` schema。
-- 实现 CSS、Typst 和 DOCX 所需的最小令牌生成。
+- 实现 CSS、Typst、Lumis 和 DOCX 所需的最小令牌生成。
 - 创建语义样张规范、Markdown 原生样张和公共测试图片。
 
-完成条件：同一组数值可以从主题源生成到三种适配物，且字体预检结果明确。
+完成条件：同一组数值可以从主题源生成到四类适配物，且字体预检结果明确。
 
 实测映射：
 
@@ -73,10 +73,10 @@ Maple Mono NF CN         Maple Mono NF
 验收结果：
 
 - `bun run specimen:typst` 生成 3 页 A4 PDF。
-- 连续正文基线间距实测约 15.75pt；代码块约为 14.25pt。
+- 连续正文基线间距实测约 18.9pt；代码块约为 14.25pt。
 - 正文命中 `DreamHanSerifCN-W7`，正文粗体命中 W19，标题命中 W8/W21，
   代码命中 `MapleMono-NF-CN-Regular`。
-- 标题、列表、引用、无彩色代码、三线表、图片、图注、原生公式和分隔线均已
+- 标题、列表、引用、低饱和高亮代码、三线表、图片、图注、原生公式和分隔线均已
   进入样张。
 - 表格题注与表格绑定为同一不可拆分块，避免题注落在上一页。
 - Typst 编译无字体回退警告。
@@ -96,8 +96,8 @@ Maple Mono NF CN         Maple Mono NF
 验收结果：
 
 - `bun run specimen:docx-python` 生成 3 页 A4 DOCX 和 PDF。
-- `Normal` 样式使用 Times New Roman + 梦源宋体 CN、10.5pt、315 twips 固定
-  行距、420 twips 首行缩进和两端对齐；PDF 正文基线间距为 15.75pt。
+- `Normal` 样式使用 Times New Roman + 梦源宋体 CN、10.5pt、378 twips 固定
+  行距、420 twips 首行缩进和两端对齐；PDF 正文基线间距为 18.9pt。
 - 标题样式使用 Arial + 梦源黑体 CN，标题粗体、字号和段前后距来自共享主题。
 - 三个列表使用真实 Word 编号定义；表格为三线表，表格题注和后文样式正常。
 - 单格表格代码框使用 Maple Mono NF CN，图片、图注和分隔线均正常。
@@ -124,7 +124,7 @@ Maple Mono NF CN         Maple Mono NF
   分隔线与 Python 版一致。
 - 使用 `docx/math` 直接生成 OMML；行内公式和独立公式均正常。
 - 修复 `docx` 默认写入 `bold: false` 导致命名标题样式失效的问题。
-- 两份 PDF 的正文基线均为 15.75pt，正文行长、列表缩进和分页位置接近。
+- 两份 PDF 的正文基线均为 18.9pt，正文行长、列表缩进和分页位置接近。
 - DOCX 契约检查覆盖页面尺寸、页边距、字体槽位、命名样式、默认字体、编号和
   OMML 存在性。
 
@@ -143,13 +143,14 @@ Maple Mono NF CN         Maple Mono NF
 验收结果：
 
 - 四条路径均生成 3 页 A4 PDF。
-- 四条路径的正文基线均为 15.75pt，行长和 25mm 页面边距一致。
+- 四条路径的正文基线均约为 18.9pt，行长和 25mm 页面边距一致。
 - Markdown、Typst 命中 W7/W19 与 W8/W21；DOCX 命中梦源字体主 family，
   LibreOffice 选择 W8/W20 与 W9/W21。
 - 四份 PDF 均覆盖标题、正文、列表、引用、代码、三线表、图片、图注、公式和
   分隔线，没有页面溢出。
-- 两份 DOCX 通过 440 项契约检查，包含页面、默认字体、命名样式、固定行距、
+- 两份 DOCX 通过 450 项契约检查，包含页面、默认字体、命名样式、固定行距、
   字体槽位、编号、OMML、图片和 PDF 字体回退检查。
+- 四份 PDF 通过统一检查，包含页数、A4 页面尺寸、正文基线、字体面和代码高亮色。
 - 允许差异和剩余风险记录在 [一致性验收](06-acceptance.md)。
 
 ## P7：开箱即用封装
@@ -168,6 +169,7 @@ Maple Mono NF CN         Maple Mono NF
 
 - 增加 `bun run specimen:all`，按 Markdown、Typst、Python DOCX、TypeScript DOCX
   的顺序生成全部样张。
+- 增加 `bun run verify`，依次执行主题、字体、TypeScript、PDF 和 DOCX 契约检查。
 - README 增加首次安装、一键构建、工具/字体前置条件和所有输出文件位置。
 - Python 命令继续由 `uv run` 管理项目虚拟环境，不要求手动 `source`。
 
@@ -177,10 +179,32 @@ Maple Mono NF CN         Maple Mono NF
   全部 HTML、DOCX 和 PDF，无需手动激活 `.venv`。
 - `bun run check` 全部通过，包括主题、fontconfig、Typst、Chromium 字体面和
   TypeScript 检查。
-- `bun run docx:check` 对两份 DOCX 通过 440 项契约检查。
+- `bun run verify` 通过，包含 84 项 PDF 检查和 450 项 DOCX 契约检查。
 - 四条路径仍各输出 3 页 A4 PDF。
 - 项目执行入口只使用 `bun` 和 `uv run`，未调用系统 Python、`node`、`npm` 或
   `pnpm`。
+
+## P8：统一 Lumis 代码高亮
+
+状态：已完成
+
+- 将 Markdown、两个 DOCX 路径和 Typst 的手写/异构高亮器迁移到 Lumis。
+- 在主题源中增加 `syntaxScopes`，生成共享 Lumis 主题。
+- Markdown 使用 `@lumis-sh/markdown-it-lumis`。
+- TypeScript DOCX 使用 Lumis token 流。
+- Python DOCX 使用 `fastpylight.tokenize()`。
+- Typst 构建脚本在编译前把 fenced code block 预处理为着色 Typst 内容。
+- 移除 `highlight.js` 和 Pygments 依赖。
+
+完成条件：四条路径在正式样张中呈现一致的注释、关键字、字符串、数字、函数、
+类型和属性色，且不牺牲 3 页 A4 布局。
+
+验收结果：
+
+- 四份 PDF 第二页均检测到 Maple Mono 字体下的至少 6 组非黑色语法色。
+- Markdown、Typst、Python DOCX 和 TypeScript DOCX 的代码块保持相同边框、
+  字号和约 14.25pt 代码基线。
+- `bun run verify` 通过，包含 84 项 PDF 检查和 450 项 DOCX 契约检查。
 
 ## 暂缓能力
 
@@ -193,7 +217,6 @@ Maple Mono NF CN         Maple Mono NF
 - 公式编号和交叉引用
 - 多栏布局
 - 封面和固定版式
-- 彩色语法高亮
 - 多套主题皮肤
 
 ## 待验证项
