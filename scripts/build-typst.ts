@@ -8,6 +8,11 @@ import {
 } from "node:path";
 
 import {
+  formatMillimeters,
+  splitLeadingFigureSizeAttributes,
+  type FigureSizeRequest,
+} from "../renderers/shared/figure-size";
+import {
   getLumisHighlighter,
   highlightCodeWithHighlighter,
   LUMIS_THEME,
@@ -17,6 +22,7 @@ import {
 import {
   ensureMermaidAsset,
   fitMermaidSize,
+  mermaidSizeWarnings,
 } from "../renderers/shared/mermaid";
 
 const projectRoot = resolve(import.meta.dir, "..");
@@ -81,10 +87,6 @@ function typstText(value: string): string {
   return value.replace(/([\\\[\]#*_$`<>@])/g, "\\$1");
 }
 
-function typstLengthMm(value: number): string {
-  return `${Number(value.toFixed(3))}mm`;
-}
-
 async function transformMermaidBlocks(source: string): Promise<string> {
   const pattern = /(^```mermaid(?:[ \t]+([^\r\n]*))?[ \t]*\r?\n)([\s\S]*?)(^```[ \t]*$)/gm;
   const output: string[] = [];
@@ -93,18 +95,25 @@ async function transformMermaidBlocks(source: string): Promise<string> {
 
   while ((match = pattern.exec(source)) !== null) {
     output.push(source.slice(cursor, match.index));
-    const caption = match[2]?.trim();
+    const info = splitLeadingFigureSizeAttributes(match[2] ?? "");
+    const caption = info.rest || undefined;
     const diagramSource = (match[3] ?? "")
       .replaceAll("\r\n", "\n")
       .replace(/\n$/, "");
     const asset = await ensureMermaidAsset(diagramSource);
-    const size = fitMermaidSize(asset);
+    const size = fitMermaidSize(asset, info.size);
+    for (const warning of mermaidSizeWarnings(
+      size,
+      caption ?? `Mermaid ${asset.hash}`,
+    )) {
+      console.warn(warning);
+    }
     const assetPath = `/${relative(projectRoot, asset.svgPath)}`;
     const captionArgument = caption
       ? `, caption: [${typstText(caption)}]`
       : "";
     output.push(
-      `#flow-figure(${JSON.stringify(assetPath)}, width: ${typstLengthMm(size.widthMm)}${captionArgument})`,
+      `#flow-figure(${JSON.stringify(assetPath)}, width: ${formatMillimeters(size.widthMm)}${captionArgument})`,
     );
     cursor = match.index + match[0].length;
   }
@@ -169,43 +178,96 @@ function isInRanges(
   return ranges.some(([start, end]) => index >= start && index < end);
 }
 
+function splitTopLevelArguments(source: string): string[] {
+  const args: string[] = [];
+  const stack: string[] = [];
+  const pairs: Record<string, string> = {
+    "(": ")",
+    "[": "]",
+    "{": "}",
+  };
+  let quote: string | undefined;
+  let escaped = false;
+  let start = 0;
+
+  for (let index = 0; index < source.length; index += 1) {
+    const character = source[index]!;
+    if (quote) {
+      if (escaped) {
+        escaped = false;
+      } else if (character === "\\") {
+        escaped = true;
+      } else if (character === quote) {
+        quote = undefined;
+      }
+      continue;
+    }
+    if (character === '"') {
+      quote = character;
+    } else if (pairs[character]) {
+      stack.push(character);
+    } else if ([")", "]", "}"].includes(character)) {
+      const opening = stack.pop();
+      if (!opening || pairs[opening] !== character) {
+        throw new Error(`Mismatched ${opening ?? "opening"} and ${character}.`);
+      }
+    } else if (character === "," && stack.length === 0) {
+      args.push(source.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+  args.push(source.slice(start).trim());
+  return args;
+}
+
+function parseTypstMillimeters(value: string, label: string): number {
+  const match = value.trim().match(/^(\d+(?:\.\d+)?)mm$/);
+  if (!match) {
+    throw new Error(`${label} must use an explicit millimeter value, such as 90mm.`);
+  }
+  return Number(match[1]);
+}
+
 function parseMermaidFileCall(body: string): {
   path: string;
   caption?: string;
+  size: FigureSizeRequest;
 } {
-  const pathMatch = body.match(/^\s*("(?:[^"\\]|\\.)*")\s*/);
-  if (!pathMatch) {
+  const args = splitTopLevelArguments(body);
+  const pathLiteral = args.shift();
+  if (!pathLiteral || !/^"(?:[^"\\]|\\.)*"$/.test(pathLiteral)) {
     throw new Error(
       "flow-mermaid expects a quoted .mmd path as its first argument.",
     );
   }
-  const path = JSON.parse(pathMatch[1]!) as string;
-  let rest = body.slice(pathMatch[0].length).trim();
-  if (!rest) {
-    return { path };
+  const path = JSON.parse(pathLiteral) as string;
+  const size: FigureSizeRequest = {};
+  let caption: string | undefined;
+
+  for (const argument of args) {
+    if (!argument) {
+      continue;
+    }
+    const separator = argument.indexOf(":");
+    if (separator < 0) {
+      throw new Error(`Unexpected flow-mermaid argument: ${argument}`);
+    }
+    const key = argument.slice(0, separator).trim();
+    const value = argument.slice(separator + 1).trim();
+    if (key === "caption") {
+      if (!value.startsWith("[") || findBalancedEnd(value, 0) !== value.length - 1) {
+        throw new Error("flow-mermaid caption must use Typst content brackets.");
+      }
+      caption = value.slice(1, -1);
+    } else if (key === "width") {
+      size.widthMm = parseTypstMillimeters(value, "flow-mermaid width");
+    } else if (key === "height") {
+      size.heightMm = parseTypstMillimeters(value, "flow-mermaid height");
+    } else {
+      throw new Error(`Unsupported flow-mermaid argument: ${key}`);
+    }
   }
-  if (!rest.startsWith(",")) {
-    throw new Error("flow-mermaid arguments must be comma-separated.");
-  }
-  rest = rest.slice(1).trim();
-  if (!rest.startsWith("caption:")) {
-    throw new Error(
-      "flow-mermaid only supports an optional caption: argument.",
-    );
-  }
-  const captionStart = rest.indexOf("[", "caption:".length);
-  if (captionStart < 0) {
-    throw new Error("flow-mermaid caption must use Typst content brackets.");
-  }
-  const captionEnd = findBalancedEnd(rest, captionStart);
-  const trailing = rest.slice(captionEnd + 1).replace(/^[\s,]*/, "");
-  if (trailing) {
-    throw new Error(`Unexpected flow-mermaid arguments: ${trailing}`);
-  }
-  return {
-    path,
-    caption: rest.slice(captionStart + 1, captionEnd),
-  };
+  return { path, caption, size };
 }
 
 async function transformMermaidFiles(source: string): Promise<string> {
@@ -233,7 +295,13 @@ async function transformMermaidFiles(source: string): Promise<string> {
     }
     const diagramSource = await Bun.file(diagramPath).text();
     const asset = await ensureMermaidAsset(diagramSource);
-    const size = fitMermaidSize(asset);
+    const size = fitMermaidSize(asset, call.size);
+    for (const warning of mermaidSizeWarnings(
+      size,
+      call.caption?.trim() || call.path,
+    )) {
+      console.warn(warning);
+    }
     const assetPath = `/${relative(projectRoot, asset.svgPath)}`;
     const captionArgument = call.caption?.trim()
       ? `, caption: [${call.caption}]`
@@ -241,7 +309,7 @@ async function transformMermaidFiles(source: string): Promise<string> {
 
     output.push(source.slice(cursor, match.index));
     output.push(
-      `#flow-figure(${JSON.stringify(assetPath)}, width: ${typstLengthMm(size.widthMm)}${captionArgument})`,
+      `#flow-figure(${JSON.stringify(assetPath)}, width: ${formatMillimeters(size.widthMm)}${captionArgument})`,
     );
     cursor = close + 1;
     pattern.lastIndex = close + 1;

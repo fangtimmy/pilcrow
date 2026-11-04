@@ -5,14 +5,18 @@ import { pathToFileURL } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 import { render } from "pele";
 
+import {
+  fitFigureSize,
+  type FigureSizeRequest,
+  type FittedFigureSize,
+} from "./figure-size";
+
 const PROJECT_ROOT = resolve(import.meta.dir, "../..");
 const DEFAULT_CACHE_DIR = resolve(PROJECT_ROOT, "outputs/cache/mermaid");
 const CACHE_VERSION = "pele-1.13.0/static-svg-v2";
 const DIAGRAM_FONT = 'Arial, Dream Han Sans CN, Dream Han Sans, sans-serif';
 const MONO_FONT = 'Maple Mono NF CN, Maple Mono NF, monospace';
 const BASE_FONT_SIZE = 14;
-export const MERMAID_MAX_WIDTH_MM = 160;
-export const MERMAID_MAX_HEIGHT_MM = 205;
 
 const THEME_VARIABLES: Record<string, string> = {
   "--pele-bg": "#ffffff",
@@ -67,10 +71,7 @@ export interface MermaidRenderOptions {
   force?: boolean;
 }
 
-export interface MermaidDisplaySize {
-  widthMm: number;
-  heightMm: number;
-}
+export type MermaidDisplaySize = FittedFigureSize;
 
 function escapeAttribute(value: string): string {
   return value
@@ -321,23 +322,35 @@ export async function readMermaidAsset(
 
 export function fitMermaidSize(
   asset: Pick<MermaidAsset, "width" | "height">,
-  maxWidthMm = MERMAID_MAX_WIDTH_MM,
-  maxHeightMm = MERMAID_MAX_HEIGHT_MM,
+  request: FigureSizeRequest = {},
 ): MermaidDisplaySize {
   if (asset.width <= 0 || asset.height <= 0) {
     throw new Error("Mermaid asset has invalid dimensions.");
   }
-  const naturalWidthMm = asset.width * (25.4 / 96);
-  const naturalHeightMm = asset.height * (25.4 / 96);
-  const scale = Math.min(
-    1,
-    maxWidthMm / naturalWidthMm,
-    maxHeightMm / naturalHeightMm,
+  return fitFigureSize(
+    asset.width * (25.4 / 96),
+    asset.height * (25.4 / 96),
+    request,
   );
-  return {
-    widthMm: naturalWidthMm * scale,
-    heightMm: naturalHeightMm * scale,
-  };
+}
+
+export function mermaidSizeWarnings(
+  size: MermaidDisplaySize,
+  label = "Mermaid",
+): string[] {
+  const warnings: string[] = [];
+  if (size.heightMm >= 190) {
+    warnings.push(
+      `${label}: figure is ${size.heightMm.toFixed(1)}mm high and may leave a large gap before it.`,
+    );
+  }
+  const effectiveFontPt = 10.5 * size.scale;
+  if (effectiveFontPt < 7) {
+    warnings.push(
+      `${label}: diagram text is about ${effectiveFontPt.toFixed(1)}pt after scaling and may be hard to read.`,
+    );
+  }
+  return warnings;
 }
 
 export function mermaidAssetUrl(asset: MermaidAsset): string {

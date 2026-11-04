@@ -259,6 +259,7 @@ body {
 
 .content img {
   max-width: var(--fd-image-max-width);
+  max-height: 205mm;
   height: auto;
 }
 
@@ -274,6 +275,11 @@ body {
 
 .content figure figcaption {
   margin: var(--fd-caption-space-before) 0 0;
+}
+
+.content p:has(> strong:only-child):has(+ figure) {
+  break-after: avoid-page;
+  page-break-after: avoid;
 }
 
 .content hr {

@@ -73,6 +73,7 @@ specimens/output/specimen-mermaid-docx-typescript.pdf
 - 不通过 `md -> docx` 或 `md -> typst` 强行生成其他格式。
 - Mermaid 是图表源而不是文档内容单源；四条路径使用同一份 Pele 生成的静态
   SVG，不存在 `mermaid -> markdown -> docx/typst` 的内容转换。
+- 图片和 Mermaid 可选使用毫米宽高；宽高是等比缩放边界框，不拉伸图形。
 
 ## 文档
 
@@ -106,13 +107,25 @@ bun run specimen:markdown
 Mermaid fence 会替换为内嵌 SVG，语言名后的文本作为图注：
 
 ````markdown
-```mermaid 图 1：程序流程
+```mermaid {width=90mm height=160mm} 图 1：程序流程
 flowchart TD
   A[开始] --> B[结束]
 ```
 ````
 
 生成的 SVG 位于输出路径同级的 `assets/mermaid/`，HTML 和 PDF 都引用本地资源。
+
+普通图片在标准 Markdown 图片语法后追加尺寸。图片独占一段时，`alt` 文本会自动
+成为图注：
+
+```markdown
+![图 2：系统结构](assets/architecture.svg){width=120mm}
+```
+
+`width` 和 `height` 只接受 `mm` 数值。只写一个时按原比例计算另一边；同时写两个
+时，图片等比缩放到刚好放入该边界框。省略尺寸时默认最大为 160mm 宽、205mm 高，
+且不放大原图。尺寸属性必须紧随图片或 Mermaid 信息串，代码围栏内的示例文本不会
+被解析。
 
 ## Typst 使用
 
@@ -142,10 +155,26 @@ flowchart TD
 fence 语言名之后的文本作为图注。也可以直接调用
 `flow-figure("/绝对或根目录相对路径.svg", caption: [...])`。
 
+普通图片和 Mermaid 都可以传毫米边界框：
+
+```typst
+#flow-figure(
+  "/assets/architecture.svg",
+  width: 120mm,
+  height: 80mm,
+  caption: [图 2：系统结构],
+)
+```
+
 较复杂或需要复用的图表建议放在独立 `.mmd` 文件，并使用高层入口：
 
 ```typst
-#flow-mermaid("diagrams/program-flow.mmd", caption: [图 2：程序流程])
+#flow-mermaid(
+  "diagrams/program-flow.mmd",
+  width: 90mm,
+  height: 160mm,
+  caption: [图 2：程序流程],
+)
 ```
 
 路径相对当前 `.typ` 文件解析。构建脚本会读取 `.mmd`、调用 Pele，并把它重写成
@@ -162,14 +191,21 @@ bun run specimen:docx-python
 `renderers/docx-python/build.py` 构建。API、公式和 LibreOffice 转换说明见
 [Python DOCX 渲染器](renderers/docx-python/README.md)。
 
-Mermaid 图表通过 `add_mermaid(source, caption)` 添加，例如：
+Mermaid 图表通过 `add_mermaid(source, caption, width_mm=None, height_mm=None)`
+添加，例如：
 
 ```python
 builder.add_mermaid(
     "flowchart LR\n  A[开始] --> B[结束]",
     "图 1：程序流程",
+    width_mm=90,
+    height_mm=160,
 )
 ```
+
+普通图片使用
+`add_figure(path, caption, width_mm=120, height_mm=80)`。两个尺寸都是可选参数，
+规则与 Markdown 相同。
 
 ## TypeScript DOCX 使用
 
@@ -191,8 +227,13 @@ TypeScript builder 提供相同的异步入口：
 await document.addMermaid(
   "flowchart LR\n  A[开始] --> B[结束]",
   "图 1：程序流程",
+  { widthMm: 90, heightMm: 160 },
 );
 ```
+
+普通图片使用
+`document.addFigure(path, caption, { widthMm: 120, heightMm: 80 })`。第三个参数
+仍兼容原来的单个数字宽度写法。
 
 ## Mermaid 支持
 
@@ -210,6 +251,10 @@ Pele 输出的 CSS 变量会在构建阶段展平，SVG 不包含 `foreignObject
 `var(--...)`。Markdown 把 SVG 复制到输出目录的 `assets/mermaid/`；Typst 支持
 内联 fence 和 `#flow-mermaid("*.mmd")` 两种入口；两份 DOCX 都写入 SVG 主图和
 PNG fallback。生成资源按源码哈希缓存在 `outputs/cache/mermaid/`。
+
+默认显示边界为 160mm × 205mm，不放大固有尺寸较小或分辨率较低的图。图表高度
+达到 190mm 时构建会警告可能产生大段页前留白；按 14px 基础字号换算后的图中文字
+低于约 7pt 时，也会警告可读性风险。显式尺寸仍受 160mm × 205mm 安全上限约束。
 
 命令行调试单个图表：
 
@@ -242,9 +287,12 @@ bun run check
 ```sh
 bun run pdf:check
 bun run docx:check
+bun run mermaid:check
+bun run figure:check
 ```
 
 `pdf:check` 检查四份 PDF 的页数、A4 尺寸、正文基线和代码高亮色；`docx:check`
 检查页面、命名样式、编号、原生公式、默认字体回退和两份 DOCX 的关键样式契约。
 `mermaid:check` 检查 Mermaid 样张的 HTML 资源、静态 SVG、DOCX 的 SVG/PNG
-关系和四份 PDF 的页面尺寸与关键字体。
+关系和四份 PDF 的页面尺寸与关键字体。`figure:check` 检查两种语言实现中的尺寸
+边界语义、Markdown/HTML 输出、Typst 入口参数和 DOCX 的实际显示尺寸。

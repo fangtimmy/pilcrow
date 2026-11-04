@@ -34,10 +34,24 @@ Mermaid 图表由共享 Pele 管线生成静态 SVG 和 PNG：
 builder.add_mermaid(
     "flowchart LR\n  A[开始] --> B[结束]",
     "图 1：程序流程",
+    width_mm=90,
+    height_mm=160,
 )
 ```
 
 DOCX 中 PNG 是通用显示关系，SVG 通过 `asvg:svgBlip` 作为首选图像写入。
+
+普通图片和 Mermaid 都支持可选 `width_mm`、`height_mm`：
+
+```python
+builder.add_figure("assets/architecture.png", "图 2：系统结构",
+                   width_mm=150, height_mm=60)
+builder.add_mermaid(source, "图 3：程序流程", height_mm=170)
+```
+
+宽高是等比缩放边界框，不是拉伸目标。只给一边时按原比例推导另一边；两边都给时
+取较小比例完整放入；省略时默认最大 160mm × 205mm，不放大小图。纵长 Mermaid
+会发出分页留白警告，缩放后图中文字低于约 7pt 时会发出可读性警告。
 
 ## 约束
 

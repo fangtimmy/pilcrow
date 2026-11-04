@@ -31,8 +31,13 @@ import { latexToMath } from "docx/math";
 import { imageSize } from "image-size";
 
 import {
+  fitFigureSize,
+  type FigureSizeRequest,
+} from "../../shared/figure-size";
+import {
   ensureMermaidAsset,
   fitMermaidSize,
+  mermaidSizeWarnings,
 } from "../../shared/mermaid";
 import { highlightCode } from "./highlight";
 import {
@@ -67,6 +72,7 @@ export class InlineMath {
 
 export type InlinePart = Text | InlineCode | Link | InlineMath;
 export type InlineContent = string | readonly InlinePart[];
+export type FigureSizeOptions = FigureSizeRequest;
 type Block = Paragraph | Table;
 
 type RunOverrides = {
@@ -515,7 +521,7 @@ export class DocumentBuilder {
   async addFigure(
     path: string,
     caption: InlineContent,
-    widthMm?: number,
+    sizeOptions?: number | FigureSizeOptions,
   ): Promise<void> {
     const imagePath = resolve(path);
     const data = await readFile(imagePath);
@@ -530,9 +536,17 @@ export class DocumentBuilder {
       throw new Error(`Unsupported DOCX image type: ${extension}`);
     }
 
-    const widthPt = widthMm ? widthMm * (72 / 25.4) : this.contentWidthPt;
-    const widthPx = widthPt * (96 / 72);
-    const heightPx = widthPx * (dimensions.height / dimensions.width);
+    const request: FigureSizeOptions =
+      typeof sizeOptions === "number"
+        ? { widthMm: sizeOptions }
+        : sizeOptions ?? {};
+    const size = fitFigureSize(
+      dimensions.width * (25.4 / 96),
+      dimensions.height * (25.4 / 96),
+      request,
+    );
+    const widthPx = size.widthMm * (96 / 25.4);
+    const heightPx = size.heightMm * (96 / 25.4);
     this.children.push(
       new Paragraph({
         style: this.styleId("figure"),
@@ -558,9 +572,13 @@ export class DocumentBuilder {
   async addMermaid(
     source: string,
     caption?: InlineContent,
+    sizeOptions: FigureSizeOptions = {},
   ): Promise<void> {
     const asset = await ensureMermaidAsset(source);
-    const size = fitMermaidSize(asset);
+    const size = fitMermaidSize(asset, sizeOptions);
+    for (const warning of mermaidSizeWarnings(size, "Mermaid")) {
+      console.warn(warning);
+    }
     const widthPx = size.widthMm * (96 / 25.4);
     const heightPx = size.heightMm * (96 / 25.4);
     const [svg, png] = await Promise.all([

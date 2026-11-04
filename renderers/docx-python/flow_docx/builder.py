@@ -3,6 +3,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import tempfile
+import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,6 +13,7 @@ from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.image.image import Image
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -23,7 +25,9 @@ from .mermaid import (
     attach_svg_picture,
     ensure_mermaid_asset,
     fit_mermaid_size,
+    mermaid_size_warnings,
 )
+from .sizing import fit_figure_size
 from .theme import PROJECT_ROOT, load_theme, twips_to_pt
 
 
@@ -631,30 +635,45 @@ class DocumentBuilder:
         path: str | Path,
         caption: InlineContent,
         width_mm: float | None = None,
+        height_mm: float | None = None,
     ) -> None:
+        image = Image.from_file(str(Path(path).resolve()))
+        size = fit_figure_size(
+            image.px_width * 25.4 / 96,
+            image.px_height * 25.4 / 96,
+            width_mm=width_mm,
+            height_mm=height_mm,
+        )
         paragraph = self.add_paragraph(style_id="figure")
         paragraph.paragraph_format.line_spacing = 1.0
-        width = (
-            Mm(width_mm)
-            if width_mm is not None
-            else Pt(self.content_width_pt)
+        paragraph.add_run().add_picture(
+            str(Path(path).resolve()),
+            width=Mm(size.width_mm),
+            height=Mm(size.height_mm),
         )
-        paragraph.add_run().add_picture(str(Path(path).resolve()), width=width)
         self.add_paragraph(caption, "figureCaption")
 
     def add_mermaid(
         self,
         source: str,
         caption: InlineContent | None = None,
+        width_mm: float | None = None,
+        height_mm: float | None = None,
     ) -> None:
         asset = ensure_mermaid_asset(source)
-        width_mm, height_mm = fit_mermaid_size(asset)
+        size = fit_mermaid_size(
+            asset,
+            width_mm=width_mm,
+            height_mm=height_mm,
+        )
+        for message in mermaid_size_warnings(size):
+            warnings.warn(message, RuntimeWarning, stacklevel=2)
         paragraph = self.add_paragraph(style_id="figure")
         paragraph.paragraph_format.line_spacing = 1.0
         paragraph.add_run().add_picture(
             str(asset.png_path),
-            width=Mm(width_mm),
-            height=Mm(height_mm),
+            width=Mm(size.width_mm),
+            height=Mm(size.height_mm),
         )
         attach_svg_picture(self.document, paragraph, asset)
         if caption is not None:

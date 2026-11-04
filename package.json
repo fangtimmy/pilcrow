@@ -27,8 +27,9 @@
     "pdf:check": "bun run scripts/check-pdf.ts",
     "docx:check": "bun run scripts/check-docx.ts",
     "mermaid:check": "bun run scripts/check-mermaid.ts",
+    "figure:check": "bun run scripts/check-figure-size.ts",
     "check": "bun run theme:check && bun run fonts:strict && bun run fonts:chrome && bun run typecheck",
-    "verify": "bun run check && bun run pdf:check && bun run docx:check && bun run mermaid:check"
+    "verify": "bun run check && bun run pdf:check && bun run docx:check && bun run mermaid:check && bun run figure:check"
   },
   "devDependencies": {
     "@types/bun": "latest",

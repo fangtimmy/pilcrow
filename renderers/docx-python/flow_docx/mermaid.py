@@ -10,6 +10,7 @@ from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.opc.part import Part
 from lxml import etree
 
+from .sizing import FigureSize, fit_figure_size
 from .theme import PROJECT_ROOT
 
 
@@ -18,10 +19,6 @@ RELATIONSHIPS_NAMESPACE = (
     "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 )
 SVG_EXTENSION_URI = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
-MERMAID_MAX_WIDTH_MM = 160
-MERMAID_MAX_HEIGHT_MM = 205
-
-
 @dataclass(frozen=True)
 class MermaidAsset:
     hash: str
@@ -72,17 +69,35 @@ def ensure_mermaid_asset(source: str) -> MermaidAsset:
 
 def fit_mermaid_size(
     asset: MermaidAsset,
-    max_width_mm: float = MERMAID_MAX_WIDTH_MM,
-    max_height_mm: float = MERMAID_MAX_HEIGHT_MM,
-) -> tuple[float, float]:
-    width_mm = asset.width * 25.4 / 96
-    height_mm = asset.height * 25.4 / 96
-    scale = min(
-        1.0,
-        max_width_mm / width_mm,
-        max_height_mm / height_mm,
+    *,
+    width_mm: float | None = None,
+    height_mm: float | None = None,
+) -> FigureSize:
+    return fit_figure_size(
+        asset.width * 25.4 / 96,
+        asset.height * 25.4 / 96,
+        width_mm=width_mm,
+        height_mm=height_mm,
     )
-    return width_mm * scale, height_mm * scale
+
+
+def mermaid_size_warnings(
+    size: FigureSize,
+    label: str = "Mermaid",
+) -> list[str]:
+    messages: list[str] = []
+    if size.height_mm >= 190:
+        messages.append(
+            f"{label}: figure is {size.height_mm:.1f}mm high and may leave "
+            "a large gap before it."
+        )
+    effective_font_pt = 10.5 * size.scale
+    if effective_font_pt < 7:
+        messages.append(
+            f"{label}: diagram text is about {effective_font_pt:.1f}pt after "
+            "scaling and may be hard to read."
+        )
+    return messages
 
 
 def attach_svg_picture(document, paragraph, asset: MermaidAsset) -> None:

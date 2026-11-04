@@ -50,10 +50,25 @@ Mermaid 图表使用异步 API：
 await document.addMermaid(
   "flowchart LR\n  A[开始] --> B[结束]",
   "图 1：程序流程",
+  { widthMm: 90, heightMm: 160 },
 );
 ```
 
 `addMermaid()` 调用共享 Pele 管线，写入 SVG 主图和 PNG fallback。
+
+普通图片和 Mermaid 的尺寸参数都是可选的毫米边界框：
+
+```ts
+await document.addFigure("assets/architecture.png", "图 2：系统结构", {
+  widthMm: 150,
+  heightMm: 60,
+});
+await document.addMermaid(source, "图 3：程序流程", { heightMm: 170 });
+```
+
+只给一边时按原比例推导另一边；两边都给时取较小比例完整放入；省略时默认最大
+160mm × 205mm，不放大。`addFigure()` 第三个参数仍兼容原来的单个数字宽度。
+纵长 Mermaid 和小字号缩放会输出构建警告。
 
 正文使用 378 twips 固定行距，对应 18.9pt 基线。图片和独立公式段落局部使用
 自动行距。内容代码中的普通 `TextRun` 不写 `bold: false`，否则会覆盖命名标题

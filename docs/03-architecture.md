@@ -179,6 +179,44 @@ Pele 版本和静态化器版本，避免依赖升级后复用旧文件。
 使用 `<img>`，其他路径嵌入同一个静态 SVG，因此图形几何在各渲染器中一致；图中
 文字最终命中的字体面仍可能由 SVG 渲染器决定。
 
+### 3.3 图片尺寸边界语义
+
+图片和 Mermaid 共用同一套尺寸语义，但没有强行共享运行时实现：
+
+```text
+Markdown / Typst / TypeScript DOCX
+  -> renderers/shared/figure-size.ts
+
+Python DOCX
+  -> renderers/docx-python/flow_docx/sizing.py
+```
+
+两个实现都执行：
+
+1. 用固有像素和界面比例（96dpi）换算自然毫米尺寸。
+2. 根据可选 `width`、`height` 计算单一等比缩放比例。
+3. 将结果限制在 160mm × 205mm 内，且默认不放大。
+4. 输出精确的显示宽高，避免依赖渲染器的隐式 contain 行为。
+
+只指定一边时按原比例推导另一边；同时指定两边时，以 `min(width/naturalWidth,
+height/naturalHeight)` 缩放，因此图像始终完整落入边界框，不会变形。Python 和
+TypeScript 的尺寸契约由 `bun run figure:check` 同时验证。
+
+Markdown 在 inline 解析后读取图片后的 `{width=... height=...}` token，并跳过
+fenced code block。若图片独占一段，渲染器将其提升为 `image-figure`，以 `alt`
+作为图注。Typst 构建脚本解析 Mermaid fence 信息串以及 `#flow-figure()` /
+`#flow-mermaid()` 的毫米参数。两个 DOCX builder 在写入 `add_picture` 前即计算
+最终尺寸。
+
+Mermaid 尺寸还会触发两类构建警告：
+
+- 显示高度达到 190mm：可能造成较大的图片前留白。
+- 按 14px 基础字号计算的有效字号低于约 7pt：缩放后图中文字可能不可读。
+
+Markdown 对“仅含粗体短标签且紧跟 figure”的段落应用 `break-after: avoid-page`。
+图片与图注仍在同一个不可拆分 figure 中。这样可避免“流程图”等导语孤行，但不会
+强行把接近整页高的图片压进剩余空间。
+
 ## 4. Markdown 渲染器
 
 ### 4.1 技术选择
@@ -215,6 +253,9 @@ Markdown
 - KaTeX 字体随模板本地提供。
 - 生成 PDF 前必须等待 `document.fonts.ready` 和图片加载完成。
 - 生成前通过 CDP 检查正文和标题字体面实际命中的 PostScript 名。
+- 图片后的尺寸 token 在 inline 阶段消费；代码围栏中的同名文本保持原样。
+- 独立图片转换为 `figure.image-figure`，`alt` 作为图注，尺寸转换为 CSS
+  `max-width` / `max-height` 边界。
 
 ### 4.4 屏幕与打印
 
@@ -244,6 +285,10 @@ Typst 不内置 Tree-sitter 运行时，因此 `bun run typst:build` 会在编�
 SVG，并输出带明确毫米宽高的 `flow-figure()` 调用。转换顺序在 Lumis 代码块处理
 之前，避免 Mermaid 被当作普通代码高亮。文件入口中的 `.mmd` 路径相对当前
 `.typ` 文件解析；普通 raw block 和行注释中的同名文本不会被扫描。
+
+`flow-figure()` 同时接受可选的 `width:` 和 `height:` Typst length，但构建脚本和
+文档入口只支持毫米值。模板用 `measure()` 取得图片自然尺寸，计算单一缩放比例后
+显式写入最终宽度，因此双边尺寸和默认安全上限都不依赖 `fit` 的隐式布局行为。
 
 ### 5.2 字体
 
@@ -278,6 +323,7 @@ Python 和 TypeScript 两个 builder 提供同构能力：
 - 相同的标题层级
 - 相同的正文、列表、引用、代码、表格和图注规格
 - 相同的 Mermaid SVG 主图和 PNG fallback 约定
+- 相同的毫米尺寸边界语义和 Mermaid 可读性警告
 - 相同的字体映射
 - 接近相同的公式能力
 
@@ -328,6 +374,11 @@ DOCX 统一通过 LibreOffice headless 转 PDF。LibreOffice 输出是视觉验�
 如果 DOCX 需要交给 Word 用户，仍需接受 Word 与 LibreOffice 在断行、分页和表格
 高度上的差异。首版不承诺两者 PDF 完全相同。
 
+Python API 在 `add_figure()` / `add_mermaid()` 上接受可选的 `width_mm`、
+`height_mm`。TypeScript API 接受 `{ widthMm, heightMm }`，并保留
+`addFigure(path, caption, widthMm)` 的旧数字参数。两个实现都在插入图片前先把
+自然尺寸和请求边界换算成最终毫米宽高，避免不同库的 `contain` 处理差异。
+
 ### 6.5 数学公式
 
 `python-docx` 没有成熟的公式 API，npm 生态也需要额外转换。首版策略是：
@@ -377,18 +428,17 @@ flow-doc-template/
     theme.json
     generated/
   fonts/
-  assets/
   renderers/
+    shared/
     markdown/
     typst/
     docx-python/
-    docx-node/
-  examples/
+    docx-typescript/
   specimens/
   outputs/
 ```
 
-`outputs/` 只保存构建产物，不提交到 Git。`examples/` 保存各路径的原生内容示例，
+`outputs/` 只保存构建产物，不提交到 Git。各渲染器目录保存自己的原生内容示例，
 不尝试从其中一份生成另外三份。
 
 ## 9. 计划中的入口

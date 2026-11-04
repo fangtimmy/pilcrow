@@ -6,6 +6,7 @@
 #let fd-code-leading = 7.3pt
 #let fd-heading-weight = 721
 #let fd-list-indent = 15.4pt
+#let fd-image-max-height = 205mm
 // Adapter overrides are calibrated against PDF text bounding boxes.
 #let fd-heading-above = (1.8pt, 7.9pt, 4.5pt, 8.5pt)
 #let fd-heading-below = (12.95pt, 12.5pt, 9.9pt, 8.95pt)
@@ -101,25 +102,49 @@
 #let flow-figure(
   source,
   caption: none,
-  width: fd-theme.typography.image.maxWidthPercent * 1%,
+  width: none,
+  height: none,
 ) = block(
   width: 100%,
   above: fd-theme.typography.image.spaceBefore,
   below: fd-theme.typography.image.spaceAfter,
   breakable: false,
   {
-    align(center)[
-      #image(source, width: width)
-      #if caption != none {
-        v(fd-theme.typography.caption.spaceBefore)
-        text(
-          font: fd-theme.typography.caption.font,
-          size: fd-theme.typography.caption.size,
-          weight: fd-theme.typography.caption.weight,
-          caption,
-        )
+    layout(size => {
+      let natural = measure(image(source))
+      let requested-scale = if width == none and height == none {
+        1
+      } else if height == none {
+        width / natural.width
+      } else if width == none {
+        height / natural.height
+      } else {
+        calc.min(width / natural.width, height / natural.height)
       }
-    ]
+      let requested-width = natural.width * requested-scale
+      let requested-height = natural.height * requested-scale
+      let max-width = (
+        size.width * fd-theme.typography.image.maxWidthPercent / 100
+      )
+      let cap-scale = calc.min(
+        1,
+        max-width / requested-width,
+        fd-image-max-height / requested-height,
+      )
+      let scale = requested-scale * cap-scale
+      align(center)[
+        #image(source, width: natural.width * scale)
+        #if caption != none {
+          v(fd-theme.typography.caption.spaceBefore)
+          text(
+            font: fd-theme.typography.caption.font,
+            size: fd-theme.typography.caption.size,
+            weight: fd-theme.typography.caption.weight,
+            caption,
+          )
+        }
+      ]
+    })
   },
 )
 

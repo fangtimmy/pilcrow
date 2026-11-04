@@ -134,9 +134,11 @@ def build_document(document: DocumentBuilder) -> None:
     document.add_figure(
         PROJECT_ROOT / "specimens" / "assets" / "pipeline.png",
         "图 1：三条渲染路径共享同一主题",
+        width_mm=150,
+        height_mm=60,
     )
     document.add_body(
-        "图注位于图片下方并使用九号字。图片本身保持纯白背景和黑色线条。"
+        "图片在 150mm × 60mm 的边界框内等比缩放，图注位于图片下方并使用九号字。"
     )
 
     document.add_heading(2, "1.7 数学公式")

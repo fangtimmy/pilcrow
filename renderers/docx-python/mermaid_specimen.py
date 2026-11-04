@@ -21,6 +21,8 @@ def build_document(builder: DocumentBuilder) -> None:
   A[中文 Mermaid] --> B[静态 SVG]
   B --> C[流式文档]""",
         "图 1：基本流程",
+        width_mm=100,
+        height_mm=30,
     )
     builder.add_body(
         "图表后的正文恢复正常行距、首行缩进和两端对齐。SVG 的固有宽高用于保持比例，"
@@ -41,6 +43,7 @@ def build_document(builder: DocumentBuilder) -> None:
   B -- "是" --> E
   E --> F["结束"]""",
         "图 2：判断与回环",
+        height_mm=170,
     )
     builder.add_body(
         "图表和图注都属于流式内容，不绑定固定页码。不同文档引擎可以只在分页位置上不同。"

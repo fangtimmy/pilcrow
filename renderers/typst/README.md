@@ -29,14 +29,18 @@ bun run specimen:typst
 
 - `flow-table(caption: ..., columns: ..., header: ..., rows: ...)`：三线表，
   题注和表格保持在同一块中，避免题注孤立在页尾。
-- `flow-figure("/assets/image.svg", caption: [...])`：图片路径使用相对项目根目录
-  的绝对路径。
+- `flow-figure("/assets/image.svg", width: 120mm, height: 80mm, caption: [...])`：
+  图片路径使用相对项目根目录的绝对路径，宽高可选。
 - `flow-rule`：与 Markdown 分隔线一致的中性灰横线。
+
+`width` 和 `height` 是等比缩放边界框：模板先用 `measure()` 读取图片自然尺寸，
+只给一边时自动推导另一边，两边都给时取较小比例，图形完整放入且不变形；不提供
+时默认最大 160mm × 205mm，不放大小图。构建脚本中的 Mermaid 参数只接受毫米值。
 
 构建脚本会把 `mermaid` fence 转成 `flow-figure()`：
 
 ````markdown
-```mermaid 图 1：程序流程
+```mermaid {width=90mm height=160mm} 图 1：程序流程
 flowchart TD
   A[开始] --> B[结束]
 ```
@@ -49,10 +53,16 @@ flowchart TD
 较复杂或需要复用的图表建议使用独立 `.mmd`：
 
 ```typst
-#flow-mermaid("diagrams/program-flow.mmd", caption: [图 2：程序流程])
+#flow-mermaid(
+  "diagrams/program-flow.mmd",
+  width: 90mm,
+  height: 160mm,
+  caption: [图 2：程序流程],
+)
 ```
 
-路径相对当前 `.typ` 文件解析，只支持可选的 `caption: [Typst 内容]` 参数。
+路径相对当前 `.typ` 文件解析，支持可选的 `width:`、`height:` 和
+`caption: [Typst 内容]` 参数。
 构建脚本完成 Pele 渲染后会将其重写为带毫米宽高的 `flow-figure()`。普通 Typst
 raw block 和 `//` 注释中的同名文本不会被扫描。
 

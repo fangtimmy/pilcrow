@@ -234,12 +234,39 @@ Maple Mono NF CN         Maple Mono NF
   流程图。
 - Typst 样张同时覆盖内联 fence 和独立 `.mmd` 高层入口；后者适合复杂图表和复用。
 - 四份输出共用同一对 SVG/PNG 哈希资产，图形几何一致。
-- 用户提供的 `实验二实验报告.md` 已通过 Markdown 管线生成 11 页 A4 PDF，两个
+- 用户提供的 `实验二实验报告.md` 已通过 Markdown 管线生成 8 页 A4 PDF，两个
   原生 Mermaid fence 均正常显示。
-- `bun run mermaid:check` 通过 109 项检查，覆盖 HTML 资源、静态 SVG、DOCX
+- `bun run mermaid:check` 通过 117 项检查，覆盖 HTML 资源、静态 SVG、DOCX
   SVG/PNG 关系、内容类型、页面尺寸和关键字体。
 - 当前正式验收以 flowchart 为主；Pele 支持的其他图类型尚未逐一进入 LibreOffice
   视觉样张。
+
+## P10：图片尺寸与纵向图表分页卫生
+
+状态：已完成
+
+- 为普通图片和 Mermaid 增加可选 `width`、`height` 边界框，统一使用毫米单位。
+- 定义“等比放入边界框”的语义：单边推导另一边，双边取较小缩放比例，不拉伸。
+- 共享 TypeScript 尺寸工具，并在 Python builder 中实现同构尺寸逻辑。
+- Markdown 支持普通图片后的尺寸属性；独占一段时把 `alt` 自动转成图注。
+- Typst `flow-figure()` / `flow-mermaid()` 和两个 DOCX builder 增加宽高参数。
+- 对高度达到 190mm 或缩放后图中文字低于约 7pt 的 Mermaid 发出构建警告。
+- Markdown 对图片前的粗体短标签增加分页粘附，减少“流程图”等导语孤行。
+- 增加 `bun run figure:check`，同时检查 TypeScript/Python 尺寸语义和四路径输出。
+
+验收结果：
+
+- 普通图片样张统一使用 150mm × 60mm 边界，四条路径均保持 3 页 A4。
+- Mermaid 样张同时覆盖双边边界和只给高度的缩放，四份 PDF 仍为 2 页 A4。
+- Markdown 独立图片输出 `figure.image-figure`，`alt` 成为图注，尺寸转换为
+  `max-width` / `max-height`。
+- Typst 双边图片通过 `measure()` 计算自然尺寸和单一比例，编译后宽高与其余路径
+  一致。
+- 两份 DOCX 的实际图片显示尺寸均写入 150mm × 60mm，Mermaid 也写入显式宽高。
+- `bun run mermaid:check` 通过 117 项检查，`bun run figure:check` 通过 30 项
+  检查。
+- 真实 `实验二实验报告.md` 的纵向 Mermaid 构建触发高度风险提示；图表仍
+  按流式内容分页，不承诺压缩进上一页剩余空间。
 
 ## 暂缓能力
 

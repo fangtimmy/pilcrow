@@ -12,12 +12,11 @@ specimens/
   assets/               公共测试图片
   markdown/             Markdown 原生样张
   typst/                Typst 原生样张
-  docx-python/          Python DOCX 原生样张
-  docx-node/            TypeScript DOCX 原生样张
+  mermaid/              Mermaid 跨路径样张和独立 .mmd
+  ../renderers/docx-python/       Python DOCX 原生样张
+  ../renderers/docx-typescript/   TypeScript DOCX 原生样张
   output/               本地验收产物，不提交
 ```
-
-尚未实现的渲染器目录在对应阶段创建。
 
 ## 输出命名
 
@@ -27,8 +26,15 @@ output/specimen-markdown.pdf
 output/specimen-typst.pdf
 output/specimen-docx-python.docx
 output/specimen-docx-python.pdf
-output/specimen-docx-node.docx
-output/specimen-docx-node.pdf
+output/specimen-docx-typescript.docx
+output/specimen-docx-typescript.pdf
+output/specimen-mermaid-markdown.html
+output/specimen-mermaid-markdown.pdf
+output/specimen-mermaid-typst.pdf
+output/specimen-mermaid-docx-python.docx
+output/specimen-mermaid-docx-python.pdf
+output/specimen-mermaid-docx-typescript.docx
+output/specimen-mermaid-docx-typescript.pdf
 ```
 
 ## 验收方式

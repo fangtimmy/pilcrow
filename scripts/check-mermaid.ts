@@ -71,6 +71,14 @@ assert(
   countMatches(html, /<figure class="mermaid-diagram">/g) === 2,
   "Markdown: expected two Mermaid figures",
 );
+assert(
+  html.includes('style="width:100mm;height:14.387mm"'),
+  "Markdown: expected explicit width/height bounding box",
+);
+assert(
+  html.includes('style="width:50.135mm;height:170mm"'),
+  "Markdown: expected height-constrained proportional scaling",
+);
 const markdownAssets = [
   ...html.matchAll(/src="assets\/mermaid\/([^"]+\.svg)"/g),
 ].map((match) => match[1]!);
@@ -85,12 +93,14 @@ const typstSource = await Bun.file(
   resolve(PROJECT_ROOT, "specimens/mermaid/specimen.typ"),
 ).text();
 assert(
-  typstSource.includes("```mermaid 图 1：基本流程"),
+  typstSource.includes(
+    "```mermaid {width=100mm height=30mm} 图 1：基本流程",
+  ),
   "Typst sample: missing inline Mermaid fence",
 );
 assert(
   typstSource.includes(
-    '#flow-mermaid("judgement-loop.mmd", caption: [图 2：判断与回环])',
+    '  "judgement-loop.mmd",\n  width: 60mm,\n  height: 170mm,',
   ),
   "Typst sample: missing flow-mermaid file call",
 );
@@ -129,6 +139,29 @@ for (const target of docxChecks) {
   assert(
     countMatches(documentXml, /96DAC541-7B7A-43D3-8B79-37D633B846F1/g) === 2,
     `${label}: expected two SVG extension identifiers`,
+  );
+  const extents = [...documentXml.matchAll(
+    /<wp:extent cx="(\d+)" cy="(\d+)"/g,
+  )].map((match) => ({
+    widthMm: Number(match[1]) / 36_000,
+    heightMm: Number(match[2]) / 36_000,
+  }));
+  assert(extents.length >= 2, `${label}: missing image extents`);
+  assert(
+    extents.some(
+      (extent) =>
+        Math.abs(extent.widthMm - 100) < 0.01 &&
+        Math.abs(extent.heightMm - 14.387) < 0.01,
+    ),
+    `${label}: explicit width/height bounding box`,
+  );
+  assert(
+    extents.some(
+      (extent) =>
+        Math.abs(extent.widthMm - 50.135) < 0.01 &&
+        Math.abs(extent.heightMm - 170) < 0.01,
+    ),
+    `${label}: height-constrained proportional scaling`,
   );
   assert(
     countMatches(relationships, /Target="media\/[^"]+\.svg"/g) === 2,

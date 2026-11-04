@@ -14,6 +14,7 @@ bun run check
 bun run pdf:check
 bun run docx:check
 bun run mermaid:check
+bun run figure:check
 ```
 
 所有命令在项目根目录执行。Python 入口由 `uv run` 调用，TypeScript 入口由
@@ -115,13 +116,42 @@ Carlito 或 PingFang 回退。LibreOffice 对梦源通用 family name 选择一�
 - 两份 DOCX 各包含两个 SVG 和两个 PNG fallback，`document.xml` 有
   `asvg:svgBlip`，关系表同时指向 `.svg` 和 `.png`，内容类型包含
   `image/svg+xml`。
-- Mermaid 检查共 109 项，四份 PDF 的 A4 尺寸、页数和关键正文字体均通过。
+- Mermaid 检查共 117 项，四份 PDF 的 A4 尺寸、页数和关键正文字体均通过。
 
-用户提供的 `实验二实验报告.md` 另做真实内容验收：Markdown 管线成功生成 11 页
+用户提供的 `实验二实验报告.md` 另做真实内容验收：Markdown 管线成功生成 8 页
 A4 PDF，两个 Mermaid fence 均被替换为 SVG，中文节点、判断框、连线标签和窄版
-纵向布局正常。
+纵向布局正常。两张图分别为约 126mm × 205mm 和约 78mm × 205mm，构建均发出
+“可能产生大段页前留白”的高度警告。两个粗体“流程图”导语已与对应 figure 留在
+同一页，没有再形成导语孤行。
 
-## 6. 允许的差异
+## 6. 图片尺寸验收
+
+普通图片和 Mermaid 共用“等比缩放边界框”语义：
+
+- 只给 `width`：高度按原比例计算。
+- 只给 `height`：宽度按原比例计算。
+- 两者都给：取 `min(width/naturalWidth, height/naturalHeight)`，完整放入边界框。
+- 两者都不给：最大 160mm × 205mm，不放大低分辨率小图。
+
+正式样张覆盖：
+
+- 普通图片在四条路径中统一指定 150mm × 60mm。
+- Mermaid 第一张同时指定 100mm × 30mm。
+- Mermaid 第二张只指定 170mm 高度，宽度推导为约 50.1mm。
+- Markdown 独立图片自动转为 `figure.image-figure`，`alt` 作为图注。
+- Typst 用 `measure()` 读取图片自然尺寸并显式计算单一比例，最终宽高与其他路径
+  一致。
+- 两份 DOCX 的 `wp:extent` 精确写为 5,400,000 × 2,160,000 EMU。
+
+`bun run figure:check` 通过 30 项断言，覆盖 TypeScript/Python 单边、双边和上限
+语义，以及 Markdown HTML、Typst 参数和两份 DOCX 的实际尺寸。
+
+分页卫生方面，Markdown 对“仅含粗体短标签且紧跟 figure”的段落应用
+`break-after: avoid-page`，图片和题注保持在同一个不可拆分 figure 中。若图片
+高度接近整页，图片仍会单独占页；这是流式排版而非题注绑定失败。高度达到 190mm
+时构建会警告，避免静默接受大段页前留白。
+
+## 7. 允许的差异
 
 - 不同引擎的分页位置和断行不完全相同。
 - Markdown 使用 KaTeX 数学字体，Typst 使用 Typst 数学字体，DOCX 使用 OMML
@@ -139,8 +169,10 @@ A4 PDF，两个 Mermaid fence 均被替换为 SVG，中文节点、判断框、�
   图表标签；这不影响正文和标题的字体契约。
 - Pele/Resvg/LibreOffice 的抗锯齿和字形栅格化不完全相同，但图表边界和节点位置
   来自同一 SVG。
+- Markdown 普通图片用 CSS 最大宽高表达边界，DOCX 和 Typst 写最终显示尺寸；
+  浏览器对 SVG 的计算可能有极小的小数差异。
 
-## 7. 剩余风险
+## 8. 剩余风险
 
 - DOCX 已通过 LibreOffice 26.2 转 PDF；尚未在 Microsoft Word 图形界面逐页人工
   检查。OOXML 样式、字体槽位和 OMML 结构由契约脚本检查。
@@ -150,4 +182,6 @@ A4 PDF，两个 Mermaid fence 均被替换为 SVG，中文节点、判断框、�
   尚未在 Microsoft Word 图形界面中逐图检查。
 - 当前 Mermaid 正式样张只覆盖 flowchart；其他 Pele 支持的图类型需在新增用例时
   继续做 Typst/LibreOffice 视觉验收。
+- 接近整页高的图表仍可能产生明显页前留白。当前只能警告并允许通过显式缩小尺寸
+  或拆分图表解决，尚未实现整页图浮动模式。
 - 更换机器、字体版本或 LibreOffice 版本后，应重新运行字体预检和本验收样张。

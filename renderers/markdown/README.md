@@ -25,13 +25,30 @@ Python、JSON、YAML、Bash、CSS、HTML 和 Typst。未知语言保持为纯文
 Mermaid 使用单独预处理，不会进入 Lumis：
 
 ````markdown
-```mermaid 图 1：程序流程
+```mermaid {width=90mm height=160mm} 图 1：程序流程
 flowchart TD
   A[开始] --> B[结束]
 ```
 ````
 
 fence 语言名后的文本作为图注。生成的 figure 不依赖浏览器中的 Mermaid.js。
+
+普通图片在语法末尾追加尺寸：
+
+```markdown
+![图 2：系统结构](assets/architecture.svg){width=120mm height=80mm}
+```
+
+图片独占一段时自动输出 `<figure class="image-figure">`，`alt` 作为
+`figcaption`。普通行内图片仍保持内联，不会自动提升为 figure。
+
+## 图片尺寸
+
+- 参数只接受正的毫米值：`width=90mm`、`height=160mm`。
+- 只写一边时按原比例计算另一边；两边都写时等比放入边界框，不拉伸。
+- 默认上限为 160mm × 205mm，且不放大小图。
+- 尺寸属性必须紧跟图片或 Mermaid 信息串；代码围栏中的示例不会被扫描。
+- 图片前的粗体短标签段落使用 `break-after: avoid-page`，减少导语孤行。
 
 ## 样张
 

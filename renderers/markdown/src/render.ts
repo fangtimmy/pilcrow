@@ -15,7 +15,17 @@ import {
   getLumisHighlighter,
   LUMIS_THEME,
 } from "../../shared/lumis";
-import { ensureMermaidAsset } from "../../shared/mermaid";
+import {
+  formatMillimeters,
+  parseFigureSizeAttributes,
+  splitLeadingFigureSizeAttributes,
+  type FigureSizeRequest,
+} from "../../shared/figure-size";
+import {
+  ensureMermaidAsset,
+  fitMermaidSize,
+  mermaidSizeWarnings,
+} from "../../shared/mermaid";
 
 const PROJECT_ROOT = resolve(import.meta.dir, "../../..");
 const require = createRequire(import.meta.url);
@@ -139,6 +149,137 @@ async function createMarkdownRenderer(): Promise<MarkdownItInstance> {
     },
   });
 
+  markdown.core.ruler.after("inline", "flow-image-size", (state) => {
+    for (const [tokenIndex, token] of state.tokens.entries()) {
+      if (token.type !== "inline" || !token.children) {
+        continue;
+      }
+      for (let index = 0; index < token.children.length; index += 1) {
+        const image = token.children[index]!;
+        const suffix = token.children[index + 1];
+        if (
+          image.type !== "image" ||
+          suffix?.type !== "text" ||
+          !suffix.content.startsWith("{")
+        ) {
+          continue;
+        }
+        const match = suffix.content.match(/^\{[^{}]*\}/);
+        if (!match) {
+          if (/^\{\s*(?:width|height)\s*=/.test(suffix.content)) {
+            throw new Error("Unclosed image size attributes.");
+          }
+          continue;
+        }
+        const body = match[0].slice(1, -1);
+        if (!/(?:^|[\s,])(?:width|height)\s*=/.test(body)) {
+          continue;
+        }
+        image.meta = {
+          ...(image.meta ?? {}),
+          flowFigureSize: parseFigureSizeAttributes(match[0]),
+        };
+        suffix.content = suffix.content.slice(match[0].length).trimStart();
+        if (!suffix.content) {
+          token.children.splice(index + 1, 1);
+        }
+      }
+      const onlyChild = token.children[0];
+      if (
+        token.children.length === 1 &&
+        onlyChild?.type === "image" &&
+        state.tokens[tokenIndex - 1]?.type === "paragraph_open" &&
+        state.tokens[tokenIndex + 1]?.type === "paragraph_close"
+      ) {
+        onlyChild.meta = {
+          ...(onlyChild.meta ?? {}),
+          flowImageFigure: true,
+        };
+      }
+    }
+  });
+
+  const defaultImageRenderer = markdown.renderer.rules.image;
+  const defaultParagraphOpen = markdown.renderer.rules.paragraph_open;
+  const defaultParagraphClose = markdown.renderer.rules.paragraph_close;
+  markdown.renderer.rules.image = (tokens, index, options, env, self) => {
+    const token = tokens[index]!;
+    const size = (token.meta as { flowFigureSize?: FigureSizeRequest } | null)
+      ?.flowFigureSize;
+    if (size) {
+      const styles: string[] = [];
+      if (size.widthMm !== undefined && size.heightMm !== undefined) {
+        styles.push(
+          `max-width:${formatMillimeters(size.widthMm)}`,
+          `max-height:${formatMillimeters(size.heightMm)}`,
+          "width:auto",
+          "height:auto",
+        );
+      } else if (size.widthMm !== undefined) {
+        styles.push(
+          `width:${formatMillimeters(size.widthMm)}`,
+          "height:auto",
+          "max-width:100%",
+        );
+      } else if (size.heightMm !== undefined) {
+        styles.push(
+          `height:${formatMillimeters(size.heightMm)}`,
+          "width:auto",
+          "max-width:100%",
+        );
+      }
+      if (styles.length > 0) {
+        token.attrSet("style", styles.join(";"));
+      }
+    }
+    const rendered = defaultImageRenderer
+      ? defaultImageRenderer(tokens, index, options, env, self)
+      : self.renderToken(tokens, index, options);
+    const isFigure = (
+      token.meta as { flowImageFigure?: boolean } | null
+    )?.flowImageFigure;
+    if (isFigure && token.content.trim()) {
+      return `${rendered}\n<figcaption>${escapeHtml(token.content)}</figcaption>`;
+    }
+    return rendered;
+  };
+  markdown.renderer.rules.paragraph_open = (tokens, index, options, env, self) => {
+    const inline = tokens[index + 1];
+    const image = inline?.children?.[0];
+    if (
+      inline?.type === "inline" &&
+      inline.children?.length === 1 &&
+      image?.type === "image" &&
+      (image.meta as { flowImageFigure?: boolean } | null)?.flowImageFigure
+    ) {
+      return '<figure class="image-figure">\n';
+    }
+    return defaultParagraphOpen
+      ? defaultParagraphOpen(tokens, index, options, env, self)
+      : self.renderToken(tokens, index, options);
+  };
+  markdown.renderer.rules.paragraph_close = (
+    tokens,
+    index,
+    options,
+    env,
+    self,
+  ) => {
+    const inline = tokens[index - 1];
+    const image = inline?.children?.[0];
+    if (
+      inline?.type === "inline" &&
+      inline.children?.length === 1 &&
+      image?.type === "image" &&
+      (image.meta as { flowImageFigure?: boolean } | null)?.flowImageFigure
+    ) {
+      return "</figure>\n";
+    }
+    return defaultParagraphClose
+      ? defaultParagraphClose(tokens, index, options, env, self)
+      : self.renderToken(tokens, index, options);
+  };
+
   return markdown;
 }
 
@@ -221,11 +362,19 @@ async function renderMermaidFences(
 
   while ((match = MERMAID_FENCE_PATTERN.exec(markdown)) !== null) {
     output += markdown.slice(cursor, match.index);
-    const caption = match[2]?.trim();
+    const info = splitLeadingFigureSizeAttributes(match[2] ?? "");
+    const caption = info.rest || undefined;
     const source = (match[3] ?? "")
       .replaceAll("\r\n", "\n")
       .replace(/\n$/, "");
     const asset = await ensureMermaidAsset(source);
+    const size = fitMermaidSize(asset, info.size);
+    for (const warning of mermaidSizeWarnings(
+      size,
+      caption ?? `Mermaid ${asset.hash}`,
+    )) {
+      console.warn(warning);
+    }
     const outputSvg = join(assetsDir, `${asset.hash}.svg`);
     await copyFile(asset.svgPath, outputSvg);
 
@@ -237,7 +386,7 @@ async function renderMermaidFences(
     replacements.push({
       token,
       html: `<figure class="mermaid-diagram">
-  <img src="assets/mermaid/${asset.hash}.svg" width="${asset.width}" height="${asset.height}" alt="${escapeHtml(alt)}">${captionHtml}
+  <img src="assets/mermaid/${asset.hash}.svg" width="${asset.width}" height="${asset.height}" style="width:${formatMillimeters(size.widthMm)};height:${formatMillimeters(size.heightMm)}" alt="${escapeHtml(alt)}">${captionHtml}
 </figure>`,
     });
     output += `\n\n${token}\n\n`;

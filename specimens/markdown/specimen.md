@@ -80,12 +80,9 @@ export function buildDocument(options: BuildOptions): void {
 
 ## 1.6 图片
 
-<figure>
-  <img src="../assets/pipeline.svg" alt="三条渲染路径共享同一主题">
-  <figcaption>图 1：三条渲染路径共享同一主题</figcaption>
-</figure>
+![图 1：三条渲染路径共享同一主题](../assets/pipeline.svg){width=150mm height=60mm}
 
-图注位于图片下方并使用九号字。图片本身保持纯白背景和黑色线条。
+图片在 150mm × 60mm 的边界框内等比缩放。图片本身保持纯白背景和黑色线条。
 
 ## 1.7 数学公式
 
