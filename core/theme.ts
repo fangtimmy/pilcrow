@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import Ajv2020 from "ajv/dist/2020";
 import type { ErrorObject, ValidateFunction } from "ajv";
 
-export const PROJECT_ROOT = resolve(import.meta.dir, "../..");
+export const PROJECT_ROOT = resolve(import.meta.dir, "..");
 export const THEMES_DIR = join(PROJECT_ROOT, "themes");
 export const SCHEMA_PATH = join(THEMES_DIR, "theme.schema.json");
 export const GENERATED_DIR = join(THEMES_DIR, "generated");

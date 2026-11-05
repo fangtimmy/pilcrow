@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { basename, resolve } from "node:path";
 
-import { loadTheme, PROJECT_ROOT } from "../renderers/shared/theme";
+import { loadTheme, PROJECT_ROOT } from "../../core/theme";
 
 type PdfTarget = {
   label: string;
@@ -43,7 +43,7 @@ const targets: PdfTarget[] = [
     label: "TypeScript DOCX",
     path: resolve(
       PROJECT_ROOT,
-      "outputs/specimens/specimen-docx-typescript.pdf",
+      "outputs/specimens/specimen-docx.pdf",
     ),
   },
 ];

@@ -20,10 +20,10 @@
 构建：
 
 ```sh
-bun run typst:build input.typ outputs/report.pdf
+bun run build:typst input.typ outputs/report.pdf
 ```
 
-`typst:build` 使用项目根目录作为 Typst root，并在编译前完成 Mermaid 和 Lumis
+`build:typst` 使用项目根目录作为 Typst root，并在编译前完成 Mermaid 和 Lumis
 代码高亮预处理。不要直接对包含 Mermaid fence 或需要高亮的源文件运行裸
 `typst compile`。
 

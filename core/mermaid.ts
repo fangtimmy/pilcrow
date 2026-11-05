@@ -12,7 +12,7 @@ import {
   type FittedFigureSize,
 } from "./figure-size";
 
-const PROJECT_ROOT = resolve(import.meta.dir, "../..");
+const PROJECT_ROOT = resolve(import.meta.dir, "..");
 const DEFAULT_CACHE_DIR = resolve(PROJECT_ROOT, "outputs/cache/mermaid");
 const CACHE_VERSION = "pele-1.13.0/static-svg-v5";
 const BASE_FONT_SIZE = 14;

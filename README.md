@@ -47,27 +47,27 @@ bun run verify
 Markdown：
 
 ```sh
-bun run markdown:build input.md outputs/report
-bun run markdown:build input.md outputs/report --html-only
+bun run build:markdown input.md outputs/report
+bun run build:markdown input.md outputs/report --html-only
 ```
 
 Typst 和 Mermaid 预处理：
 
 ```sh
-bun run typst:build input.typ outputs/report.pdf
+bun run build:typst input.typ outputs/report.pdf
 ```
 
 TypeScript DOCX：
 
 ```sh
-bun run renderers/docx-typescript/build.ts content.ts output.docx --pdf
+bun run build:docx content.ts output.docx --pdf
 ```
 
 各渲染器的最小入口和 API 见对应 README：
 
 - [Markdown](renderers/markdown/README.md)
 - [Typst](renderers/typst/README.md)
-- [TypeScript DOCX](renderers/docx-typescript/README.md)
+- [DOCX](renderers/docx/README.md)
 
 ## 主题和字体
 

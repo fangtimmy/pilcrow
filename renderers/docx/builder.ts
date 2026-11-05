@@ -33,12 +33,12 @@ import { imageSize } from "image-size";
 import {
   fitFigureSize,
   type FigureSizeRequest,
-} from "../../shared/figure-size";
+} from "../../core/figure-size";
 import {
   ensureMermaidAsset,
   fitMermaidSize,
   mermaidSizeWarnings,
-} from "../../shared/mermaid";
+} from "../../core/mermaid";
 import { highlightCode } from "./highlight";
 import {
   type DocxStyleSpec,
@@ -49,7 +49,7 @@ import {
 import {
   loadTheme,
   type Theme as PilcrowTheme,
-} from "../../shared/theme";
+} from "../../core/theme";
 
 const THEME_SCRIPT_CODES = [
   "Jpan",

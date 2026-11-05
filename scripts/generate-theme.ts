@@ -13,7 +13,7 @@ import {
   type BlockStyleConfig,
   type TextStyleConfig,
   type Theme,
-} from "../renderers/shared/theme";
+} from "../core/theme";
 
 function cssString(value: string): string {
   return `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;

@@ -12,7 +12,7 @@ import {
   type SyntaxCategory,
   type TextStyleConfig,
   type Theme,
-} from "../../shared/theme";
+} from "../../core/theme";
 
 export type DocxFonts = {
   latin: string;

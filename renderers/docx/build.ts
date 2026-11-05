@@ -2,12 +2,12 @@ import { mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { DocumentBuilder } from "./src/builder";
-import { convertToPdf } from "./src/pdf";
+import { DocumentBuilder } from "./builder";
+import { convertToPdf } from "./pdf";
 
 function usage(): never {
   console.error(
-    "Usage: bun run renderers/docx-typescript/build.ts <specimen.ts> <output.docx> [--pdf] [--theme <id>]",
+    "Usage: bun run renderers/docx/build.ts <content.ts> <output.docx> [--pdf] [--theme <id>]",
   );
   process.exit(2);
 }

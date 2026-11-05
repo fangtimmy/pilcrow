@@ -6,8 +6,8 @@ import {
   InlineMath,
   Link,
   Text,
-} from "../../renderers/docx-typescript/src/builder";
-import { PROJECT_ROOT } from "../../renderers/shared/theme";
+} from "../../renderers/docx/builder";
+import { PROJECT_ROOT } from "../../core/theme";
 
 export async function buildDocument(document: DocumentBuilder): Promise<void> {
   document.addTitleBlock(

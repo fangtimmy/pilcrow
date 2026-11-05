@@ -1,5 +1,5 @@
-import { loadTheme } from "../renderers/shared/theme";
-import { resolveExecutable } from "../renderers/shared/executable";
+import { loadTheme } from "../../core/theme";
+import { resolveExecutable } from "../../core/executable";
 
 function normalize(value: string): string {
   return value.trim().toLocaleLowerCase();

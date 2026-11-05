@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { basename, resolve } from "node:path";
 
-import { fontStack, loadTheme, PROJECT_ROOT } from "../renderers/shared/theme";
+import { fontStack, loadTheme, PROJECT_ROOT } from "../../core/theme";
 
 type PdfTarget = {
   label: string;
@@ -110,7 +110,7 @@ const docxChecks = [
     label: "TypeScript DOCX",
     path: resolve(
       PROJECT_ROOT,
-      "outputs/specimens/specimen-mermaid-docx-typescript.docx",
+      "outputs/specimens/specimen-mermaid-docx.docx",
     ),
   },
 ];
@@ -202,7 +202,7 @@ const pdfTargets: PdfTarget[] = [
     label: "TypeScript DOCX",
     path: resolve(
       PROJECT_ROOT,
-      "outputs/specimens/specimen-mermaid-docx-typescript.pdf",
+      "outputs/specimens/specimen-mermaid-docx.pdf",
     ),
   },
 ];

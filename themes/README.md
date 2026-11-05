@@ -30,9 +30,9 @@ Lumis 高亮主题和 DOCX 样式由构建器从已校验的主题对象在内�
 三个构建器都接受 `--theme <id>`，默认是 `plain-office-cn`：
 
 ```sh
-bun run markdown:build input.md outputs/report --theme modern-web
-bun run typst:build input.typ outputs/report-modern-web.pdf --theme modern-web
-bun run docx-ts:build content.ts outputs/report-modern-web.docx --theme modern-web
+bun run build:markdown input.md outputs/report --theme modern-web
+bun run build:typst input.typ outputs/report-modern-web.pdf --theme modern-web
+bun run build:docx content.ts outputs/report-modern-web.docx --theme modern-web
 ```
 
 输出目录不按主题分区。未显式指定输出路径时，非默认主题在文件名后追加

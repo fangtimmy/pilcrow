@@ -3,9 +3,9 @@ import { buildMarkdownDocument } from "./render";
 import {
   DEFAULT_THEME_ID,
   outputBaseForTheme,
-} from "../../shared/theme";
+} from "../../core/theme";
 
-const PROJECT_ROOT = resolve(import.meta.dir, "../../..");
+const PROJECT_ROOT = resolve(import.meta.dir, "../..");
 const args = Bun.argv.slice(2);
 const positional: string[] = [];
 let htmlOnly = false;
@@ -27,7 +27,7 @@ for (let index = 0; index < args.length; index += 1) {
   } else if (argument.startsWith("--theme=")) {
     themeId = argument.slice("--theme=".length);
   } else if (argument === "--help" || argument === "-h") {
-    console.log("Usage: bun run markdown:build <input.md> [output-base] [--theme <id>] [--html-only] [--chrome <path>]");
+    console.log("Usage: bun run build:markdown <input.md> [output-base] [--theme <id>] [--html-only] [--chrome <path>]");
     process.exit(0);
   } else if (argument.startsWith("-")) {
     console.error(`Unknown option: ${argument}`);
@@ -39,7 +39,7 @@ for (let index = 0; index < args.length; index += 1) {
 
 const input = positional[0];
 if (!input) {
-  console.error("Usage: bun run markdown:build <input.md> [output-base] [--theme <id>] [--html-only] [--chrome <path>]");
+  console.error("Usage: bun run build:markdown <input.md> [output-base] [--theme <id>] [--html-only] [--chrome <path>]");
   process.exit(2);
 }
 

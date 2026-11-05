@@ -1,10 +1,10 @@
 import { resolve } from "node:path";
 
-import { ensureMermaidAsset } from "../renderers/shared/mermaid";
+import { ensureMermaidAsset } from "../core/mermaid";
 import {
   DEFAULT_THEME_ID,
   loadTheme,
-} from "../renderers/shared/theme";
+} from "../core/theme";
 
 const args = Bun.argv.slice(2);
 let sourceFile: string | undefined;

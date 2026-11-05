@@ -96,7 +96,7 @@ Markdown 将 SVG 复制到输出目录；Typst 将 fence 或 `.mmd` 调用改写
 ## 图片尺寸
 
 图片和 Mermaid 共用“等比缩放边界框”语义，实现在
-`renderers/shared/figure-size.ts`。
+`core/figure-size.ts`。
 
 实现执行：
 
@@ -138,7 +138,7 @@ Typst 模板提供单一文档入口，集中控制页面、段落、标题、�
 图片和数学。内容文件只填写元数据和正文。
 
 Typst 本身不运行 Lumis 或 Pele，因此需要 Mermaid 或代码高亮的内容必须通过
-`bun run typst:build` 构建。脚本先处理 Mermaid，再处理代码围栏，最后调用
+`bun run build:typst` 构建。脚本先处理 Mermaid，再处理代码围栏，最后调用
 `typst compile --root <project-root>`。
 
 Typst 的 `leading` 与 CSS `line-height` 不同。模板内部负责基线换算和标题间距

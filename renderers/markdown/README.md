@@ -11,10 +11,10 @@ Markdown 经 Markdown-It 生成语义 HTML，再由 Chromium 打印为 PDF。
 ## 使用
 
 ```sh
-bun run markdown:build input.md
-bun run markdown:build input.md outputs/report
-bun run markdown:build input.md outputs/report --html-only
-bun run markdown:build input.md outputs/report-modern-web --theme modern-web
+bun run build:markdown input.md
+bun run build:markdown input.md outputs/report
+bun run build:markdown input.md outputs/report --html-only
+bun run build:markdown input.md outputs/report-modern-web --theme modern-web
 ```
 
 默认输出到 `outputs/<input-name>.html` 和 `.pdf`。Chrome 从 `CHROME_PATH`、

@@ -4,8 +4,8 @@ import { basename, resolve } from "node:path";
 import {
   buildDocxTheme,
   type DocxTheme,
-} from "../renderers/docx-typescript/src/theme";
-import { loadTheme, PROJECT_ROOT } from "../renderers/shared/theme";
+} from "../../renderers/docx/theme";
+import { loadTheme, PROJECT_ROOT } from "../../core/theme";
 
 const decoder = new TextDecoder();
 let checks = 0;
@@ -251,7 +251,7 @@ const args = Bun.argv.slice(2);
 const docxPaths = args.length
   ? args.map((path) => resolve(path))
   : [
-      resolve(PROJECT_ROOT, "outputs/specimens/specimen-docx-typescript.docx"),
+      resolve(PROJECT_ROOT, "outputs/specimens/specimen-docx.docx"),
     ];
 const theme = buildDocxTheme(await loadTheme());
 

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, extname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { resolveExecutable } from "../../shared/executable";
+import { resolveExecutable } from "../../core/executable";
 
 function findSoffice(): string {
   return resolveExecutable({

@@ -14,27 +14,27 @@ import { parse as parseYaml } from "yaml";
 import {
   getLumisHighlighter,
   lumisTheme,
-} from "../../shared/lumis";
+} from "../../core/lumis";
 import {
   formatMillimeters,
   parseFigureSizeAttributes,
   splitLeadingFigureSizeAttributes,
   type FigureSizeRequest,
-} from "../../shared/figure-size";
+} from "../../core/figure-size";
 import {
   ensureMermaidAsset,
   fitMermaidSize,
   mermaidSizeWarnings,
-} from "../../shared/mermaid";
-import { resolveExecutable } from "../../shared/executable";
+} from "../../core/mermaid";
+import { resolveExecutable } from "../../core/executable";
 import {
   DEFAULT_THEME_ID,
   generatedThemeCssPath,
   loadTheme,
   type Theme,
-} from "../../shared/theme";
+} from "../../core/theme";
 
-const PROJECT_ROOT = resolve(import.meta.dir, "../../..");
+const PROJECT_ROOT = resolve(import.meta.dir, "../..");
 const require = createRequire(import.meta.url);
 const KATEX_CSS_PATH = require.resolve("katex/dist/katex.min.css");
 const KATEX_DIST_DIR = dirname(KATEX_CSS_PATH);
@@ -294,9 +294,9 @@ async function createMarkdownRenderer(theme: Theme): Promise<MarkdownItInstance>
 async function readStyles(themeId: string): Promise<string> {
   const paths = [
     generatedThemeCssPath(themeId),
-    join(import.meta.dir, "..", "styles", "base.css"),
-    join(import.meta.dir, "..", "styles", "screen.css"),
-    join(import.meta.dir, "..", "styles", "print.css"),
+    join(import.meta.dir, "styles", "base.css"),
+    join(import.meta.dir, "styles", "screen.css"),
+    join(import.meta.dir, "styles", "print.css"),
   ];
   const parts = await Promise.all(paths.map((path) => Bun.file(path).text()));
   return parts.join("\n");

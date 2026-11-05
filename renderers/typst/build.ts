@@ -11,19 +11,19 @@ import {
   formatMillimeters,
   splitLeadingFigureSizeAttributes,
   type FigureSizeRequest,
-} from "../renderers/shared/figure-size";
+} from "../../core/figure-size";
 import {
   getLumisHighlighter,
   highlightCodeWithHighlighter,
   resolveLumisLanguage,
   type HighlightedSegment,
-} from "../renderers/shared/lumis";
+} from "../../core/lumis";
 import {
   ensureMermaidAsset,
   fitMermaidSize,
   mermaidSizeWarnings,
-} from "../renderers/shared/mermaid";
-import { resolveExecutable } from "../renderers/shared/executable";
+} from "../../core/mermaid";
+import { resolveExecutable } from "../../core/executable";
 import {
   availableThemeIds,
   DEFAULT_THEME_ID,
@@ -31,9 +31,9 @@ import {
   loadTheme,
   outputBaseForTheme,
   type Theme,
-} from "../renderers/shared/theme";
+} from "../../core/theme";
 
-const projectRoot = resolve(import.meta.dir, "..");
+const projectRoot = resolve(import.meta.dir, "../..");
 const typst = resolveExecutable({
   label: "Typst",
   env: "TYPST_BIN",
@@ -61,7 +61,7 @@ const inputArg = positional[0];
 
 if (!inputArg) {
   console.error(
-    "Usage: bun run typst:build <input.typ> [output.pdf] [--theme <id>]",
+    "Usage: bun run build:typst <input.typ> [output.pdf] [--theme <id>]",
   );
   process.exit(1);
 }

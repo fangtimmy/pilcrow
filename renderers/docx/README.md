@@ -4,14 +4,14 @@ TypeScript builder 从 `themes/<theme>.json` 在内存中派生 DOCX 样式，�
 Markdown、Typst 对应的页面、样式 ID、字体角色和排版参数。
 
 ```sh
-bun run renderers/docx-typescript/build.ts content.ts output.docx --pdf
-bun run renderers/docx-typescript/build.ts content.ts output-modern-web.docx --theme modern-web
+bun run build:docx content.ts output.docx --pdf
+bun run build:docx content.ts output-modern-web.docx --theme modern-web
 ```
 
 内容模块导出同步或异步的 `buildDocument`：
 
 ```ts
-import { DocumentBuilder, InlineMath, Text } from "./src/builder";
+import { DocumentBuilder, InlineMath, Text } from "./builder";
 
 export async function buildDocument(document: DocumentBuilder): Promise<void> {
   document.addTitleBlock("文档标题", "副标题", "作者", "2026-11-03");

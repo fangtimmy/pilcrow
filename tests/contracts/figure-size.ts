@@ -5,9 +5,9 @@ import {
   fitFigureSize,
   parseFigureSizeAttributes,
   splitLeadingFigureSizeAttributes,
-} from "../renderers/shared/figure-size";
-import { mermaidSizeWarnings } from "../renderers/shared/mermaid";
-import { PROJECT_ROOT } from "../renderers/shared/theme";
+} from "../../core/figure-size";
+import { mermaidSizeWarnings } from "../../core/mermaid";
+import { PROJECT_ROOT } from "../../core/theme";
 
 const decoder = new TextDecoder();
 let checks = 0;
@@ -102,7 +102,7 @@ assert(
   "Markdown: image alt text should become the caption",
 );
 
-for (const name of ["specimen-docx-typescript.docx"]) {
+for (const name of ["specimen-docx.docx"]) {
   const path = resolve(PROJECT_ROOT, "outputs/specimens", name);
   assert(existsSync(path), `Missing DOCX: ${path}`);
   const xml = unzipPart(path, "word/document.xml");

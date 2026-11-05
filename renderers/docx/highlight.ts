@@ -3,8 +3,8 @@ import {
   highlightCodeWithHighlighter,
   type HighlightedSegment,
   type SyntaxCategory,
-} from "../../shared/lumis";
-import type { Theme } from "../../shared/theme";
+} from "../../core/lumis";
+import type { Theme } from "../../core/theme";
 
 export type { HighlightedSegment, SyntaxCategory };
 
