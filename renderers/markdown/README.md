@@ -1,13 +1,12 @@
-# Markdown 渲染器
+# Markdown
 
-Markdown 经 Markdown-It 生成语义 HTML，再使用 Chromium 打印为 PDF。
+Markdown 经 Markdown-It 生成语义 HTML，再由 Chromium 打印为 PDF。
 
-- 主题变量来自 `theme/generated/theme.css`
-- 代码块使用 `@lumis-sh/markdown-it-lumis` 和统一的 Lumis 主题
-- Markdown 数学使用 `markdown-it-texmath` + KaTeX
-- KaTeX CSS 和字体会复制到输出目录的 `assets/katex/`
-- Mermaid fence 经 Pele 预渲染为静态 SVG，复制到 `assets/mermaid/`
-- 相对图片路径会转换为本机绝对 `file://` URL
+- 样式来自 `theme/generated/theme.css`。
+- 代码块使用统一 Lumis 主题。
+- 数学使用 KaTeX，字体和 CSS 复制到输出目录。
+- Mermaid fence 预渲染为静态 SVG。
+- 相对图片路径转换为本地 `file://` URL。
 
 ## 使用
 
@@ -17,12 +16,10 @@ bun run markdown:build input.md outputs/report
 bun run markdown:build input.md outputs/report --html-only
 ```
 
-默认输出到 `outputs/<input-name>.html` 和 `outputs/<input-name>.pdf`。
+默认输出到 `outputs/<input-name>.html` 和 `.pdf`。Chrome 从 `CHROME_PATH`、
+`--chrome <path>` 或 `PATH` 获取。
 
-代码块按 fence 语言选择 Lumis parser；当前内置 JavaScript、TypeScript、
-Python、JSON、YAML、Bash、CSS、HTML 和 Typst。未知语言保持为纯文本代码块。
-
-Mermaid 使用单独预处理，不会进入 Lumis：
+## Mermaid
 
 ````markdown
 ```mermaid {width=90mm height=160mm} 图 1：程序流程
@@ -31,37 +28,15 @@ flowchart TD
 ```
 ````
 
-fence 语言名后的文本作为图注。生成的 figure 不依赖浏览器中的 Mermaid.js。
+语言名后的文本作为图注。生成的 figure 不依赖浏览器中的 Mermaid.js。
 
-普通图片在语法末尾追加尺寸：
+## 图片
 
 ```markdown
 ![图 2：系统结构](assets/architecture.svg){width=120mm height=80mm}
 ```
 
-图片独占一段时自动输出 `<figure class="image-figure">`，`alt` 作为
-`figcaption`。普通行内图片仍保持内联，不会自动提升为 figure。
+图片独占一段时，`alt` 作为图注；行内图片保持内联。尺寸语义见
+[视觉规范](../../docs/style.md)。
 
-## 图片尺寸
-
-- 参数只接受正的毫米值：`width=90mm`、`height=160mm`。
-- 只写一边时按原比例计算另一边；两边都写时等比放入边界框，不拉伸。
-- 默认上限为 160mm × 205mm，且不放大小图。
-- 尺寸属性必须紧跟图片或 Mermaid 信息串；代码围栏中的示例不会被扫描。
-- 图片前的粗体短标签段落使用 `break-after: avoid-page`，减少导语孤行。
-
-## 样张
-
-```sh
-bun run specimen:markdown
-```
-
-输出：
-
-```text
-specimens/output/specimen-markdown.html
-specimens/output/specimen-markdown.pdf
-```
-
-Chrome 默认从 `PATH` 查找。其他位置可通过 `CHROME_PATH` 或 `--chrome <path>`
-指定。
+代码围栏中的尺寸示例不会被解析。未知语言保留为纯文本代码块。

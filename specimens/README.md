@@ -1,45 +1,44 @@
 # 语义样张
 
-本目录用于验收不同渲染器的视觉一致性，不是统一内容源。
+样张用于验证不同渲染器是否保持相同的语义和视觉关系。各渲染器使用自己的原生
+内容，不把样张当作统一内容源。
 
-每个渲染器使用自己的原生内容实现同一组语义元素。内容措辞可以略有差异，但元素
-类型、层级和关键文字必须覆盖 [内容规范](content-spec.md)。
-
-## 目录约定
-
-```text
-specimens/
-  assets/               公共测试图片
-  markdown/             Markdown 原生样张
-  typst/                Typst 原生样张
-  mermaid/              Mermaid 跨路径样张和独立 .mmd
-  ../renderers/docx-python/       Python DOCX 原生样张
-  ../renderers/docx-typescript/   TypeScript DOCX 原生样张
-  output/               本地验收产物，不提交
+```sh
+bun run specimen:all
+bun run verify
 ```
 
-## 输出命名
+产物写到 `specimens/output/`，不提交到 Git。
 
-```text
-output/specimen-markdown.html
-output/specimen-markdown.pdf
-output/specimen-typst.pdf
-output/specimen-docx-python.docx
-output/specimen-docx-python.pdf
-output/specimen-docx-typescript.docx
-output/specimen-docx-typescript.pdf
-output/specimen-mermaid-markdown.html
-output/specimen-mermaid-markdown.pdf
-output/specimen-mermaid-typst.pdf
-output/specimen-mermaid-docx-python.docx
-output/specimen-mermaid-docx-python.pdf
-output/specimen-mermaid-docx-typescript.docx
-output/specimen-mermaid-docx-typescript.pdf
-```
+## 内容覆盖
 
-## 验收方式
+普通样张必须包含：
 
-- 先检查每个输出是否完整包含所有语义元素。
-- 再对比正文行长、基线距离、首行缩进和两端对齐。
-- 最后对比标题、列表、引用、代码、表格、图注和公式的视觉关系。
-- 允许分页位置不同，不允许明显字体、字号、行距或缩进错误。
+- 标题、副标题、作者和日期。
+- 一至四级标题。
+- 连续中文正文、中英文混排和数字。
+- 粗体、斜体、行内代码和链接。
+- 无序、有序和嵌套列表。
+- 引用块、代码块和分隔线。
+- 带题注和表头的三线表。
+- 带图注的图片，使用 150mm × 60mm 边界框。
+- 行内公式、独立公式、分式和根号。
+
+Mermaid 样张另含两张图：
+
+- 横向上限 100mm × 30mm 的基本流程。
+- 仅指定 170mm 高度、宽度按比例推导的纵向判断流程。
+
+两张图都必须生成自包含 SVG，DOCX 同时包含 SVG 主图和 PNG fallback。
+
+## 验收重点
+
+- 页面尺寸、页边距和正文基线来自当前主题。
+- 字体角色、字号、行距和缩进关系一致。
+- 页面只使用黑白和主题中的中性灰、语法高亮色。
+- 图片和 Mermaid 只等比缩放，不拉伸。
+- 表格、图片和代码不超出内容宽度。
+- 标题、图注和表格题注尽量避免与对应内容分离。
+
+分页位置、断行位置、字体度量和数学引擎字形允许不同。具体断言以
+`bun run verify` 的脚本为准，不在文档中复制测试结果。
