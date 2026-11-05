@@ -7,7 +7,7 @@ import {
   Link,
   Text,
 } from "./src/builder";
-import { PROJECT_ROOT } from "./src/theme";
+import { PROJECT_ROOT } from "../shared/theme";
 
 export async function buildDocument(document: DocumentBuilder): Promise<void> {
   document.addTitleBlock(

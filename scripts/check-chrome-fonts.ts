@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 import { resolveExecutable } from "../renderers/shared/executable";
-import { loadTheme, type FontFamilyConfig } from "./theme";
+import { loadTheme, type FontFamilyConfig } from "../renderers/shared/theme";
 
 function findChrome(): string {
   return resolveExecutable({

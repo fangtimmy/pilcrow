@@ -1,11 +1,8 @@
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-
 import {
   createHighlighter,
   type Highlighter,
   type LanguageInput,
-  type Theme,
+  type Theme as LumisTheme,
 } from "@lumis-sh/lumis";
 import bash from "@lumis-sh/wasm-bash";
 import commentLanguage from "@lumis-sh/wasm-comment";
@@ -18,15 +15,13 @@ import typescript from "@lumis-sh/wasm-typescript";
 import typst from "@lumis-sh/wasm-typst";
 import yaml from "@lumis-sh/wasm-yaml";
 
-export type SyntaxCategory =
-  | "comment"
-  | "keyword"
-  | "string"
-  | "number"
-  | "function"
-  | "type"
-  | "property"
-  | "meta";
+import {
+  resolveColor,
+  type SyntaxCategory,
+  type Theme,
+} from "./theme";
+
+export type { SyntaxCategory };
 
 export type HighlightedSegment = {
   text: string;
@@ -34,32 +29,63 @@ export type HighlightedSegment = {
   category?: SyntaxCategory;
 };
 
-type GeneratedDocxTheme = {
-  syntaxScopes: Record<SyntaxCategory, string[]>;
+type SyntaxTheme = {
+  lumis: LumisTheme;
+  categories: Map<string, SyntaxCategory>;
 };
 
-const PROJECT_ROOT = resolve(import.meta.dir, "../..");
-const THEME_DIR = join(PROJECT_ROOT, "theme", "generated");
+const syntaxThemes = new WeakMap<Theme, SyntaxTheme>();
 
-export const LUMIS_THEME = JSON.parse(
-  readFileSync(join(THEME_DIR, "lumis-theme.json"), "utf8"),
-) as Theme;
+function buildSyntaxTheme(theme: Theme): SyntaxTheme {
+  const highlights: LumisTheme["highlights"] = {
+    normal: {
+      fg: resolveColor(theme, "text"),
+      bg: resolveColor(theme, "page"),
+    },
+  };
+  const categories = new Map<string, SyntaxCategory>();
 
-const syntaxScopes = (
-  JSON.parse(readFileSync(join(THEME_DIR, "docx-theme.json"), "utf8")) as GeneratedDocxTheme
-).syntaxScopes;
-
-const SCOPE_CATEGORIES = new Map<string, SyntaxCategory>();
-for (const [category, scopes] of Object.entries(syntaxScopes)) {
-  for (const scope of scopes) {
-    SCOPE_CATEGORIES.set(scope, category as SyntaxCategory);
+  for (const [category, scopes] of Object.entries(theme.syntaxScopes)) {
+    for (const scope of scopes) {
+      categories.set(scope, category as SyntaxCategory);
+      highlights[scope] = {
+        fg: theme.syntaxHighlighting[category as SyntaxCategory],
+        ...(category === "comment" ? { italic: true } : {}),
+      };
+    }
   }
+
+  return {
+    lumis: {
+      name: "pilcrow",
+      appearance: "light",
+      highlights,
+    },
+    categories,
+  };
 }
 
-export function categoryForScope(scope: string): SyntaxCategory | undefined {
+function syntaxTheme(theme: Theme): SyntaxTheme {
+  let result = syntaxThemes.get(theme);
+  if (!result) {
+    result = buildSyntaxTheme(theme);
+    syntaxThemes.set(theme, result);
+  }
+  return result;
+}
+
+export function lumisTheme(theme: Theme): LumisTheme {
+  return syntaxTheme(theme).lumis;
+}
+
+export function categoryForScope(
+  theme: Theme,
+  scope: string,
+): SyntaxCategory | undefined {
+  const categories = syntaxTheme(theme).categories;
   let candidate = scope;
   while (candidate) {
-    const category = SCOPE_CATEGORIES.get(candidate);
+    const category = categories.get(candidate);
     if (category) {
       return category;
     }
@@ -120,6 +146,7 @@ export function resolveLumisLanguage(
 }
 
 export function highlightCodeWithHighlighter(
+  theme: Theme,
   highlighter: Highlighter,
   source: string,
   language: string | undefined,
@@ -130,15 +157,20 @@ export function highlightCodeWithHighlighter(
   }
 
   const segments: HighlightedSegment[] = [];
-  highlighter.highlightIter(source, resolved, LUMIS_THEME, (text, _language, _range, scope) => {
-    if (!text) {
-      return;
-    }
-    segments.push({
-      text,
-      scope,
-      category: categoryForScope(scope),
-    });
-  });
+  highlighter.highlightIter(
+    source,
+    resolved,
+    lumisTheme(theme),
+    (text, _language, _range, scope) => {
+      if (!text) {
+        return;
+      }
+      segments.push({
+        text,
+        scope,
+        category: categoryForScope(theme, scope),
+      });
+    },
+  );
   return segments;
 }

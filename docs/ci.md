@@ -46,7 +46,7 @@ export FC_MATCH_BIN=/path/to/fc-match
 
 ## 字体
 
-字体由当前 `theme/theme.json` 决定，项目不附带字体、不锁定字体版本、不校验字体
+字体由当前 `themes/<theme>.json` 决定，项目不附带字体、不锁定字体版本、不校验字体
 哈希，也不要求必须使用默认字体。
 
 准备步骤：
@@ -98,5 +98,5 @@ bun run verify
 - 不通过修改测试来接受缺失字体或静默 fallback。
 - 不添加平台专用的硬编码可执行文件路径。
 - 不把 CI 安装步骤写成项目运行时的隐式依赖。
-- 不在 `theme/generated/` 中手工修补生成物。
+- 不在 `themes/generated/` 中手工修补生成物。
 - 不在没有重新生成样张的情况下声称 `verify` 通过。

@@ -43,9 +43,13 @@ import { highlightCode } from "./highlight";
 import {
   type DocxStyleSpec,
   type DocxTheme,
-  loadTheme,
+  buildDocxTheme,
   twipsToPt,
 } from "./theme";
+import {
+  loadTheme,
+  type Theme as PilcrowTheme,
+} from "../../shared/theme";
 
 const THEME_SCRIPT_CODES = [
   "Jpan",
@@ -357,22 +361,25 @@ function createNumbering(theme: DocxTheme): INumberingOptions {
 export class DocumentBuilder {
   readonly theme: DocxTheme;
   readonly contentWidthPt: number;
+  private readonly sourceTheme: PilcrowTheme;
   private readonly children: Block[] = [];
   private listSequence = 0;
   private documentTitle = "";
   private documentAuthor = "";
   private documentDescription = "";
 
-  private constructor(theme: DocxTheme) {
+  private constructor(theme: DocxTheme, sourceTheme: PilcrowTheme) {
     this.theme = theme;
+    this.sourceTheme = sourceTheme;
     const page = theme.page;
     this.contentWidthPt = twipsToPt(
       page.widthTwips - page.marginsTwips.left - page.marginsTwips.right,
     );
   }
 
-  static async create(themePath?: string): Promise<DocumentBuilder> {
-    return new DocumentBuilder(await loadTheme(themePath));
+  static async create(themeId?: string): Promise<DocumentBuilder> {
+    const sourceTheme = await loadTheme(themeId);
+    return new DocumentBuilder(buildDocxTheme(sourceTheme), sourceTheme);
   }
 
   private styleId(name: string): string {
@@ -519,7 +526,11 @@ export class DocumentBuilder {
 
   addCodeBlock(code: string, language?: string): void {
     const lines: Array<Array<{ text: string; color?: string; italics?: boolean }>> = [[]];
-    for (const segment of highlightCode(code.replace(/\n$/, ""), language)) {
+    for (const segment of highlightCode(
+      this.sourceTheme,
+      code.replace(/\n$/, ""),
+      language,
+    )) {
       const parts = segment.text.split("\n");
       for (const [index, part] of parts.entries()) {
         if (index > 0) {
@@ -652,7 +663,7 @@ export class DocumentBuilder {
     caption?: InlineContent,
     sizeOptions: FigureSizeOptions = {},
   ): Promise<void> {
-    const asset = await ensureMermaidAsset(source);
+    const asset = await ensureMermaidAsset(source, this.sourceTheme);
     const size = fitMermaidSize(asset, sizeOptions);
     for (const warning of mermaidSizeWarnings(size, "Mermaid")) {
       console.warn(warning);

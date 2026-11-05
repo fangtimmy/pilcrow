@@ -1,4 +1,4 @@
-// Generated from theme/theme.json. Do not edit by hand.
+// Generated from themes/plain-office-cn.json. Do not edit by hand.
 #let pc-theme = (
   page: (
     width: 210mm,

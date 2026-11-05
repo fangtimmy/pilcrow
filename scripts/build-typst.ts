@@ -15,7 +15,6 @@ import {
 import {
   getLumisHighlighter,
   highlightCodeWithHighlighter,
-  LUMIS_THEME,
   resolveLumisLanguage,
   type HighlightedSegment,
 } from "../renderers/shared/lumis";
@@ -25,6 +24,14 @@ import {
   mermaidSizeWarnings,
 } from "../renderers/shared/mermaid";
 import { resolveExecutable } from "../renderers/shared/executable";
+import {
+  availableThemeIds,
+  DEFAULT_THEME_ID,
+  generatedThemeTypstPath,
+  loadTheme,
+  outputBaseForTheme,
+  type Theme,
+} from "../renderers/shared/theme";
 
 const projectRoot = resolve(import.meta.dir, "..");
 const typst = resolveExecutable({
@@ -32,14 +39,38 @@ const typst = resolveExecutable({
   env: "TYPST_BIN",
   commands: ["typst"],
 });
-const inputArg = Bun.argv[2];
+const args = Bun.argv.slice(2);
+let themeId = DEFAULT_THEME_ID;
+const positional: string[] = [];
+for (let index = 0; index < args.length; index += 1) {
+  const argument = args[index]!;
+  if (argument === "--theme") {
+    themeId = args[index + 1] ?? themeId;
+    index += 1;
+  } else if (argument.startsWith("--theme=")) {
+    themeId = argument.slice("--theme=".length);
+  } else if (argument.startsWith("-")) {
+    console.error(`Unknown option: ${argument}`);
+    process.exit(2);
+  } else {
+    positional.push(argument);
+  }
+}
+
+const inputArg = positional[0];
 
 if (!inputArg) {
   console.error(
-    "Usage: bun run typst:build <input.typ> [output.pdf]",
+    "Usage: bun run typst:build <input.typ> [output.pdf] [--theme <id>]",
   );
   process.exit(1);
 }
+
+if (!(await availableThemeIds()).includes(themeId)) {
+  console.error(`Unknown theme: ${themeId}`);
+  process.exit(2);
+}
+const theme = await loadTheme(themeId);
 
 const inputPath = resolve(inputArg);
 if (!(await Bun.file(inputPath).exists())) {
@@ -49,31 +80,36 @@ if (!(await Bun.file(inputPath).exists())) {
 
 const inputName = basename(inputPath, extname(inputPath));
 const outputPath = resolve(
-  Bun.argv[3] ?? resolve(projectRoot, "outputs", `${inputName}.pdf`),
+  positional[1] ??
+    resolve(projectRoot, "outputs", `${outputBaseForTheme(inputName, themeId)}.pdf`),
 );
 await mkdir(dirname(outputPath), { recursive: true });
 
-function typstRaw(text: string, segment: HighlightedSegment): string {
+function typstRaw(
+  theme: Theme,
+  text: string,
+  segment: HighlightedSegment,
+): string {
   const literal = JSON.stringify(text);
   if (!segment.category) {
     return `#text(${literal})`;
   }
 
-  const style = LUMIS_THEME.highlights[segment.category];
-  if (!style?.fg) {
+  const color = theme.syntaxHighlighting[segment.category];
+  if (!color) {
     return `#text(${literal})`;
   }
-  const options = [`fill: rgb("${style.fg}")`];
-  if (style.italic) {
+  const options = [`fill: rgb("${color}")`];
+  if (segment.category === "comment") {
     options.push('style: "italic"');
-  }
-  if (style.bold) {
-    options.push('weight: "bold"');
   }
   return `#text(${options.join(", ")}, ${literal})`;
 }
 
-function typstCodeBlock(segments: HighlightedSegment[]): string {
+function typstCodeBlock(
+  theme: Theme,
+  segments: HighlightedSegment[],
+): string {
   const body: string[] = [];
   for (const segment of segments) {
     const lines = segment.text.split("\n");
@@ -82,7 +118,7 @@ function typstCodeBlock(segments: HighlightedSegment[]): string {
         body.push("#linebreak()");
       }
       if (line) {
-        body.push(typstRaw(line, segment));
+        body.push(typstRaw(theme, line, segment));
       }
     }
   }
@@ -93,7 +129,10 @@ function typstText(value: string): string {
   return value.replace(/([\\\[\]#*_$`<>@])/g, "\\$1");
 }
 
-async function transformMermaidBlocks(source: string): Promise<string> {
+async function transformMermaidBlocks(
+  source: string,
+  theme: Theme,
+): Promise<string> {
   const pattern = /(^```mermaid(?:[ \t]+([^\r\n]*))?[ \t]*\r?\n)([\s\S]*?)(^```[ \t]*$)/gm;
   const output: string[] = [];
   let cursor = 0;
@@ -106,7 +145,7 @@ async function transformMermaidBlocks(source: string): Promise<string> {
     const diagramSource = (match[3] ?? "")
       .replaceAll("\r\n", "\n")
       .replace(/\n$/, "");
-    const asset = await ensureMermaidAsset(diagramSource);
+    const asset = await ensureMermaidAsset(diagramSource, theme);
     const size = fitMermaidSize(asset, info.size);
     for (const warning of mermaidSizeWarnings(
       size,
@@ -276,7 +315,10 @@ function parseMermaidFileCall(body: string): {
   return { path, caption, size };
 }
 
-async function transformMermaidFiles(source: string): Promise<string> {
+async function transformMermaidFiles(
+  source: string,
+  theme: Theme,
+): Promise<string> {
   const pattern = /#pilcrow-mermaid\s*\(/g;
   const skipped = skippedTypstRanges(source);
   const output: string[] = [];
@@ -300,7 +342,7 @@ async function transformMermaidFiles(source: string): Promise<string> {
       throw new Error(`Mermaid source not found: ${diagramPath}`);
     }
     const diagramSource = await Bun.file(diagramPath).text();
-    const asset = await ensureMermaidAsset(diagramSource);
+    const asset = await ensureMermaidAsset(diagramSource, theme);
     const size = fitMermaidSize(asset, call.size);
     for (const warning of mermaidSizeWarnings(
       size,
@@ -325,7 +367,10 @@ async function transformMermaidFiles(source: string): Promise<string> {
   return output.join("");
 }
 
-async function transformCodeBlocks(source: string): Promise<string> {
+async function transformCodeBlocks(
+  source: string,
+  theme: Theme,
+): Promise<string> {
   const highlighter = await getLumisHighlighter();
   const pattern = /(^```([^\r\n`]*)\r?\n)([\s\S]*?)(^```[ \t]*$)/gm;
   const output: string[] = [];
@@ -343,7 +388,8 @@ async function transformCodeBlocks(source: string): Promise<string> {
         .replaceAll("\r\n", "\n")
         .replace(/\n$/, "");
       output.push(typstCodeBlock(
-        highlightCodeWithHighlighter(highlighter, code, language),
+        theme,
+        highlightCodeWithHighlighter(theme, highlighter, code, language),
       ));
     }
     cursor = match.index + match[0].length;
@@ -356,8 +402,10 @@ async function transformCodeBlocks(source: string): Promise<string> {
 const source = await Bun.file(inputPath).text();
 const transformedSource = await transformCodeBlocks(
   await transformMermaidFiles(
-    await transformMermaidBlocks(source),
+    await transformMermaidBlocks(source, theme),
+    theme,
   ),
+  theme,
 );
 let compilePath = inputPath;
 let temporaryPath: string | undefined;
@@ -379,6 +427,8 @@ try {
       "compile",
       "--root",
       projectRoot,
+      "--input",
+      `pilcrow-theme=/${relative(projectRoot, generatedThemeTypstPath(themeId))}`,
       compilePath,
       outputPath,
     ],

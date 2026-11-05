@@ -46,6 +46,7 @@
     "@lumis-sh/wasm-typst": "^0.26.4",
     "@lumis-sh/wasm-yaml": "^0.26.4",
     "@resvg/resvg-js": "2.6.2",
+    "ajv": "^8.20.0",
     "docx": "^9.15.1",
     "image-size": "^2.0.4",
     "katex": "^0.19.1",

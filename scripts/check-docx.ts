@@ -1,35 +1,11 @@
 import { existsSync } from "node:fs";
 import { basename, resolve } from "node:path";
 
-import { PROJECT_ROOT } from "../renderers/docx-typescript/src/theme";
-
-type Theme = {
-  page: {
-    widthTwips: number;
-    heightTwips: number;
-    marginsTwips: Record<"top" | "right" | "bottom" | "left", number>;
-  };
-  styleIds: Record<string, string>;
-  syntaxHighlighting: Record<string, string>;
-  documentDefaults: {
-    fonts: { latin: string; eastAsia: string };
-  };
-  styles: Record<
-    string,
-    {
-      styleId: string;
-      type: "paragraph" | "character";
-      fonts?: { latin: string; eastAsia: string };
-      sizeHalfPoints?: number;
-      bold?: boolean;
-      alignment?: "left" | "center" | "both";
-      lineSpacing?: { exactTwips: number };
-      firstLineIndentTwips?: number;
-      leftIndentTwips?: number;
-      border?: { side: "left" | "all" | "bottom" };
-    }
-  >;
-};
+import {
+  buildDocxTheme,
+  type DocxTheme,
+} from "../renderers/docx-typescript/src/theme";
+import { loadTheme, PROJECT_ROOT } from "../renderers/shared/theme";
 
 const decoder = new TextDecoder();
 let checks = 0;
@@ -85,7 +61,7 @@ function isBold(block: string): boolean {
   return value === undefined || !["false", "0", "off"].includes(value);
 }
 
-function checkDocument(path: string, theme: Theme): void {
+function checkDocument(path: string, theme: DocxTheme): void {
   assert(existsSync(path), `Missing DOCX: ${path}`);
   const documentXml = unzipPart(path, "word/document.xml");
   const stylesXml = unzipPart(path, "word/styles.xml");
@@ -305,9 +281,7 @@ const docxPaths = args.length
   : [
       resolve(PROJECT_ROOT, "specimens/output/specimen-docx-typescript.docx"),
     ];
-const theme = (await Bun.file(
-  resolve(PROJECT_ROOT, "theme/generated/docx-theme.json"),
-).json()) as Theme;
+const theme = buildDocxTheme(await loadTheme());
 
 for (const docxPath of docxPaths) {
   checkDocument(docxPath, theme);

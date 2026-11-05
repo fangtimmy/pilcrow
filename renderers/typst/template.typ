@@ -1,4 +1,7 @@
-#import "../../theme/generated/theme.typ": pc-theme
+#import sys.inputs.at(
+  "pilcrow-theme",
+  default: "../../themes/generated/plain-office-cn/theme.typ",
+): pc-theme
 
 #let pc-black = rgb(pc-theme.color.text)
 // Calibrate Dream Han Serif text to an approximate 18.9pt baseline interval.

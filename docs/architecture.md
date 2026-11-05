@@ -5,7 +5,7 @@
 Pilcrow 使用“共享主题 + 独立内容管线”：
 
 ```text
-theme/theme.json
+themes/<theme>.json
       |
       +--> CSS ----------> Markdown -> HTML -> Chromium PDF
       +--> Typst tokens --> Typst PDF
@@ -18,26 +18,28 @@ Markdown、Typst 和 TypeScript DOCX builder 各自接受原生内容。共享�
 
 ## 主题
 
-`theme/theme.json` 是唯一需要手工维护的视觉源，完整 schema 位于
-`theme/theme.schema.json`。它包含：
+每个 `themes/<theme>.json` 是一套独立视觉源，完整 schema 位于
+`themes/theme.schema.json`。它包含：
 
 - 页面、页边距和颜色。
 - 字体角色、字体 family 和引擎映射。
 - 标题、正文、列表、引用、代码、表格、图片和公式的排版参数。
 - 代码高亮色和 Lumis scope 映射。
-- DOCX 样式 ID、语言和题注位置。
+- DOCX 样式 ID 和语言。
 
 `bun run theme:generate` 生成：
 
 ```text
-theme/generated/theme.css
-theme/generated/theme.typ
-theme/generated/lumis-theme.json
-theme/generated/docx-theme.json
+themes/generated/<theme>/theme.css
+themes/generated/<theme>/theme.typ
 ```
 
 生成物提交到仓库，方便模板直接使用；`bun run theme:check` 保证它们与源文件一致。
 不要手工修改生成物。
+
+Lumis 主题和 DOCX 样式不落盘，构建器从已校验的主题对象在内存中派生。Markdown、
+Typst 和 DOCX 构建器都接受 `--theme <id>`；所有主题共用同一输出目录。未显式指定
+输出路径时，非默认主题在文件名后追加 `-<theme>`，避免覆盖默认产物。
 
 字体只是主题数据，不是项目依赖或锁文件。更改 `fontFamilies` 和 `fontRoles` 后，
 生成物和检查会随当前主题更新。
@@ -49,7 +51,7 @@ theme/generated/docx-theme.json
 ```text
 syntaxHighlighting + syntaxScopes
               |
-       lumis-theme.json
+       内存中的 Lumis theme
               |
   Markdown / TypeScript / Typst
 ```
@@ -136,7 +138,8 @@ Typst 本身不运行 Lumis 或 Pele，因此需要 Mermaid 或代码高亮的�
 `typst compile --root <project-root>`。
 
 Typst 的 `leading` 与 CSS `line-height` 不同。模板内部负责基线换算和标题间距
-校准，内容文件不感知这些适配值。
+校准，内容文件不感知这些适配值。模板默认回退到 `plain-office-cn`，构建脚本通过
+`typst compile --input` 选择生成主题。
 
 ## DOCX
 

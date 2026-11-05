@@ -1,4 +1,4 @@
-/* Generated from theme/theme.json. Do not edit by hand. */
+/* Generated from themes/plain-office-cn.json. Do not edit by hand. */
 @font-face {
   font-family: "Pilcrow Body CJK";
   src: local("Dream Han Serif CN W7"), local("梦源宋体 CN W7");
@@ -179,6 +179,7 @@
   --pc-inline-code-font-size: 9.5pt;
   --pc-inline-code-font-weight: 400;
   --pc-inline-code-color: #000000;
+  --pc-inline-code-background: transparent;
   --pc-table-font-family: var(--pc-font-body);
   --pc-table-font-size: 10pt;
   --pc-table-line-height: 1.3;

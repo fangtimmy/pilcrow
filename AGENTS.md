@@ -14,5 +14,6 @@
 - Do not make Markdown the single content source for Typst or DOCX.
 - Keep the default theme monochrome and flow-based.
 - Prefer explicit named styles over direct formatting in DOCX.
-- Edit `theme/theme.json`, not the generated files under `theme/generated/`.
+- Edit one of the source files under `themes/`, not the generated files under
+  `themes/generated/`.
 - Run `bun run check` after changing theme-related code or configuration.

@@ -1,9 +1,7 @@
 {
   "$schema": "./theme.schema.json",
-  "name": "plain-office-cn",
   "version": 1,
   "page": {
-    "size": "A4",
     "widthMm": 210,
     "heightMm": 297,
     "marginsMm": {
@@ -405,16 +403,11 @@
       "table": "PilcrowTableText",
       "tableCaption": "PilcrowTableCaption",
       "figureCaption": "PilcrowFigureCaption",
-    "meta": "PilcrowMeta",
-    "figure": "PilcrowFigure",
-    "math": "PilcrowMath",
-    "rule": "PilcrowRule",
+      "meta": "PilcrowMeta",
+      "figure": "PilcrowFigure",
+      "math": "PilcrowMath",
+      "rule": "PilcrowRule",
       "link": "PilcrowHyperlink"
-    },
-    "captionPlacement": {
-      "table": "above",
-      "figure": "below"
-    },
-    "mathSupport": "best-effort"
+    }
   }
 }

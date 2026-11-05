@@ -13,7 +13,7 @@ import { parse as parseYaml } from "yaml";
 
 import {
   getLumisHighlighter,
-  LUMIS_THEME,
+  lumisTheme,
 } from "../../shared/lumis";
 import {
   formatMillimeters,
@@ -27,6 +27,12 @@ import {
   mermaidSizeWarnings,
 } from "../../shared/mermaid";
 import { resolveExecutable } from "../../shared/executable";
+import {
+  DEFAULT_THEME_ID,
+  generatedThemeCssPath,
+  loadTheme,
+  type Theme,
+} from "../../shared/theme";
 
 const PROJECT_ROOT = resolve(import.meta.dir, "../../..");
 const require = createRequire(import.meta.url);
@@ -44,6 +50,7 @@ interface Frontmatter {
 }
 
 export interface MarkdownBuildOptions {
+  themeId?: string;
   htmlOnly?: boolean;
   chromePath?: string;
 }
@@ -124,7 +131,7 @@ function rewriteRelativeUrls(html: string, sourceDir: string): string {
   );
 }
 
-async function createMarkdownRenderer(): Promise<MarkdownItInstance> {
+async function createMarkdownRenderer(theme: Theme): Promise<MarkdownItInstance> {
   const highlighter = await getLumisHighlighter();
   const markdown = new MarkdownIt({
     html: true,
@@ -135,7 +142,7 @@ async function createMarkdownRenderer(): Promise<MarkdownItInstance> {
   markdown.use(fromHighlighter(highlighter, {
     formatter: (language) => htmlInline({
       language,
-      theme: LUMIS_THEME,
+      theme: lumisTheme(theme),
       preClass: "code-block",
       includeHighlights: true,
     }),
@@ -284,9 +291,9 @@ async function createMarkdownRenderer(): Promise<MarkdownItInstance> {
   return markdown;
 }
 
-async function readStyles(): Promise<string> {
+async function readStyles(themeId: string): Promise<string> {
   const paths = [
-    join(PROJECT_ROOT, "theme", "generated", "theme.css"),
+    generatedThemeCssPath(themeId),
     join(import.meta.dir, "..", "styles", "base.css"),
     join(import.meta.dir, "..", "styles", "screen.css"),
     join(import.meta.dir, "..", "styles", "print.css"),
@@ -348,6 +355,7 @@ async function copyKatexAssets(outputDir: string): Promise<void> {
 async function renderMermaidFences(
   markdown: string,
   outputDir: string,
+  theme: Theme,
 ): Promise<{
   markdown: string;
   replacements: Array<{ token: string; html: string }>;
@@ -368,7 +376,7 @@ async function renderMermaidFences(
     const source = (match[3] ?? "")
       .replaceAll("\r\n", "\n")
       .replace(/\n$/, "");
-    const asset = await ensureMermaidAsset(source);
+    const asset = await ensureMermaidAsset(source, theme);
     const size = fitMermaidSize(asset, info.size);
     for (const warning of mermaidSizeWarnings(
       size,
@@ -465,12 +473,14 @@ export async function buildMarkdownDocument(
   const absoluteInput = resolve(inputPath);
   const absoluteOutputBase = resolve(outputBase);
   const source = await Bun.file(absoluteInput).text();
+  const themeId = options.themeId ?? DEFAULT_THEME_ID;
+  const theme = await loadTheme(themeId);
   const { frontmatter, markdown } = splitFrontmatter(source);
   const htmlPath = `${absoluteOutputBase}.html`;
   const pdfPath = `${absoluteOutputBase}.pdf`;
   await mkdir(dirname(htmlPath), { recursive: true });
-  const mermaid = await renderMermaidFences(markdown, dirname(htmlPath));
-  const markdownRenderer = await createMarkdownRenderer();
+  const mermaid = await renderMermaidFences(markdown, dirname(htmlPath), theme);
+  const markdownRenderer = await createMarkdownRenderer(theme);
   let bodyHtml = rewriteRelativeUrls(
     markdownRenderer.render(mermaid.markdown),
     dirname(absoluteInput),
@@ -478,7 +488,7 @@ export async function buildMarkdownDocument(
   for (const replacement of mermaid.replacements) {
     bodyHtml = bodyHtml.replace(replacement.token, replacement.html);
   }
-  const styles = await readStyles();
+  const styles = await readStyles(themeId);
   const fallbackTitle = basename(absoluteInput, extname(absoluteInput));
   const html = renderDocumentHtml({
     bodyHtml,

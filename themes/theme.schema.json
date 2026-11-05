@@ -1,0 +1,808 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/pilcrow/theme.schema.json",
+  "title": "Pilcrow theme",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "version",
+    "page",
+    "colors",
+    "syntaxHighlighting",
+    "syntaxScopes",
+    "fontFamilies",
+    "fontRoles",
+    "typography",
+    "docx"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "page": {
+      "$ref": "#/$defs/page"
+    },
+    "colors": {
+      "$ref": "#/$defs/colorMap"
+    },
+    "syntaxHighlighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comment",
+        "keyword",
+        "string",
+        "number",
+        "function",
+        "type",
+        "property",
+        "meta"
+      ],
+      "properties": {
+        "comment": {
+          "$ref": "#/$defs/color"
+        },
+        "keyword": {
+          "$ref": "#/$defs/color"
+        },
+        "string": {
+          "$ref": "#/$defs/color"
+        },
+        "number": {
+          "$ref": "#/$defs/color"
+        },
+        "function": {
+          "$ref": "#/$defs/color"
+        },
+        "type": {
+          "$ref": "#/$defs/color"
+        },
+        "property": {
+          "$ref": "#/$defs/color"
+        },
+        "meta": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    },
+    "syntaxScopes": {
+      "$ref": "#/$defs/syntaxScopes"
+    },
+    "fontFamilies": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/fontFamily"
+      }
+    },
+    "fontRoles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/fontRole"
+      }
+    },
+    "typography": {
+      "$ref": "#/$defs/typography"
+    },
+    "docx": {
+      "$ref": "#/$defs/docx"
+    }
+  },
+  "$defs": {
+    "syntaxScopes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comment",
+        "keyword",
+        "string",
+        "number",
+        "function",
+        "type",
+        "property",
+        "meta"
+      ],
+      "properties": {
+        "comment": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "keyword": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "string": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "number": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "function": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "type": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "property": {
+          "$ref": "#/$defs/scopeList"
+        },
+        "meta": {
+          "$ref": "#/$defs/scopeList"
+        }
+      }
+    },
+    "scopeList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+(?:\\.[a-z0-9_]+)*$"
+      }
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "colorMap": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/color"
+      }
+    },
+    "positiveNumber": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "nonNegativeNumber": {
+      "type": "number",
+      "minimum": 0
+    },
+    "alignment": {
+      "enum": [
+        "left",
+        "center",
+        "justify"
+      ]
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "widthMm",
+        "heightMm",
+        "marginsMm"
+      ],
+      "properties": {
+        "widthMm": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "heightMm": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "marginsMm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "properties": {
+            "top": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            },
+            "right": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            },
+            "bottom": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            },
+            "left": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            }
+          }
+        }
+      }
+    },
+    "fontFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "fontconfigNames",
+        "typstNames",
+        "cssStack",
+        "typstStack",
+        "docxName"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fontconfigNames": {
+          "$ref": "#/$defs/stringList"
+        },
+        "typstNames": {
+          "$ref": "#/$defs/stringList"
+        },
+        "cssStack": {
+          "$ref": "#/$defs/stringList"
+        },
+        "typstStack": {
+          "$ref": "#/$defs/stringList"
+        },
+        "cssAlias": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cssFaces": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/fontFace"
+          }
+        },
+        "docxName": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "fontFace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weight",
+        "style",
+        "postScriptName",
+        "sources"
+      ],
+      "properties": {
+        "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "style": {
+          "enum": [
+            "normal",
+            "italic"
+          ]
+        },
+        "postScriptName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "$ref": "#/$defs/stringList"
+        }
+      }
+    },
+    "fontRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "latin",
+        "cjk",
+        "generic"
+      ],
+      "properties": {
+        "latin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cjk": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generic": {
+          "enum": [
+            "serif",
+            "sans-serif",
+            "monospace"
+          ]
+        }
+      }
+    },
+    "stringList": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "textStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "font",
+        "sizePt",
+        "lineHeight",
+        "spaceBeforePt",
+        "spaceAfterPt",
+        "align",
+        "weight",
+        "firstLineIndentEm"
+      ],
+      "properties": {
+        "font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sizePt": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "lineHeight": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "spaceBeforePt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "spaceAfterPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "align": {
+          "$ref": "#/$defs/alignment"
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "firstLineIndentEm": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "leftIndentEm": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "paddingLeftEm": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "borderWidthPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "borderColor": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "blockStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "font",
+        "sizePt",
+        "lineHeight",
+        "spaceBeforePt",
+        "spaceAfterPt",
+        "align",
+        "weight",
+        "firstLineIndentEm",
+        "background",
+        "borderWidthPt",
+        "borderColor",
+        "paddingTopPt",
+        "paddingRightPt",
+        "paddingBottomPt",
+        "paddingLeftPt"
+      ],
+      "properties": {
+        "font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sizePt": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "lineHeight": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "spaceBeforePt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "spaceAfterPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "align": {
+          "$ref": "#/$defs/alignment"
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "firstLineIndentEm": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "background": {
+          "type": "string",
+          "minLength": 1
+        },
+        "borderWidthPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "borderColor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paddingTopPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "paddingRightPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "paddingBottomPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "paddingLeftPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        }
+      }
+    },
+    "characterStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "color"
+      ],
+      "properties": {
+        "font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sizePt": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1
+        },
+        "background": {
+          "type": "string",
+          "minLength": 1
+        },
+        "underline": {
+          "type": "boolean"
+        }
+      }
+    },
+    "tableStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "font",
+        "sizePt",
+        "lineHeight",
+        "spaceBeforePt",
+        "spaceAfterPt",
+        "align",
+        "weight",
+        "firstLineIndentEm",
+        "headerWeight",
+        "borderTopPt",
+        "borderHeaderPt",
+        "borderBottomPt",
+        "borderColor",
+        "cellPaddingPt"
+      ],
+      "properties": {
+        "font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sizePt": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "lineHeight": {
+          "$ref": "#/$defs/positiveNumber"
+        },
+        "spaceBeforePt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "spaceAfterPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "align": {
+          "$ref": "#/$defs/alignment"
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "firstLineIndentEm": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "headerWeight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "borderTopPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "borderHeaderPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "borderBottomPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "borderColor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cellPaddingPt": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "subtitle",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "body",
+        "list",
+        "quote",
+        "inlineCode",
+        "codeBlock",
+        "table",
+        "caption",
+        "link",
+        "rule",
+        "image",
+        "math"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/textStyle"
+        },
+        "subtitle": {
+          "$ref": "#/$defs/textStyle"
+        },
+        "h1": {
+          "$ref": "#/$defs/textStyle"
+        },
+        "h2": {
+          "$ref": "#/$defs/textStyle"
+        },
+        "h3": {
+          "$ref": "#/$defs/textStyle"
+        },
+        "h4": {
+          "$ref": "#/$defs/textStyle"
+        },
+        "body": {
+          "$ref": "#/$defs/textStyle"
+        },
+        "list": {
+          "$ref": "#/$defs/textStyle"
+        },
+        "quote": {
+          "$ref": "#/$defs/textStyle"
+        },
+        "inlineCode": {
+          "$ref": "#/$defs/characterStyle"
+        },
+        "codeBlock": {
+          "$ref": "#/$defs/blockStyle"
+        },
+        "table": {
+          "$ref": "#/$defs/tableStyle"
+        },
+        "caption": {
+          "$ref": "#/$defs/textStyle"
+        },
+        "link": {
+          "$ref": "#/$defs/characterStyle"
+        },
+        "rule": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "widthPt",
+            "color",
+            "spaceBeforePt",
+            "spaceAfterPt"
+          ],
+          "properties": {
+            "widthPt": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            },
+            "color": {
+              "type": "string",
+              "minLength": 1
+            },
+            "spaceBeforePt": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            },
+            "spaceAfterPt": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            }
+          }
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "align",
+            "maxWidthPercent",
+            "spaceBeforePt",
+            "spaceAfterPt"
+          ],
+          "properties": {
+            "align": {
+              "$ref": "#/$defs/alignment"
+            },
+            "maxWidthPercent": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "spaceBeforePt": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            },
+            "spaceAfterPt": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            }
+          }
+        },
+        "math": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "displayAlign",
+            "spaceBeforePt",
+            "spaceAfterPt"
+          ],
+          "properties": {
+            "displayAlign": {
+              "$ref": "#/$defs/alignment"
+            },
+            "spaceBeforePt": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            },
+            "spaceAfterPt": {
+              "$ref": "#/$defs/nonNegativeNumber"
+            }
+          }
+        }
+      }
+    },
+    "docx": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "styleIds"
+      ],
+      "properties": {
+        "language": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "latin",
+            "eastAsia"
+          ],
+          "properties": {
+            "latin": {
+              "type": "string",
+              "minLength": 1
+            },
+            "eastAsia": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "subtitle",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "body",
+            "list",
+            "quote",
+            "codeBlock",
+            "inlineCode",
+            "table",
+            "tableCaption",
+            "figureCaption",
+            "meta",
+            "figure",
+            "math",
+            "rule",
+            "link"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/styleId"
+            },
+            "subtitle": {
+              "$ref": "#/$defs/styleId"
+            },
+            "h1": {
+              "$ref": "#/$defs/styleId"
+            },
+            "h2": {
+              "$ref": "#/$defs/styleId"
+            },
+            "h3": {
+              "$ref": "#/$defs/styleId"
+            },
+            "h4": {
+              "$ref": "#/$defs/styleId"
+            },
+            "body": {
+              "$ref": "#/$defs/styleId"
+            },
+            "list": {
+              "$ref": "#/$defs/styleId"
+            },
+            "quote": {
+              "$ref": "#/$defs/styleId"
+            },
+            "codeBlock": {
+              "$ref": "#/$defs/styleId"
+            },
+            "inlineCode": {
+              "$ref": "#/$defs/styleId"
+            },
+            "table": {
+              "$ref": "#/$defs/styleId"
+            },
+            "tableCaption": {
+              "$ref": "#/$defs/styleId"
+            },
+            "figureCaption": {
+              "$ref": "#/$defs/styleId"
+            },
+            "meta": {
+              "$ref": "#/$defs/styleId"
+            },
+            "figure": {
+              "$ref": "#/$defs/styleId"
+            },
+            "math": {
+              "$ref": "#/$defs/styleId"
+            },
+            "rule": {
+              "$ref": "#/$defs/styleId"
+            },
+            "link": {
+              "$ref": "#/$defs/styleId"
+            }
+          }
+        }
+      }
+    },
+    "styleId": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

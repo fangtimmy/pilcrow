@@ -1,8 +1,7 @@
 import { existsSync } from "node:fs";
 import { basename, resolve } from "node:path";
 
-import { PROJECT_ROOT } from "../renderers/docx-typescript/src/theme";
-import { loadTheme } from "./theme";
+import { loadTheme, PROJECT_ROOT } from "../renderers/shared/theme";
 
 type PdfTarget = {
   label: string;

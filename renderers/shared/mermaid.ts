@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 import { render } from "pele";
 
-import { fontStack, loadTheme } from "../../scripts/theme";
+import { fontStack, type Theme } from "./theme";
 import {
   fitFigureSize,
   type FigureSizeRequest,
@@ -15,50 +15,71 @@ import {
 const PROJECT_ROOT = resolve(import.meta.dir, "../..");
 const DEFAULT_CACHE_DIR = resolve(PROJECT_ROOT, "outputs/cache/mermaid");
 const CACHE_VERSION = "pele-1.13.0/static-svg-v4";
-const theme = await loadTheme();
-const DIAGRAM_FONT = fontStack(theme, "heading", "css").join(", ");
-const MONO_FONT = fontStack(theme, "mono", "css").join(", ");
-const DIAGRAM_DEFAULT_FONT = fontStack(theme, "heading", "css")[0]!;
 const BASE_FONT_SIZE = 14;
 
-const THEME_VARIABLES: Record<string, string> = {
-  "--pele-bg": "#ffffff",
-  "--pele-fg": "#000000",
-  "--pele-fg-on-light": "#000000",
-  "--pele-fg-on-dark": "#ffffff",
-  "--pele-muted": "#4d4d4d",
-  "--pele-line": "#000000",
-  "--pele-surface": "#ffffff",
-  "--pele-surface-alt": "#f5f5f5",
-  "--pele-border": "#000000",
-  "--pele-accent": "#000000",
-  "--pele-critical": "#000000",
-  "--pele-error": "#000000",
-  "--pele-font": DIAGRAM_FONT,
-  "--pele-font-mono": MONO_FONT,
-  "--pele-title-weight": "700",
-  "--pele-heading-weight": "700",
-  "--pele-bold-weight": "700",
-  "--pele-radius": "4",
-  "--pele-series-1": "#000000",
-  "--pele-series-2": "#4d4d4d",
-  "--pele-series-3": "#666666",
-  "--pele-series-4": "#7f7f7f",
-  "--pele-series-5": "#999999",
-  "--pele-series-6": "#b3b3b3",
-  "--pele-series-7": "#cccccc",
-  "--pele-series-8": "#e6e6e6",
-  "--_bg": "#ffffff",
-  "--_fg": "#000000",
-  "--_m": "#4d4d4d",
-  "--_l": "#000000",
-  "--_s": "#ffffff",
-  "--_a": "#f5f5f5",
-  "--_b": "#000000",
-  "--_c": "#000000",
-  "--_r": "4",
-  "--_fm": MONO_FONT,
+type MermaidThemeStyle = {
+  diagramFont: string;
+  monoFont: string;
+  defaultFont: string;
+  variables: Record<string, string>;
 };
+
+const mermaidThemes = new WeakMap<Theme, MermaidThemeStyle>();
+
+function mermaidTheme(theme: Theme): MermaidThemeStyle {
+  let style = mermaidThemes.get(theme);
+  if (style) {
+    return style;
+  }
+
+  const diagramFont = fontStack(theme, "heading", "css").join(", ");
+  const monoFont = fontStack(theme, "mono", "css").join(", ");
+  style = {
+    diagramFont,
+    monoFont,
+    defaultFont: fontStack(theme, "heading", "css")[0]!,
+    variables: {
+      "--pele-bg": "#ffffff",
+      "--pele-fg": "#000000",
+      "--pele-fg-on-light": "#000000",
+      "--pele-fg-on-dark": "#ffffff",
+      "--pele-muted": "#4d4d4d",
+      "--pele-line": "#000000",
+      "--pele-surface": "#ffffff",
+      "--pele-surface-alt": "#f5f5f5",
+      "--pele-border": "#000000",
+      "--pele-accent": "#000000",
+      "--pele-critical": "#000000",
+      "--pele-error": "#000000",
+      "--pele-font": diagramFont,
+      "--pele-font-mono": monoFont,
+      "--pele-title-weight": "700",
+      "--pele-heading-weight": "700",
+      "--pele-bold-weight": "700",
+      "--pele-radius": "4",
+      "--pele-series-1": "#000000",
+      "--pele-series-2": "#4d4d4d",
+      "--pele-series-3": "#666666",
+      "--pele-series-4": "#7f7f7f",
+      "--pele-series-5": "#999999",
+      "--pele-series-6": "#b3b3b3",
+      "--pele-series-7": "#cccccc",
+      "--pele-series-8": "#e6e6e6",
+      "--_bg": "#ffffff",
+      "--_fg": "#000000",
+      "--_m": "#4d4d4d",
+      "--_l": "#000000",
+      "--_s": "#ffffff",
+      "--_a": "#f5f5f5",
+      "--_b": "#000000",
+      "--_c": "#000000",
+      "--_r": "4",
+      "--_fm": monoFont,
+    },
+  };
+  mermaidThemes.set(theme, style);
+  return style;
+}
 
 export interface MermaidAsset {
   hash: string;
@@ -84,13 +105,16 @@ function escapeAttribute(value: string): string {
     .replaceAll(">", "&gt;");
 }
 
-function replaceCssVariables(value: string): string {
+function replaceCssVariables(
+  value: string,
+  variables: Record<string, string>,
+): string {
   let current = value;
   for (let pass = 0; pass < 4; pass += 1) {
     const next = current.replace(
       /var\((--[A-Za-z0-9_-]+)(?:,\s*([^()]*))?\)/g,
       (match, name: string, fallback: string | undefined) =>
-        THEME_VARIABLES[name] ?? fallback?.trim() ?? match,
+        variables[name] ?? fallback?.trim() ?? match,
     );
     if (next === current) {
       return current;
@@ -152,13 +176,18 @@ function inlineStyleAttributes(svg: string): string {
   );
 }
 
-function setRootAttributes(svg: string, width: number, height: number): string {
+function setRootAttributes(
+  svg: string,
+  width: number,
+  height: number,
+  style: MermaidThemeStyle,
+): string {
   return svg.replace(/^<svg\b([^>]*)>/, (_element, attributes: string) => {
     let next = removeAttribute(attributes, "style");
     for (const [name, value] of [
       ["width", String(width)],
       ["height", String(height)],
-      ["font-family", DIAGRAM_FONT],
+      ["font-family", style.diagramFont],
       ["font-size", String(BASE_FONT_SIZE)],
       ["fill", "#000000"],
       ["preserveAspectRatio", "xMidYMid meet"],
@@ -174,9 +203,16 @@ export function staticizeMermaidSvg(
   svg: string,
   width: number,
   height: number,
+  theme: Theme,
 ): string {
+  const style = mermaidTheme(theme);
   const flattened = inlineStyleAttributes(
-    setRootAttributes(replaceCssVariables(svg), width, height),
+    setRootAttributes(
+      replaceCssVariables(svg, style.variables),
+      width,
+      height,
+      style,
+    ),
   );
 
   if (/<foreignObject\b/i.test(flattened)) {
@@ -188,13 +224,14 @@ export function staticizeMermaidSvg(
   return flattened;
 }
 
-function hashSource(source: string): string {
+function hashSource(source: string, theme: Theme): string {
+  const style = mermaidTheme(theme);
   const hasher = new Bun.CryptoHasher("sha256");
   hasher.update(CACHE_VERSION);
   hasher.update("\0");
-  hasher.update(DIAGRAM_FONT);
+  hasher.update(style.diagramFont);
   hasher.update("\0");
-  hasher.update(MONO_FONT);
+  hasher.update(style.monoFont);
   hasher.update("\0");
   hasher.update(source.replaceAll("\r\n", "\n").trim());
   return hasher.digest("hex").slice(0, 20);
@@ -231,6 +268,7 @@ async function readCachedAsset(
 
 export async function ensureMermaidAsset(
   source: string,
+  theme: Theme,
   options: MermaidRenderOptions = {},
 ): Promise<MermaidAsset> {
   const normalized = source.replaceAll("\r\n", "\n").trim();
@@ -239,7 +277,7 @@ export async function ensureMermaidAsset(
   }
 
   const cacheDir = resolve(options.cacheDir ?? DEFAULT_CACHE_DIR);
-  const hash = hashSource(normalized);
+  const hash = hashSource(normalized, theme);
   const svgPath = resolve(cacheDir, `${hash}.svg`);
   const pngPath = resolve(cacheDir, `${hash}.png`);
   const metaPath = resolve(cacheDir, `${hash}.json`);
@@ -251,9 +289,10 @@ export async function ensureMermaidAsset(
     }
   }
 
+  const style = mermaidTheme(theme);
   const result = render(normalized, {
-    fontFamily: DIAGRAM_FONT,
-    fontFamilyMono: MONO_FONT,
+    fontFamily: style.diagramFont,
+    fontFamilyMono: style.monoFont,
     fontSize: BASE_FONT_SIZE,
     idPrefix: `pilcrow-mermaid-${hash.slice(0, 8)}`,
     responsive: false,
@@ -264,7 +303,7 @@ export async function ensureMermaidAsset(
       theme: "base",
       themeVariables: {
         background: "#ffffff",
-        fontFamily: DIAGRAM_FONT,
+        fontFamily: style.diagramFont,
         fontSize: `${BASE_FONT_SIZE}px`,
         primaryColor: "#ffffff",
         primaryTextColor: "#000000",
@@ -287,7 +326,7 @@ export async function ensureMermaidAsset(
     },
   });
 
-  const svg = staticizeMermaidSvg(result.svg, result.width, result.height);
+  const svg = staticizeMermaidSvg(result.svg, result.width, result.height, theme);
   const raster = new Resvg(svg, {
     fitTo: {
       mode: "width",
@@ -296,7 +335,7 @@ export async function ensureMermaidAsset(
     background: "#ffffff",
     font: {
       loadSystemFonts: true,
-      defaultFontFamily: DIAGRAM_DEFAULT_FONT,
+      defaultFontFamily: style.defaultFont,
     },
   }).render().asPng();
 

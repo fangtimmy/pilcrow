@@ -7,14 +7,34 @@ import { convertToPdf } from "./src/pdf";
 
 function usage(): never {
   console.error(
-    "Usage: bun run renderers/docx-typescript/build.ts <specimen.ts> <output.docx> [--pdf]",
+    "Usage: bun run renderers/docx-typescript/build.ts <specimen.ts> <output.docx> [--pdf] [--theme <id>]",
   );
   process.exit(2);
 }
 
 const args = Bun.argv.slice(2);
 const pdf = args.includes("--pdf");
-const positional = args.filter((argument) => argument !== "--pdf");
+let themeId: string | undefined;
+const positional: string[] = [];
+for (let index = 0; index < args.length; index += 1) {
+  const argument = args[index]!;
+  if (argument === "--pdf") {
+    continue;
+  }
+  if (argument === "--theme") {
+    themeId = args[index + 1];
+    index += 1;
+    continue;
+  }
+  if (argument.startsWith("--theme=")) {
+    themeId = argument.slice("--theme=".length);
+    continue;
+  }
+  if (argument.startsWith("-")) {
+    usage();
+  }
+  positional.push(argument);
+}
 if (positional.length !== 2) {
   usage();
 }
@@ -30,7 +50,7 @@ if (typeof module.buildDocument !== "function") {
   throw new Error(`${scriptPath} must export buildDocument(document)`);
 }
 
-const document = await DocumentBuilder.create();
+const document = await DocumentBuilder.create(themeId);
 await module.buildDocument(document);
 const output = resolve(outputPath);
 await mkdir(dirname(output), { recursive: true });

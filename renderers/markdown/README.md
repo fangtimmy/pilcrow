@@ -2,7 +2,7 @@
 
 Markdown 经 Markdown-It 生成语义 HTML，再由 Chromium 打印为 PDF。
 
-- 样式来自 `theme/generated/theme.css`。
+- 样式来自 `themes/generated/<theme>/theme.css`。
 - 代码块使用统一 Lumis 主题。
 - 数学使用 KaTeX，字体和 CSS 复制到输出目录。
 - Mermaid fence 预渲染为静态 SVG。
@@ -14,10 +14,12 @@ Markdown 经 Markdown-It 生成语义 HTML，再由 Chromium 打印为 PDF。
 bun run markdown:build input.md
 bun run markdown:build input.md outputs/report
 bun run markdown:build input.md outputs/report --html-only
+bun run markdown:build input.md outputs/report-modern-web --theme modern-web
 ```
 
 默认输出到 `outputs/<input-name>.html` 和 `.pdf`。Chrome 从 `CHROME_PATH`、
-`--chrome <path>` 或 `PATH` 获取。
+`--chrome <path>` 或 `PATH` 获取。非默认主题在未指定输出路径时使用
+`outputs/<input-name>-<theme>.html` 和 `.pdf`。
 
 ## Mermaid
 

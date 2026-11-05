@@ -71,16 +71,19 @@ bun run renderers/docx-typescript/build.ts content.ts output.docx --pdf
 
 ## 主题和字体
 
-`theme/theme.json` 是页面、颜色、字体角色和排版参数的唯一手工源。修改后运行：
+`themes/*.json` 是页面、颜色、字体角色和排版参数的唯一手工源。修改后运行：
 
 ```sh
 bun run theme:generate
 bun run check
 ```
 
-不要直接编辑 `theme/generated/`。字体不锁定为项目当前选择；可以修改
+不要直接编辑 `themes/generated/`。字体不锁定为项目当前选择；可以修改
 `fontFamilies` 和 `fontRoles` 使用机器上已有的其他字体。只要当前主题声明的
 family 能被 Fontconfig 和 Typst 找到，构建和检查就按该主题执行。
+
+构建器通过 `--theme <id>` 选择主题。不同主题的输出仍写在同一目录，只有未显式
+指定输出路径时才会在文件名后追加主题 ID。
 
 `cssAlias` 和 `cssFaces` 是可选配置，用于同一字体族包含多个具体字面、需要为
 Chromium 指定字重映射的情况。普通字体可以直接使用 family name。

@@ -1,4 +1,4 @@
-import { loadTheme } from "./theme";
+import { loadTheme } from "../renderers/shared/theme";
 import { resolveExecutable } from "../renderers/shared/executable";
 
 function normalize(value: string): string {

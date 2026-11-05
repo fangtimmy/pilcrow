@@ -7,7 +7,7 @@ import {
   splitLeadingFigureSizeAttributes,
 } from "../renderers/shared/figure-size";
 import { mermaidSizeWarnings } from "../renderers/shared/mermaid";
-import { PROJECT_ROOT } from "../renderers/docx-typescript/src/theme";
+import { PROJECT_ROOT } from "../renderers/shared/theme";
 
 const decoder = new TextDecoder();
 let checks = 0;
