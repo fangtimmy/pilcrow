@@ -4,6 +4,11 @@ import { join, resolve } from "node:path";
 import Ajv2020 from "ajv/dist/2020";
 import type { ErrorObject, ValidateFunction } from "ajv";
 
+import {
+  FONT_FAMILIES,
+  type FontRoleConfig,
+} from "./fonts";
+
 export const PROJECT_ROOT = resolve(import.meta.dir, "..");
 export const THEMES_DIR = join(PROJECT_ROOT, "themes");
 export const SCHEMA_PATH = join(THEMES_DIR, "theme.schema.json");
@@ -11,7 +16,6 @@ export const GENERATED_DIR = join(THEMES_DIR, "generated");
 export const DEFAULT_THEME_ID = "plain-office-cn";
 
 export type Alignment = "left" | "center" | "justify";
-export type FontTarget = "css" | "typst";
 export type SyntaxCategory =
   | "comment"
   | "keyword"
@@ -21,30 +25,6 @@ export type SyntaxCategory =
   | "type"
   | "property"
   | "meta";
-
-export type SyntaxScopes = Record<SyntaxCategory, string[]>;
-
-export interface FontFamilyConfig {
-  label: string;
-  fontconfigNames: string[];
-  typstNames: string[];
-  cssAlias?: string;
-  cssFaces?: Array<{
-    weight: number;
-    style: "normal" | "italic";
-    postScriptName: string;
-    sources: string[];
-  }>;
-  cssStack: string[];
-  typstStack: string[];
-  docxName: string;
-}
-
-export interface FontRoleConfig {
-  latin: string;
-  cjk: string;
-  generic: "serif" | "sans-serif" | "monospace";
-}
 
 interface TextStyleBase {
   font: string;
@@ -117,8 +97,6 @@ export interface Theme {
   };
   colors: Record<string, string>;
   syntaxHighlighting: Record<SyntaxCategory, string>;
-  syntaxScopes: SyntaxScopes;
-  fontFamilies: Record<string, FontFamilyConfig>;
   fontRoles: Record<string, FontRoleConfig>;
   typography: {
     title: TextStyleConfig;
@@ -164,13 +142,6 @@ export interface Theme {
     titleBelowPt: number;
     subtitleBelowPt: number;
     metaBelowPt: number;
-  };
-  docx: {
-    language: {
-      latin: string;
-      eastAsia: string;
-    };
-    styleIds: Record<string, string>;
   };
 }
 
@@ -237,19 +208,11 @@ function requireColor(theme: Theme, colorId: string, label: string): void {
 function validateReferences(theme: Theme): void {
   for (const [roleId, role] of Object.entries(theme.fontRoles)) {
     for (const familyId of [role.latin, role.cjk]) {
-      if (!(familyId in theme.fontFamilies)) {
+      if (!(familyId in FONT_FAMILIES)) {
         throw new Error(
           `fontRoles.${roleId} references unknown font family: ${familyId}`,
         );
       }
-    }
-  }
-
-  for (const [familyId, family] of Object.entries(theme.fontFamilies)) {
-    if ((family.cssAlias === undefined) !== (family.cssFaces === undefined)) {
-      throw new Error(
-        `fontFamilies.${familyId} must define cssAlias and cssFaces together`,
-      );
     }
   }
 
@@ -268,15 +231,6 @@ function validateReferences(theme: Theme): void {
     }
   }
 
-  const seenScopes = new Set<string>();
-  for (const scopes of Object.values(theme.syntaxScopes)) {
-    for (const scope of scopes) {
-      if (seenScopes.has(scope)) {
-        throw new Error(`syntaxScopes contains duplicate scope: ${scope}`);
-      }
-      seenScopes.add(scope);
-    }
-  }
 }
 
 export async function validateTheme(value: unknown): Promise<Theme> {
@@ -300,49 +254,6 @@ export async function loadTheme(themeId = DEFAULT_THEME_ID): Promise<Theme> {
     throw new Error(`Unable to read theme JSON at ${path}: ${String(error)}`);
   }
   return validateTheme(parsed);
-}
-
-export function fontStack(
-  theme: Theme,
-  roleId: string,
-  target: FontTarget,
-): string[] {
-  const role = theme.fontRoles[roleId];
-  if (!role) {
-    throw new Error(`Unknown font role: ${roleId}`);
-  }
-
-  const latin = theme.fontFamilies[role.latin];
-  const cjk = theme.fontFamilies[role.cjk];
-  if (!latin || !cjk) {
-    throw new Error(`Font role ${roleId} references a missing family`);
-  }
-
-  const stack = target === "css"
-    ? [...latin.cssStack, ...cjk.cssStack]
-    : [...latin.typstStack, ...cjk.typstStack];
-  const unique = [...new Set(stack)];
-
-  if (target === "css" && !unique.includes(role.generic)) {
-    unique.push(role.generic);
-  }
-
-  return unique;
-}
-
-export function docxFonts(theme: Theme, roleId: string): {
-  latin: string;
-  eastAsia: string;
-} {
-  const role = theme.fontRoles[roleId];
-  if (!role) {
-    throw new Error(`Unknown font role: ${roleId}`);
-  }
-
-  return {
-    latin: theme.fontFamilies[role.latin]!.docxName,
-    eastAsia: theme.fontFamilies[role.cjk]!.docxName,
-  };
 }
 
 export function resolveColor(theme: Theme, key: string): string {

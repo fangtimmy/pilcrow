@@ -10,7 +10,7 @@ Markdown 不是其他格式的内容源。各渲染器共享主题、样式语�
 
 - JavaScript/TypeScript 使用 `bun`，禁止用 `node`、`npm` 或 `pnpm` 执行项目。
 - 需要 Typst、Chrome 或 Chromium、LibreOffice、Fontconfig 和 Poppler。
-- 字体由当前主题决定，项目不附带、锁定或校验字体文件。
+- 字体由共享目录和当前主题的角色决定，项目不附带、锁定或校验字体文件。
 
 外部程序默认从 `PATH` 查找。需要使用非标准位置时设置：
 
@@ -33,7 +33,7 @@ bun run specimen:all
 bun run verify
 ```
 
-`bun run check` 检查主题生成物、当前主题声明的字体和 TypeScript。
+`bun run check` 检查主题生成物、共享字体目录和 TypeScript。
 `bun run verify` 检查已经生成的样张；它不会自动构建。
 
 ## 渲染器
@@ -71,16 +71,16 @@ bun run build:docx content.ts output.docx --pdf
 
 ## 主题和字体
 
-`themes/*.json` 是页面、颜色、字体角色和排版参数的唯一手工源。修改后运行：
+`themes/*.json` 是页面、颜色、字体角色和排版参数的视觉源。修改后运行：
 
 ```sh
 bun run theme:generate
 bun run check
 ```
 
-不要直接编辑 `themes/generated/`。字体不锁定为项目当前选择；可以修改
-`fontFamilies` 和 `fontRoles` 使用机器上已有的其他字体。只要当前主题声明的
-family 能被 Fontconfig 和 Typst 找到，构建和检查就按该主题执行。
+不要直接编辑 `themes/generated/`。字体目录位于 `core/fonts.ts`，主题通过
+`fontRoles` 选择 family。只要目录中的 family 能被 Fontconfig 和 Typst 找到，
+构建和检查就按当前主题执行。
 
 内置主题是 `plain-office-cn` 和 `modern-web`。前者是默认中文办公文档风格，
 后者提供无衬线正文、左对齐段落、带底色的行内代码和代码块，以及蓝色链接。

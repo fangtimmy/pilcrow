@@ -1,6 +1,5 @@
 import {
   baselinePt,
-  docxFonts,
   emToPt,
   loadTheme,
   mmToTwips,
@@ -13,6 +12,34 @@ import {
   type TextStyleConfig,
   type Theme,
 } from "../../core/theme";
+import { docxFonts } from "../../core/fonts";
+
+const DOCX_LANGUAGE = {
+  latin: "en-US",
+  eastAsia: "zh-CN",
+};
+
+const DOCX_STYLE_IDS = {
+  title: "Title",
+  subtitle: "Subtitle",
+  h1: "Heading1",
+  h2: "Heading2",
+  h3: "Heading3",
+  h4: "Heading4",
+  body: "Normal",
+  list: "ListParagraph",
+  quote: "PilcrowQuote",
+  codeBlock: "PilcrowCode",
+  inlineCode: "PilcrowInlineCode",
+  table: "PilcrowTableText",
+  tableCaption: "PilcrowTableCaption",
+  figureCaption: "PilcrowFigureCaption",
+  meta: "PilcrowMeta",
+  figure: "PilcrowFigure",
+  math: "PilcrowMath",
+  rule: "PilcrowRule",
+  link: "PilcrowHyperlink",
+} satisfies Record<string, string>;
 
 export type DocxFonts = {
   latin: string;
@@ -76,7 +103,6 @@ export type DocxTheme = {
     color: string;
   };
   syntaxHighlighting: Record<DocxSyntaxCategory, string>;
-  syntaxScopes: Record<DocxSyntaxCategory, string[]>;
   styleIds: Record<string, string>;
   styles: Record<string, DocxStyleSpec>;
   table: {
@@ -192,7 +218,7 @@ function docxCharacterStyle(
 }
 
 export function buildDocxTheme(theme: Theme): DocxTheme {
-  const ids = theme.docx.styleIds;
+  const ids = DOCX_STYLE_IDS;
   const styles: Record<string, DocxStyleSpec> = {
     body: docxParagraphStyle(theme, theme.typography.body, {
       styleId: ids.body!,
@@ -341,11 +367,10 @@ export function buildDocxTheme(theme: Theme): DocxTheme {
       fonts: docxFonts(theme, "body"),
       sizePt: theme.typography.body.sizePt,
       sizeHalfPoints: ptToHalfPoints(theme.typography.body.sizePt),
-      language: theme.docx.language,
+      language: DOCX_LANGUAGE,
       color: resolveColor(theme, "text"),
     },
     syntaxHighlighting: theme.syntaxHighlighting,
-    syntaxScopes: theme.syntaxScopes,
     styleIds: ids,
     styles,
     table: {

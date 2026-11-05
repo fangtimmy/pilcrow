@@ -43,11 +43,12 @@
 | `heading` | 标题、副标题和强调性短标签 |
 | `mono` | 行内代码和代码块 |
 
-每个角色由 `latin`、`cjk` 和 `generic` 组成。`fontFamilies` 保存每个字体在
-Fontconfig、CSS、Typst 和 DOCX 中的名称或回退栈。渲染器不得自行添加字体名。
+每个角色由 `latin`、`cjk` 和 `generic` 组成。`core/fonts.ts` 保存每个字体在
+Fontconfig、CSS、Typst 和 DOCX 中的名称或回退栈。主题只选择角色对应的 family。
+渲染器不得自行添加字体名。
 
-字体不是项目锁定的资产。用户可以修改主题，使用系统字体、自有字体或其他开源
-字体。项目不附带字体文件，也不校验字体版本或哈希。
+字体不是项目锁定的资产。用户可以修改字体目录和主题角色，使用系统字体、自有
+字体或其他开源字体。项目不附带字体文件，也不校验字体版本或哈希。
 
 CSS、Typst 和 DOCX 的字体回退机制不同，因此只用一份 family name 不足以覆盖
 所有引擎。主题中的 `cssStack`、`typstStack` 和 `docxName` 分别描述这些映射。
@@ -100,7 +101,7 @@ DOCX 使用真实编号定义，不手工输入项目符号或序号。
 - 代码块保持等宽排版，背景、边框和内边距由主题定义。
 - `plain-office-cn` 使用白底和细灰边框；`modern-web` 使用浅灰底和中性灰边框。
 - 代码块允许跨页，不添加行号、标题栏或折叠控件。
-- 语法高亮使用主题的 `syntaxHighlighting` 和 `syntaxScopes`。
+- 语法高亮使用主题的 `syntaxHighlighting` 和共享的 Lumis scope 映射。
 - 注释使用斜体，其他 token 保持常规字形。
 
 三条路径共用 Lumis 语义 scope，不维护三套手写词法规则。未知语言保持为纯文本代码块。

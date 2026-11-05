@@ -66,7 +66,7 @@ TypeScript builder 接受 LaTeX 字符串并通过 `docx/math` 的 `latexToMath(
 - Typst 使用 Typst 数学字体。
 - DOCX 使用 Word/LibreOffice 的 OMML 字体选择。
 
-数学字体不跟随正文的 `fontFamilies`。若未来需要统一外观，应单独评估数学字体
+数学字体不跟随正文的字体角色。若未来需要统一外观，应单独评估数学字体
 方案，而不是修改正文字体映射。
 
 ## 失败原则

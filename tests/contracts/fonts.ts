@@ -1,5 +1,5 @@
-import { loadTheme } from "../../core/theme";
 import { resolveExecutable } from "../../core/executable";
+import { FONT_FAMILIES } from "../../core/fonts";
 
 function normalize(value: string): string {
   return value.trim().toLocaleLowerCase();
@@ -70,8 +70,7 @@ function matchedFace(
   return `${style.split(",")[0]} ${file}`.trim();
 }
 
-async function main(): Promise<void> {
-  const theme = await loadTheme();
+function main(): void {
   const fcList = resolveExecutable({
     label: "fontconfig",
     env: "FC_LIST_BIN",
@@ -104,7 +103,7 @@ async function main(): Promise<void> {
 
   const missing: string[] = [];
 
-  for (const [id, family] of Object.entries(theme.fontFamilies)) {
+  for (const [id, family] of Object.entries(FONT_FAMILIES)) {
     const fontconfigName = family.fontconfigNames.find((name) =>
       fontconfig.has(normalize(name))
     );
@@ -137,7 +136,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.log(`\nAll ${Object.keys(theme.fontFamilies).length} font mappings are available.`);
+  console.log(`\nAll ${Object.keys(FONT_FAMILIES).length} font mappings are available.`);
 }
 
-await main();
+main();

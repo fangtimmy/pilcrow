@@ -18,18 +18,24 @@ Markdown、Typst 和 TypeScript DOCX builder 各自接受原生内容。共享�
 
 ## 主题
 
-每个 `themes/<theme>.json` 是一套独立视觉源，完整 schema 位于
-`themes/theme.schema.json`。它包含：
+每个 `themes/<theme>.json` 是一套视觉配置，完整 schema 位于
+`themes/theme.schema.json`。它只包含：
 
 - 页面、页边距和颜色。
-- 字体角色、字体 family 和引擎映射。
+- 字体角色选择。
 - 标题、正文、列表、引用、代码、表格、图片和公式的排版参数。
 - Typst 引擎特有的块间距和图片高度适配值。
-- 代码高亮色和 Lumis scope 映射。
-- DOCX 样式 ID 和语言。
+- 代码高亮颜色。
 
-内置主题是 `plain-office-cn`（默认）和 `modern-web`。新增主题只需要增加一份
-JSON 源文件；渲染器通过同一套主题类型和生成流程读取它，不需要主题分支。
+跨主题完全相同的技术契约放在共享代码中：
+
+- `core/fonts.ts`：字体 family 在 Fontconfig、CSS、Typst 和 DOCX 中的映射。
+- `core/lumis.ts`：Lumis scope 到语法类别的映射。
+- `renderers/docx/theme.ts`：DOCX 语言、命名样式 ID 和派生规则。
+
+内置主题是 `plain-office-cn`（默认）和 `modern-web`。使用已有字体与共享技术契约
+时，新增主题只需要增加一份 JSON 源文件；渲染器通过同一套主题类型和生成流程读取
+它，不需要主题分支。
 
 `bun run theme:generate` 生成：
 
@@ -45,18 +51,18 @@ Lumis 主题和 DOCX 样式不落盘，构建器从已校验的主题对象在�
 Typst 和 DOCX 构建器都接受 `--theme <id>`；所有主题共用同一输出目录。未显式指定
 输出路径时，非默认主题在文件名后追加 `-<theme>`，避免覆盖默认产物。
 
-字体只是主题数据，不是项目依赖或锁文件。更改 `fontFamilies` 和 `fontRoles` 后，
-生成物和检查会随当前主题更新。
+字体目录和主题选择都不是项目依赖或锁文件。更改 `core/fonts.ts` 或主题的
+`fontRoles` 后，生成物和检查会随之更新。
 
 ## 代码高亮
 
 三个渲染器共用 Lumis Tree-sitter 语义 scope：
 
 ```text
-syntaxHighlighting + syntaxScopes
-              |
-       内存中的 Lumis theme
-              |
+syntaxHighlighting + core/lumis.ts
+                 |
+          内存中的 Lumis theme
+                 |
   Markdown / TypeScript / Typst
 ```
 
@@ -180,7 +186,7 @@ LibreOffice、Word 和 Chromium 的分页和断行不保证完全相同。
 
 ## 错误处理
 
-- 当前主题声明的字体缺失：`fonts:check` 失败并列出缺失项。
+- 共享字体目录中的字体缺失：`fonts:check` 失败并列出缺失项。
 - Markdown 不认识的结构：安全降级，不丢弃正文。
 - 数学转换失败：指出文件、行号和公式位置。
 - DOCX 命名样式缺失：立即失败。

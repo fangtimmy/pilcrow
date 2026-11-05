@@ -10,12 +10,9 @@
     "page",
     "colors",
     "syntaxHighlighting",
-    "syntaxScopes",
-    "fontFamilies",
     "fontRoles",
     "typography",
-    "typstAdapter",
-    "docx"
+    "typstAdapter"
   ],
   "properties": {
     "$schema": {
@@ -70,16 +67,6 @@
         }
       }
     },
-    "syntaxScopes": {
-      "$ref": "#/$defs/syntaxScopes"
-    },
-    "fontFamilies": {
-      "type": "object",
-      "minProperties": 1,
-      "additionalProperties": {
-        "$ref": "#/$defs/fontFamily"
-      }
-    },
     "fontRoles": {
       "type": "object",
       "minProperties": 1,
@@ -92,61 +79,9 @@
     },
     "typstAdapter": {
       "$ref": "#/$defs/typstAdapter"
-    },
-    "docx": {
-      "$ref": "#/$defs/docx"
     }
   },
   "$defs": {
-    "syntaxScopes": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "comment",
-        "keyword",
-        "string",
-        "number",
-        "function",
-        "type",
-        "property",
-        "meta"
-      ],
-      "properties": {
-        "comment": {
-          "$ref": "#/$defs/scopeList"
-        },
-        "keyword": {
-          "$ref": "#/$defs/scopeList"
-        },
-        "string": {
-          "$ref": "#/$defs/scopeList"
-        },
-        "number": {
-          "$ref": "#/$defs/scopeList"
-        },
-        "function": {
-          "$ref": "#/$defs/scopeList"
-        },
-        "type": {
-          "$ref": "#/$defs/scopeList"
-        },
-        "property": {
-          "$ref": "#/$defs/scopeList"
-        },
-        "meta": {
-          "$ref": "#/$defs/scopeList"
-        }
-      }
-    },
-    "scopeList": {
-      "type": "array",
-      "minItems": 1,
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "pattern": "^[a-z0-9_]+(?:\\.[a-z0-9_]+)*$"
-      }
-    },
     "color": {
       "type": "string",
       "pattern": "^#[0-9A-Fa-f]{6}$"
@@ -214,81 +149,6 @@
         }
       }
     },
-    "fontFamily": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "label",
-        "fontconfigNames",
-        "typstNames",
-        "cssStack",
-        "typstStack",
-        "docxName"
-      ],
-      "properties": {
-        "label": {
-          "type": "string",
-          "minLength": 1
-        },
-        "fontconfigNames": {
-          "$ref": "#/$defs/stringList"
-        },
-        "typstNames": {
-          "$ref": "#/$defs/stringList"
-        },
-        "cssStack": {
-          "$ref": "#/$defs/stringList"
-        },
-        "typstStack": {
-          "$ref": "#/$defs/stringList"
-        },
-        "cssAlias": {
-          "type": "string",
-          "minLength": 1
-        },
-        "cssFaces": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/fontFace"
-          }
-        },
-        "docxName": {
-          "type": "string",
-          "minLength": 1
-        }
-      }
-    },
-    "fontFace": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "weight",
-        "style",
-        "postScriptName",
-        "sources"
-      ],
-      "properties": {
-        "weight": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000
-        },
-        "style": {
-          "enum": [
-            "normal",
-            "italic"
-          ]
-        },
-        "postScriptName": {
-          "type": "string",
-          "minLength": 1
-        },
-        "sources": {
-          "$ref": "#/$defs/stringList"
-        }
-      }
-    },
     "fontRole": {
       "type": "object",
       "additionalProperties": false,
@@ -313,14 +173,6 @@
             "monospace"
           ]
         }
-      }
-    },
-    "stringList": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "string",
-        "minLength": 1
       }
     },
     "textStyle": {
@@ -747,122 +599,6 @@
       "items": {
         "type": "number"
       }
-    },
-    "docx": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "language",
-        "styleIds"
-      ],
-      "properties": {
-        "language": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "latin",
-            "eastAsia"
-          ],
-          "properties": {
-            "latin": {
-              "type": "string",
-              "minLength": 1
-            },
-            "eastAsia": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "title",
-            "subtitle",
-            "h1",
-            "h2",
-            "h3",
-            "h4",
-            "body",
-            "list",
-            "quote",
-            "codeBlock",
-            "inlineCode",
-            "table",
-            "tableCaption",
-            "figureCaption",
-            "meta",
-            "figure",
-            "math",
-            "rule",
-            "link"
-          ],
-          "properties": {
-            "title": {
-              "$ref": "#/$defs/styleId"
-            },
-            "subtitle": {
-              "$ref": "#/$defs/styleId"
-            },
-            "h1": {
-              "$ref": "#/$defs/styleId"
-            },
-            "h2": {
-              "$ref": "#/$defs/styleId"
-            },
-            "h3": {
-              "$ref": "#/$defs/styleId"
-            },
-            "h4": {
-              "$ref": "#/$defs/styleId"
-            },
-            "body": {
-              "$ref": "#/$defs/styleId"
-            },
-            "list": {
-              "$ref": "#/$defs/styleId"
-            },
-            "quote": {
-              "$ref": "#/$defs/styleId"
-            },
-            "codeBlock": {
-              "$ref": "#/$defs/styleId"
-            },
-            "inlineCode": {
-              "$ref": "#/$defs/styleId"
-            },
-            "table": {
-              "$ref": "#/$defs/styleId"
-            },
-            "tableCaption": {
-              "$ref": "#/$defs/styleId"
-            },
-            "figureCaption": {
-              "$ref": "#/$defs/styleId"
-            },
-            "meta": {
-              "$ref": "#/$defs/styleId"
-            },
-            "figure": {
-              "$ref": "#/$defs/styleId"
-            },
-            "math": {
-              "$ref": "#/$defs/styleId"
-            },
-            "rule": {
-              "$ref": "#/$defs/styleId"
-            },
-            "link": {
-              "$ref": "#/$defs/styleId"
-            }
-          }
-        }
-      }
-    },
-    "styleId": {
-      "type": "string",
-      "minLength": 1
     }
   }
 }

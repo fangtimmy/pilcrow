@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { basename, resolve } from "node:path";
 
-import { fontStack, loadTheme, PROJECT_ROOT } from "../../core/theme";
+import { fontStack } from "../../core/fonts";
+import { loadTheme, PROJECT_ROOT } from "../../core/theme";
 
 type PdfTarget = {
   label: string;

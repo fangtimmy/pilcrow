@@ -29,6 +29,23 @@ export type HighlightedSegment = {
   category?: SyntaxCategory;
 };
 
+const SYNTAX_SCOPES: Record<SyntaxCategory, string[]> = {
+  comment: ["comment"],
+  keyword: ["keyword"],
+  string: ["string", "character"],
+  number: ["number", "boolean", "constant"],
+  function: ["function"],
+  type: ["type", "constructor", "namespace", "module"],
+  property: [
+    "property",
+    "variable.member",
+    "attribute",
+    "tag.attribute",
+    "label",
+  ],
+  meta: ["meta", "tag"],
+};
+
 type SyntaxTheme = {
   lumis: LumisTheme;
   categories: Map<string, SyntaxCategory>;
@@ -45,7 +62,7 @@ function buildSyntaxTheme(theme: Theme): SyntaxTheme {
   };
   const categories = new Map<string, SyntaxCategory>();
 
-  for (const [category, scopes] of Object.entries(theme.syntaxScopes)) {
+  for (const [category, scopes] of Object.entries(SYNTAX_SCOPES)) {
     for (const scope of scopes) {
       categories.set(scope, category as SyntaxCategory);
       highlights[scope] = {

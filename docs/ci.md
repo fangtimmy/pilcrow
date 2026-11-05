@@ -46,21 +46,22 @@ export FC_MATCH_BIN=/path/to/fc-match
 
 ## 字体
 
-字体由当前 `themes/<theme>.json` 决定，项目不附带字体、不锁定字体版本、不校验字体
-哈希，也不要求必须使用默认字体。
+字体由共享的 `core/fonts.ts` 目录决定，主题通过 `fontRoles` 选择 family。项目
+不附带字体、不锁定字体版本、不校验字体哈希，也不要求必须使用默认字体。
 
 准备步骤：
 
-1. 读取 `fontFamilies` 中的 `fontconfigNames` 和 `typstNames`。
-2. 安装这些 family，或修改主题改用 CI 镜像已有的字体。
+1. 读取 `core/fonts.ts` 中的 `fontconfigNames` 和 `typstNames`。
+2. 安装这些 family，或修改字体目录和主题角色，改用 CI 镜像已有的字体。
 3. 刷新 Fontconfig 缓存。
 4. 运行 `bun run fonts:check`。
 
 `fonts:check` 会列出 Fontconfig 和 Typst 的匹配结果。缺失时失败，不使用静默
 fallback 掩盖问题。
 
-自定义字体主题时，同时修改 `fontRoles`，确保正文、标题和代码角色仍指向存在的
-family。DOCX 使用 `docxName`，CSS 使用 `cssStack`，Typst 使用 `typstStack`。
+自定义字体时，同时修改字体目录和 `fontRoles`，确保正文、标题和代码角色仍指向
+存在的 family。DOCX 使用 `docxName`，CSS 使用 `cssStack`，Typst 使用
+`typstStack`。
 
 ## 安装项目依赖
 
@@ -82,7 +83,7 @@ bun run verify
 
 成功条件：
 
-- `fonts:check` 能找到当前主题声明的全部字体。
+- `fonts:check` 能找到共享字体目录中的全部字体。
 - `check` 无失败。
 - `specimen:all` 生成 Markdown、Typst 和 DOCX 三份完整样张。
 - `verify` 无失败。

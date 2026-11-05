@@ -3,7 +3,6 @@ import {
   availableThemeIds,
   baselinePt,
   emToPt,
-  fontStack,
   formatNumber,
   generatedThemeCssPath,
   generatedThemeDir,
@@ -14,6 +13,7 @@ import {
   type TextStyleConfig,
   type Theme,
 } from "../core/theme";
+import { FONT_FAMILIES, fontStack } from "../core/fonts";
 
 function cssString(value: string): string {
   return `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
@@ -65,7 +65,7 @@ function renderCss(theme: Theme, themeId: string): string {
     `/* Generated from themes/${themeId}.json. Do not edit by hand. */`,
   ];
 
-  for (const family of Object.values(theme.fontFamilies)) {
+  for (const family of Object.values(FONT_FAMILIES)) {
     if (!family.cssAlias || !family.cssFaces) {
       continue;
     }

@@ -5,7 +5,8 @@ import { pathToFileURL } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 import { render } from "pele";
 
-import { fontStack, resolveColor, type Theme } from "./theme";
+import { fontStack } from "./fonts";
+import { resolveColor, type Theme } from "./theme";
 import {
   fitFigureSize,
   type FigureSizeRequest,
