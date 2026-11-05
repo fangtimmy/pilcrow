@@ -96,7 +96,27 @@ export function buildDocument(options: BuildOptions): void {
 
 图片在 150mm × 60mm 的边界框内等比缩放，图注位于图片下方并使用九号字。
 
-== 1.7 数学公式
+== 1.7 Mermaid
+
+Mermaid 源码先由 Pele 转换为静态 SVG，再由渲染器作为普通图片嵌入。
+
+```mermaid {width=100mm height=30mm} 图 2：基本流程
+flowchart LR
+  A[中文 Mermaid] --> B[静态 SVG]
+  B --> C[流式文档]
+```
+
+下面的流程图覆盖中文节点、判断框、带文字连线、回环和纵向窄版布局。
+
+#pilcrow-mermaid(
+  "../assets/judgement-loop.mmd",
+  height: 170mm,
+  caption: [图 3：判断与回环],
+)
+
+图表和图注都属于流式内容，不绑定固定页码。
+
+== 1.8 数学公式
 
 行内公式 $a^2 + b^2 = c^2$ 不应撑高正文行距。下面的独立公式测试分式、根号和上下标：
 
@@ -106,6 +126,6 @@ $ x = (-b plus.minus sqrt(b^2 - 4 a c)) / (2 a) $
 
 #pilcrow-rule
 
-== 1.8 结束检查
+== 1.9 结束检查
 
 样张到这里结束。最后一段用于确认分隔线之后的正文仍然使用相同规格，并且没有被页尾或代码块样式污染。

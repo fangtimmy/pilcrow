@@ -67,7 +67,7 @@ function checkStaticSvg(svg: string, label: string): void {
 
 const htmlPath = resolve(
   PROJECT_ROOT,
-  "outputs/specimens/specimen-mermaid-markdown.html",
+  "outputs/specimens/specimen-markdown.html",
 );
 assert(existsSync(htmlPath), `Missing Markdown HTML: ${htmlPath}`);
 const html = await Bun.file(htmlPath).text();
@@ -110,7 +110,7 @@ const docxChecks = [
     label: "TypeScript DOCX",
     path: resolve(
       PROJECT_ROOT,
-      "outputs/specimens/specimen-mermaid-docx.docx",
+      "outputs/specimens/specimen-docx.docx",
     ),
   },
 ];
@@ -161,8 +161,8 @@ for (const target of docxChecks) {
     `${label}: expected two SVG relationships`,
   );
   assert(
-    countMatches(relationships, /Target="media\/[^"]+\.png"/g) === 2,
-    `${label}: expected two PNG fallback relationships`,
+    countMatches(relationships, /Target="media\/[^"]+\.png"/g) === 3,
+    `${label}: expected three PNG image relationships`,
   );
   assert(
     contentTypes.includes('ContentType="image/svg+xml"'),
@@ -177,7 +177,7 @@ for (const target of docxChecks) {
     .split("\n")
     .filter((entry) => entry.startsWith("word/media/") && entry.endsWith(".png"));
   assert(svgEntries.length === 2, `${label}: expected two SVG media parts`);
-  assert(pngEntries.length === 2, `${label}: expected two PNG media parts`);
+  assert(pngEntries.length === 3, `${label}: expected three PNG media parts`);
   for (const entry of svgEntries) {
     checkStaticSvg(unzipPart(target.path, entry), `${label} ${entry}`);
   }
@@ -188,21 +188,21 @@ const pdfTargets: PdfTarget[] = [
     label: "Markdown",
     path: resolve(
       PROJECT_ROOT,
-      "outputs/specimens/specimen-mermaid-markdown.pdf",
+      "outputs/specimens/specimen-markdown.pdf",
     ),
   },
   {
     label: "Typst",
     path: resolve(
       PROJECT_ROOT,
-      "outputs/specimens/specimen-mermaid-typst.pdf",
+      "outputs/specimens/specimen-typst.pdf",
     ),
   },
   {
     label: "TypeScript DOCX",
     path: resolve(
       PROJECT_ROOT,
-      "outputs/specimens/specimen-mermaid-docx.pdf",
+      "outputs/specimens/specimen-docx.pdf",
     ),
   },
 ];
@@ -223,6 +223,9 @@ for (const target of pdfTargets) {
     Math.abs(Number(size[2]) - pageHeightPt) < 0.5,
     `${label}: page height`,
   );
+  const text = run(["pdftotext", target.path, "-"]);
+  assert(text.includes("图 2：基本流程"), `${label}: missing first caption`);
+  assert(text.includes("图 3：判断与回环"), `${label}: missing second caption`);
 }
 
 console.log(

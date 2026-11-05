@@ -84,7 +84,7 @@ bun run verify
 
 - `fonts:check` 能找到当前主题声明的全部字体。
 - `check` 无失败。
-- `specimen:all` 生成全部普通样张和 Mermaid 样张。
+- `specimen:all` 生成 Markdown、Typst 和 DOCX 三份完整样张。
 - `verify` 无失败。
 - 构建过程没有字体、图片或资源缺失警告。
 

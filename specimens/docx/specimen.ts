@@ -126,7 +126,35 @@ export async function buildDocument(document: DocumentBuilder): Promise<void> {
     "图片在 150mm × 60mm 的边界框内等比缩放，图注位于图片下方并使用九号字。",
   );
 
-  document.addHeading(2, "1.7 数学公式");
+  document.addHeading(2, "1.7 Mermaid");
+  document.addBody(
+    "Mermaid 源码先由 Pele 转换为静态 SVG，再由渲染器作为普通图片嵌入。",
+  );
+  await document.addMermaid(
+    `flowchart LR
+  A[中文 Mermaid] --> B[静态 SVG]
+  B --> C[流式文档]`,
+    "图 2：基本流程",
+    { widthMm: 100, heightMm: 30 },
+  );
+  document.addBody(
+    "下面的流程图覆盖中文节点、判断框、带文字连线、回环和纵向窄版布局。",
+  );
+  await document.addMermaid(
+    `flowchart TD
+  A["开始：读取一行"] --> B{"是否为空？"}
+  B -- "否" --> C["处理字符"]
+  C --> D{"还有输入？"}
+  D -- "是" --> C
+  D -- "否" --> E["输出结果"]
+  B -- "是" --> E
+  E --> F["结束"]`,
+    "图 3：判断与回环",
+    { heightMm: 170 },
+  );
+  document.addBody("图表和图注都属于流式内容，不绑定固定页码。");
+
+  document.addHeading(2, "1.8 数学公式");
   document.addBody([
     new Text("行内公式 "),
     new InlineMath("a^2 + b^2 = c^2"),
@@ -136,7 +164,7 @@ export async function buildDocument(document: DocumentBuilder): Promise<void> {
   document.addBody("独立公式不编号，与前后的正文保持稳定间距。");
 
   document.addRule();
-  document.addHeading(2, "1.8 结束检查");
+  document.addHeading(2, "1.9 结束检查");
   document.addBody(
     "样张到这里结束。最后一段用于确认分隔线之后的正文仍然使用相同规格，"
       + "并且没有被页尾或代码块样式污染。",
