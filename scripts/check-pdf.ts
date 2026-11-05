@@ -33,17 +33,17 @@ function run(command: string[]): string {
 const targets: PdfTarget[] = [
   {
     label: "Markdown",
-    path: resolve(PROJECT_ROOT, "specimens/output/specimen-markdown.pdf"),
+    path: resolve(PROJECT_ROOT, "outputs/specimens/specimen-markdown.pdf"),
   },
   {
     label: "Typst",
-    path: resolve(PROJECT_ROOT, "specimens/output/specimen-typst.pdf"),
+    path: resolve(PROJECT_ROOT, "outputs/specimens/specimen-typst.pdf"),
   },
   {
     label: "TypeScript DOCX",
     path: resolve(
       PROJECT_ROOT,
-      "specimens/output/specimen-docx-typescript.pdf",
+      "outputs/specimens/specimen-docx-typescript.pdf",
     ),
   },
 ];

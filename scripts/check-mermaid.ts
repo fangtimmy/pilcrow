@@ -67,7 +67,7 @@ function checkStaticSvg(svg: string, label: string): void {
 
 const htmlPath = resolve(
   PROJECT_ROOT,
-  "specimens/output/specimen-mermaid-markdown.html",
+  "outputs/specimens/specimen-mermaid-markdown.html",
 );
 assert(existsSync(htmlPath), `Missing Markdown HTML: ${htmlPath}`);
 const html = await Bun.file(htmlPath).text();
@@ -100,7 +100,7 @@ const markdownAssets = [
 ].map((match) => match[1]!);
 assert(markdownAssets.length === 2, "Markdown: expected two SVG assets");
 for (const asset of markdownAssets) {
-  const path = resolve(PROJECT_ROOT, "specimens/output/assets/mermaid", asset);
+  const path = resolve(PROJECT_ROOT, "outputs/specimens/assets/mermaid", asset);
   assert(existsSync(path), `Markdown: missing ${path}`);
   checkStaticSvg(await Bun.file(path).text(), `Markdown ${asset}`);
 }
@@ -110,7 +110,7 @@ const docxChecks = [
     label: "TypeScript DOCX",
     path: resolve(
       PROJECT_ROOT,
-      "specimens/output/specimen-mermaid-docx-typescript.docx",
+      "outputs/specimens/specimen-mermaid-docx-typescript.docx",
     ),
   },
 ];
@@ -188,21 +188,21 @@ const pdfTargets: PdfTarget[] = [
     label: "Markdown",
     path: resolve(
       PROJECT_ROOT,
-      "specimens/output/specimen-mermaid-markdown.pdf",
+      "outputs/specimens/specimen-mermaid-markdown.pdf",
     ),
   },
   {
     label: "Typst",
     path: resolve(
       PROJECT_ROOT,
-      "specimens/output/specimen-mermaid-typst.pdf",
+      "outputs/specimens/specimen-mermaid-typst.pdf",
     ),
   },
   {
     label: "TypeScript DOCX",
     path: resolve(
       PROJECT_ROOT,
-      "specimens/output/specimen-mermaid-docx-typescript.pdf",
+      "outputs/specimens/specimen-mermaid-docx-typescript.pdf",
     ),
   },
 ];

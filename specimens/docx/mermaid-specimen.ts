@@ -1,4 +1,4 @@
-import { DocumentBuilder } from "./src/builder";
+import { DocumentBuilder } from "../../renderers/docx-typescript/src/builder";
 
 export async function buildDocument(document: DocumentBuilder): Promise<void> {
   document.addTitleBlock(

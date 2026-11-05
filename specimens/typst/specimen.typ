@@ -1,4 +1,4 @@
-#import "template.typ": *
+#import "../../renderers/typst/template.typ": *
 
 #show: pilcrow-document.with(
   title: [流式文档样式样张],

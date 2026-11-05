@@ -251,7 +251,7 @@ const args = Bun.argv.slice(2);
 const docxPaths = args.length
   ? args.map((path) => resolve(path))
   : [
-      resolve(PROJECT_ROOT, "specimens/output/specimen-docx-typescript.docx"),
+      resolve(PROJECT_ROOT, "outputs/specimens/specimen-docx-typescript.docx"),
     ];
 const theme = buildDocxTheme(await loadTheme());
 

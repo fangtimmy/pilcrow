@@ -83,7 +83,7 @@ assert(
 
 const htmlPath = resolve(
   PROJECT_ROOT,
-  "specimens/output/specimen-markdown.html",
+  "outputs/specimens/specimen-markdown.html",
 );
 assert(existsSync(htmlPath), `Missing Markdown HTML: ${htmlPath}`);
 const html = await Bun.file(htmlPath).text();
@@ -103,7 +103,7 @@ assert(
 );
 
 for (const name of ["specimen-docx-typescript.docx"]) {
-  const path = resolve(PROJECT_ROOT, "specimens/output", name);
+  const path = resolve(PROJECT_ROOT, "outputs/specimens", name);
   assert(existsSync(path), `Missing DOCX: ${path}`);
   const xml = unzipPart(path, "word/document.xml");
   assert(

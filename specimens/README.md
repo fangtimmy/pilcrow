@@ -8,7 +8,7 @@ bun run specimen:all
 bun run verify
 ```
 
-产物写到 `specimens/output/`，不提交到 Git。
+产物写到 `outputs/specimens/`，不提交到 Git。
 
 ## 内容覆盖
 

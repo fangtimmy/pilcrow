@@ -93,7 +93,7 @@ Chromium 指定字重映射的情况。普通字体可以直接使用 family nam
 
 ## 输出
 
-样张统一写到 `specimens/output/`，普通构建默认写到 `outputs/`。两者都不提交。
+样张统一写到 `outputs/specimens/`，普通构建默认写到 `outputs/`。两者都不提交。
 Mermaid 缓存位于 `outputs/cache/mermaid/`，缓存的哈希包含源码和主题字体。
 
 图片与 Mermaid 使用毫米宽高作为等比缩放边界框，不拉伸图形。未指定尺寸时使用
