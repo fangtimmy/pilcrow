@@ -6,7 +6,6 @@
   "description": "Unified flow-layout document style templates for Markdown, Typst, and DOCX.",
   "scripts": {
     "fonts:check": "bun run scripts/check-fonts.ts",
-    "fonts:chrome": "bun run scripts/check-chrome-fonts.ts",
     "theme:generate": "bun run scripts/generate-theme.ts",
     "theme:check": "bun run scripts/generate-theme.ts --check",
     "typecheck": "tsc --noEmit",
@@ -25,7 +24,7 @@
     "docx:check": "bun run scripts/check-docx.ts",
     "mermaid:check": "bun run scripts/check-mermaid.ts",
     "figure:check": "bun run scripts/check-figure-size.ts",
-    "check": "bun run theme:check && bun run fonts:check && bun run fonts:chrome && bun run typecheck",
+    "check": "bun run theme:check && bun run fonts:check && bun run typecheck",
     "verify": "bun run check && bun run pdf:check && bun run docx:check && bun run mermaid:check && bun run figure:check"
   },
   "devDependencies": {

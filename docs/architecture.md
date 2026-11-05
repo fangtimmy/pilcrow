@@ -189,11 +189,12 @@ LibreOffice、Word 和 Chromium 的分页和断行不保证完全相同。
 
 ## 验证
 
-- `bun run check`：主题生成物、字体、Chromium 字体面和 TypeScript。
+- `bun run check`：主题生成物、字体和 TypeScript。
 - `bun run verify`：已生成样张的页面、DOCX 样式、Mermaid 和图片尺寸契约。
 - 验收从当前主题读取参数，不绑定仓库默认字体。
 - DOCX 契约解压 OOXML 后检查页面、命名样式、字体槽位、编号、OMML 和图片关系。
-- PDF 契约检查页面尺寸、正文基线、代码高亮和 Mermaid 资源。
+- PDF 契约检查页面尺寸、正文基线、代码高亮和 Mermaid 资源；DOCX 文档契约只
+  检查 OOXML，不重复解析转换后的 PDF。
 
 验收细节以脚本为准，不用文档复制测试结果。更换字体、LibreOffice、Chromium 或
 Typst 后，应重新生成样张并运行 `bun run verify`。

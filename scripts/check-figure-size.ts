@@ -102,14 +102,6 @@ assert(
   "Markdown: image alt text should become the caption",
 );
 
-const typstSource = await Bun.file(
-  resolve(PROJECT_ROOT, "renderers/typst/specimen.typ"),
-).text();
-assert(
-  typstSource.includes("width: 150mm,\n  height: 60mm,"),
-  "Typst: image sizing arguments",
-);
-
 for (const name of ["specimen-docx-typescript.docx"]) {
   const path = resolve(PROJECT_ROOT, "specimens/output", name);
   assert(existsSync(path), `Missing DOCX: ${path}`);

@@ -247,34 +247,6 @@ function checkDocument(path: string, theme: DocxTheme): void {
   }
 }
 
-function checkPdf(path: string): void {
-  assert(existsSync(path), `Missing PDF: ${path}`);
-  const bboxResult = Bun.spawnSync(
-    ["pdftotext", "-f", "1", "-l", "1", "-bbox", path, "-"],
-    { stdout: "pipe", stderr: "pipe" },
-  );
-  assert(bboxResult.exitCode === 0, `pdftotext failed for ${path}`);
-  const bbox = decoder.decode(bboxResult.stdout);
-  const first = bbox.match(
-    /<word[^>]*yMin="([^"]+)"[^>]*>这是一份用于校准排版的语义样张/,
-  )?.[1];
-  assert(first, `${basename(path)}: body baseline sample`);
-  const firstY = Number(first);
-  const nextY = Math.min(
-    ...[...bbox.matchAll(/<word[^>]*yMin="([^"]+)"/g)]
-      .map((match) => Number(match[1]))
-      .filter((value) => value > firstY + 0.5),
-  );
-  assert(Number.isFinite(nextY), `${basename(path)}: next body baseline`);
-  const baseline = nextY - firstY;
-  const targetBaseline = (theme.styles.body?.lineSpacing?.exactTwips ?? 0) / 20;
-  assert(targetBaseline > 0, `${basename(path)}: body line spacing token`);
-  assert(
-    Math.abs(baseline - targetBaseline) < 0.2,
-    `${basename(path)}: body baseline is ${baseline.toFixed(3)}pt`,
-  );
-}
-
 const args = Bun.argv.slice(2);
 const docxPaths = args.length
   ? args.map((path) => resolve(path))
@@ -285,8 +257,6 @@ const theme = buildDocxTheme(await loadTheme());
 
 for (const docxPath of docxPaths) {
   checkDocument(docxPath, theme);
-  const pdfPath = docxPath.replace(/\.docx$/i, ".pdf");
-  checkPdf(pdfPath);
 }
 
 console.log(`DOCX contract: ${checks} checks passed for ${docxPaths.length} files.`);

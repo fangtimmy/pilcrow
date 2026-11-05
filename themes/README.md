@@ -13,7 +13,6 @@
 bun run theme:generate
 bun run theme:check
 bun run fonts:check
-bun run fonts:chrome
 ```
 
 每套主题生成两个引擎特有文件：
@@ -66,4 +65,3 @@ bun run docx-ts:build content.ts outputs/report-modern-web.docx --theme modern-w
 
 - `theme:check`：所有主题的生成物与源文件一致。
 - `fonts:check`：Fontconfig 和 Typst 能找到当前主题声明的字体。
-- `fonts:chrome`：检查 `@font-face local()` 最终命中的具体字体面。

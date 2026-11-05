@@ -21,10 +21,10 @@ bun run verify
 | --- | --- |
 | `bun` | 项目工具链和依赖 |
 | `typst` | Typst PDF |
-| Chrome 或 Chromium | Markdown PDF、Chromium 字体检查 |
+| Chrome 或 Chromium | Markdown PDF |
 | `soffice` 或 `libreoffice` | DOCX 转 PDF |
 | `fc-list`、`fc-match` | 字体发现和匹配 |
-| `pdfinfo`、`pdftotext`、`pdftohtml`、`pdffonts` | PDF 契约检查 |
+| `pdfinfo`、`pdftotext`、`pdftohtml` | PDF 契约检查 |
 | `unzip` | 读取 DOCX OOXML |
 
 `git`、`curl` 等基础工具由 CI 镜像提供即可。Chromium 需要能在 headless 模式启动。
@@ -57,8 +57,7 @@ export FC_MATCH_BIN=/path/to/fc-match
 4. 运行 `bun run fonts:check`。
 
 `fonts:check` 会列出 Fontconfig 和 Typst 的匹配结果。缺失时失败，不使用静默
-fallback 掩盖问题。`fonts:chrome` 只在主题声明了 `cssFaces` 时检查 Chromium
-实际命中的具体字体面。
+fallback 掩盖问题。
 
 自定义字体主题时，同时修改 `fontRoles`，确保正文、标题和代码角色仍指向存在的
 family。DOCX 使用 `docxName`，CSS 使用 `cssStack`，Typst 使用 `typstStack`。

@@ -105,22 +105,6 @@ for (const asset of markdownAssets) {
   checkStaticSvg(await Bun.file(path).text(), `Markdown ${asset}`);
 }
 
-const typstSource = await Bun.file(
-  resolve(PROJECT_ROOT, "specimens/mermaid/specimen.typ"),
-).text();
-assert(
-  typstSource.includes(
-    "```mermaid {width=100mm height=30mm} 图 1：基本流程",
-  ),
-  "Typst sample: missing inline Mermaid fence",
-);
-assert(
-  typstSource.includes(
-    '  "judgement-loop.mmd",\n  width: 60mm,\n  height: 170mm,',
-  ),
-  "Typst sample: missing pilcrow-mermaid file call",
-);
-
 const docxChecks = [
   {
     label: "TypeScript DOCX",

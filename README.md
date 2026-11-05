@@ -33,7 +33,7 @@ bun run specimen:all
 bun run verify
 ```
 
-`bun run check` 检查主题生成物、当前主题声明的字体、Chromium 字体面和 TypeScript。
+`bun run check` 检查主题生成物、当前主题声明的字体和 TypeScript。
 `bun run verify` 检查已经生成的样张；它不会自动构建。
 
 ## 渲染器
@@ -102,7 +102,7 @@ Mermaid 缓存位于 `outputs/cache/mermaid/`，缓存的哈希包含源码和�
 ## 检查
 
 ```sh
-bun run check       # 主题、字体、Chromium 字体面、TypeScript
+bun run check       # 主题、字体、TypeScript
 bun run verify      # 已生成样张的 PDF、DOCX、Mermaid、图片尺寸契约
 ```
 
