@@ -1,24 +1,9 @@
 import { resolveExecutable } from "../../core/executable";
 import { FONT_FAMILIES } from "../../core/fonts";
+import { run } from "./harness";
 
 function normalize(value: string): string {
   return value.trim().toLocaleLowerCase();
-}
-
-function run(command: string[]): string {
-  const result = Bun.spawnSync({
-    cmd: command,
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-
-  if (result.exitCode !== 0) {
-    throw new Error(
-      `${command.join(" ")} failed: ${result.stderr.toString().trim()}`,
-    );
-  }
-
-  return result.stdout.toString();
 }
 
 function parseFontconfig(output: string): Map<string, Set<string>> {

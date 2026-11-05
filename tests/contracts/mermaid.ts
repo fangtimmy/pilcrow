@@ -3,45 +3,12 @@ import { basename, resolve } from "node:path";
 
 import { fontStack } from "../../core/fonts";
 import { loadTheme, PROJECT_ROOT } from "../../core/theme";
+import { assert, passedChecks, run, unzipPart } from "./harness";
 
 type PdfTarget = {
   label: string;
   path: string;
 };
-
-const decoder = new TextDecoder();
-let checks = 0;
-
-function assert(condition: unknown, message: string): asserts condition {
-  checks += 1;
-  if (!condition) {
-    throw new Error(message);
-  }
-}
-
-function run(command: string[]): string {
-  const result = Bun.spawnSync(command, {
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  assert(
-    result.exitCode === 0,
-    `${command.join(" ")} failed: ${decoder.decode(result.stderr)}`,
-  );
-  return decoder.decode(result.stdout);
-}
-
-function unzipPart(path: string, part: string): string {
-  const result = Bun.spawnSync(["unzip", "-p", path, part], {
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  assert(
-    result.exitCode === 0,
-    `Could not read ${part} from ${path}: ${decoder.decode(result.stderr)}`,
-  );
-  return decoder.decode(result.stdout);
-}
 
 function countMatches(value: string, pattern: RegExp): number {
   return [...value.matchAll(pattern)].length;
@@ -230,5 +197,5 @@ for (const target of pdfTargets) {
 }
 
 console.log(
-  `Mermaid contract: ${checks} checks passed for Markdown, Typst and DOCX.`,
+  `Mermaid contract: ${passedChecks()} checks passed for Markdown, Typst and DOCX.`,
 );

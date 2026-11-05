@@ -6,32 +6,10 @@ import {
   type DocxTheme,
 } from "../../renderers/docx/theme";
 import { loadTheme, PROJECT_ROOT } from "../../core/theme";
-
-const decoder = new TextDecoder();
-let checks = 0;
-
-function assert(condition: unknown, message: string): asserts condition {
-  checks += 1;
-  if (!condition) {
-    throw new Error(message);
-  }
-}
+import { assert, passedChecks, unzipPart } from "./harness";
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function unzipPart(path: string, part: string): string {
-  const result = Bun.spawnSync(["unzip", "-p", path, part], {
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  if (result.exitCode !== 0) {
-    throw new Error(
-      `Could not read ${part} from ${path}: ${decoder.decode(result.stderr)}`,
-    );
-  }
-  return decoder.decode(result.stdout);
 }
 
 function styleBlock(styles: string, id: string): string | undefined {
@@ -259,4 +237,6 @@ for (const docxPath of docxPaths) {
   checkDocument(docxPath, theme);
 }
 
-console.log(`DOCX contract: ${checks} checks passed for ${docxPaths.length} files.`);
+console.log(
+  `DOCX contract: ${passedChecks()} checks passed for ${docxPaths.length} files.`,
+);

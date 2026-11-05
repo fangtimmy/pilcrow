@@ -8,31 +8,10 @@ import {
 } from "../../core/figure-size";
 import { mermaidSizeWarnings } from "../../core/mermaid";
 import { PROJECT_ROOT } from "../../core/theme";
-
-const decoder = new TextDecoder();
-let checks = 0;
-
-function assert(condition: unknown, message: string): asserts condition {
-  checks += 1;
-  if (!condition) {
-    throw new Error(message);
-  }
-}
+import { assert, passedChecks, unzipPart } from "./harness";
 
 function close(actual: number, expected: number): boolean {
   return Math.abs(actual - expected) < 0.001;
-}
-
-function unzipPart(path: string, part: string): string {
-  const result = Bun.spawnSync(["unzip", "-p", path, part], {
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  assert(
-    result.exitCode === 0,
-    `Could not read ${part} from ${path}: ${decoder.decode(result.stderr)}`,
-  );
-  return decoder.decode(result.stdout);
 }
 
 const both = fitFigureSize(100, 200, { widthMm: 50, heightMm: 60 });
@@ -112,4 +91,4 @@ for (const name of ["specimen-docx.docx"]) {
   );
 }
 
-console.log(`Figure sizing contract: ${checks} checks passed.`);
+console.log(`Figure sizing contract: ${passedChecks()} checks passed.`);

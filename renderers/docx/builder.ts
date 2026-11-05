@@ -363,21 +363,15 @@ function createNumbering(theme: DocxTheme): INumberingOptions {
 
 export class DocumentBuilder {
   readonly theme: DocxTheme;
-  readonly contentWidthPt: number;
   private readonly sourceTheme: PilcrowTheme;
   private readonly children: Block[] = [];
   private listSequence = 0;
   private documentTitle = "";
   private documentAuthor = "";
-  private documentDescription = "";
 
   private constructor(theme: DocxTheme, sourceTheme: PilcrowTheme) {
     this.theme = theme;
     this.sourceTheme = sourceTheme;
-    const page = theme.page;
-    this.contentWidthPt = twipsToPt(
-      page.widthTwips - page.marginsTwips.left - page.marginsTwips.right,
-    );
   }
 
   static async create(themeId?: string): Promise<DocumentBuilder> {
@@ -460,13 +454,6 @@ export class DocumentBuilder {
     });
     this.children.push(paragraph);
     return paragraph;
-  }
-
-  addParagraph(
-    content?: InlineContent,
-    styleId?: string,
-  ): Paragraph {
-    return this.pushParagraph(styleId ?? this.styleId("body"), content);
   }
 
   addBody(content: InlineContent): Paragraph {
@@ -800,7 +787,6 @@ export class DocumentBuilder {
     const document = new Document({
       title: this.documentTitle,
       creator: this.documentAuthor,
-      description: this.documentDescription,
       theme: documentTheme(this.theme),
       styles: createStyles(this.theme),
       numbering: createNumbering(this.theme),

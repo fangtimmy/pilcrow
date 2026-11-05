@@ -1,7 +1,6 @@
 import {
   baselinePt,
   emToPt,
-  loadTheme,
   mmToTwips,
   ptToHalfPoints,
   ptToTwips,
@@ -41,12 +40,10 @@ const DOCX_STYLE_IDS = {
   link: "PilcrowHyperlink",
 } satisfies Record<string, string>;
 
-export type DocxFonts = {
+type DocxFonts = {
   latin: string;
   eastAsia: string;
 };
-
-export type DocxSyntaxCategory = SyntaxCategory;
 
 export type DocxStyleSpec = {
   styleId: string;
@@ -102,7 +99,7 @@ export type DocxTheme = {
     };
     color: string;
   };
-  syntaxHighlighting: Record<DocxSyntaxCategory, string>;
+  syntaxHighlighting: Record<SyntaxCategory, string>;
   styleIds: Record<string, string>;
   styles: Record<string, DocxStyleSpec>;
   table: {
@@ -404,10 +401,6 @@ export function buildDocxTheme(theme: Theme): DocxTheme {
       paddingLeftTwips: ptToTwips(code.paddingLeftPt),
     },
   };
-}
-
-export async function loadDocxTheme(themeId?: string): Promise<DocxTheme> {
-  return buildDocxTheme(await loadTheme(themeId));
 }
 
 export function twipsToPt(value: number): number {

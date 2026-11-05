@@ -2,33 +2,12 @@ import { existsSync } from "node:fs";
 import { basename, resolve } from "node:path";
 
 import { loadTheme, PROJECT_ROOT } from "../../core/theme";
+import { assert, passedChecks, run } from "./harness";
 
 type PdfTarget = {
   label: string;
   path: string;
 };
-
-const decoder = new TextDecoder();
-let checks = 0;
-
-function assert(condition: unknown, message: string): asserts condition {
-  checks += 1;
-  if (!condition) {
-    throw new Error(message);
-  }
-}
-
-function run(command: string[]): string {
-  const result = Bun.spawnSync(command, {
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  assert(
-    result.exitCode === 0,
-    `${command.join(" ")} failed: ${decoder.decode(result.stderr)}`,
-  );
-  return decoder.decode(result.stdout);
-}
 
 const targets: PdfTarget[] = [
   {
@@ -150,4 +129,6 @@ for (const target of targets) {
   }
 }
 
-console.log(`PDF contract: ${checks} checks passed for ${targets.length} files.`);
+console.log(
+  `PDF contract: ${passedChecks()} checks passed for ${targets.length} files.`,
+);

@@ -1,6 +1,5 @@
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 
 import { Resvg } from "@resvg/resvg-js";
 import { render } from "pele";
@@ -363,16 +362,6 @@ export async function ensureMermaidAsset(
   return asset;
 }
 
-export async function readMermaidAsset(
-  asset: MermaidAsset,
-): Promise<{ svg: Uint8Array; png: Uint8Array }> {
-  const [svg, png] = await Promise.all([
-    readFile(asset.svgPath),
-    readFile(asset.pngPath),
-  ]);
-  return { svg, png };
-}
-
 export function fitMermaidSize(
   asset: Pick<MermaidAsset, "width" | "height">,
   request: FigureSizeRequest = {},
@@ -404,8 +393,4 @@ export function mermaidSizeWarnings(
     );
   }
   return warnings;
-}
-
-export function mermaidAssetUrl(asset: MermaidAsset): string {
-  return pathToFileURL(asset.svgPath).href;
 }
