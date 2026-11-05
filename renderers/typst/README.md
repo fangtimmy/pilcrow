@@ -37,5 +37,6 @@ bun run typst:build input.typ outputs/report.pdf
 图片和 Mermaid 的宽高是可选毫米边界框，规则见
 [视觉规范](../../docs/style.md)。`.mmd` 路径相对当前 `.typ` 文件解析。
 
-Typst 的 `leading` 与 CSS `line-height` 不同。模板内部校准正文基线和标题间距，
-内容文件不写这些适配值。
+Typst 的 `leading` 与 CSS `line-height` 不同。模板通过 `measure()` 从当前字体
+计算正文、代码和表格的 `leading`；标题、列表等无法通用推导的间距来自主题的
+`typstAdapter`。内容文件不写这些适配值。

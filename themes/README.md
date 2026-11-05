@@ -43,6 +43,10 @@ bun run docx-ts:build content.ts outputs/report-modern-web.docx --theme modern-w
   可以不配置。
 - `typstStack` 应只列当前环境实际存在的 family，避免 Typst 对缺失回退名报警。
 
+`typstAdapter` 只保存 Typst 无法从 CSS 语义直接推导的适配量，例如块间距和图片
+最大高度。正文、代码和表格的行距由模板按当前字体实测行高计算，不需要在主题里
+重复保存。
+
 更换字体时只改对应主题 JSON。`fonts:check` 使用当前选中的主题，不要求所有主题
 都使用默认字体。
 

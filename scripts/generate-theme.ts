@@ -292,6 +292,7 @@ function renderTypst(theme: Theme, themeId: string): string {
   const rule = theme.typography.rule;
   const image = theme.typography.image;
   const math = theme.typography.math;
+  const adapter = theme.typstAdapter;
 
   const value: TypstValue = {
     page: {
@@ -366,6 +367,18 @@ function renderTypst(theme: Theme, themeId: string): string {
         spaceBefore: typstPt(math.spaceBeforePt),
         spaceAfter: typstPt(math.spaceAfterPt),
       },
+    },
+    typstAdapter: {
+      imageMaxHeight: raw(`${formatNumber(adapter.imageMaxHeightMm)}mm`),
+      listIndent: typstPt(adapter.listIndentPt),
+      headingAbove: adapter.headingAbovePt.map(typstPt),
+      headingBelow: adapter.headingBelowPt.map(typstPt),
+      quoteAbove: typstPt(adapter.quoteAbovePt),
+      codeAbove: typstPt(adapter.codeAbovePt),
+      listAbove: typstPt(adapter.listAbovePt),
+      titleBelow: typstPt(adapter.titleBelowPt),
+      subtitleBelow: typstPt(adapter.subtitleBelowPt),
+      metaBelow: typstPt(adapter.metaBelowPt),
     },
   };
 

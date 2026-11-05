@@ -24,6 +24,7 @@ Markdown、Typst 和 TypeScript DOCX builder 各自接受原生内容。共享�
 - 页面、页边距和颜色。
 - 字体角色、字体 family 和引擎映射。
 - 标题、正文、列表、引用、代码、表格、图片和公式的排版参数。
+- Typst 引擎特有的块间距和图片高度适配值。
 - 代码高亮色和 Lumis scope 映射。
 - DOCX 样式 ID 和语言。
 
@@ -138,8 +139,10 @@ Typst 本身不运行 Lumis 或 Pele，因此需要 Mermaid 或代码高亮的�
 `typst compile --root <project-root>`。
 
 Typst 的 `leading` 与 CSS `line-height` 不同。模板内部负责基线换算和标题间距
-校准，内容文件不感知这些适配值。模板默认回退到 `plain-office-cn`，构建脚本通过
-`typst compile --input` 选择生成主题。
+校准，内容文件不感知这些适配值。正文、代码和表格的 `leading` 由 Typst
+`measure()` 读取当前字体实际行高后计算，不写死字体系数；无法从通用排版参数推导
+的块间距保存在主题的 `typstAdapter` 中。模板默认回退到 `plain-office-cn`，构建
+脚本通过 `typst compile --input` 选择生成主题。
 
 ## DOCX
 

@@ -51,6 +51,8 @@ const targets: PdfTarget[] = [
 const theme = await loadTheme();
 const targetBaseline =
   theme.typography.body.sizePt * theme.typography.body.lineHeight;
+const codeBaseline =
+  theme.typography.codeBlock.sizePt * theme.typography.codeBlock.lineHeight;
 const targetWidth =
   theme.page.widthMm * (72 / 25.4);
 const targetHeight =
@@ -114,6 +116,38 @@ for (const target of targets) {
     codeColors.size >= 6,
     `${label}: expected Lumis syntax colors, found ${codeColors.size}`,
   );
+
+  const fullBbox = run(["pdftotext", "-bbox", target.path, "-"]);
+  const codeLineYs = ["target:", "outputDir:", "strictFonts:"].map(
+    (word) => {
+      const match = fullBbox.match(
+        new RegExp(`<word[^>]*yMin="([^"]+)"[^>]*>${word}</word>`),
+      );
+      assert(match, `${label}: missing code line ${word}`);
+      return Number(match[1]);
+    },
+  );
+  for (const [index, y] of codeLineYs.slice(1).entries()) {
+    const measured = y - codeLineYs[index]!;
+    assert(
+      Math.abs(measured - codeBaseline) < 0.3,
+      `${label}: code baseline is ${measured.toFixed(3)}pt`,
+    );
+  }
+
+  if (label === "specimen-typst.pdf") {
+    const bullet = bbox.match(
+      /<word xMin="([^"]+)" yMin="[^"]+"[^>]*>•<\/word>/,
+    );
+    assert(bullet, `${label}: missing list bullet`);
+    const expectedX =
+      theme.page.marginsMm.left * (72 / 25.4) +
+      theme.typstAdapter.listIndentPt;
+    assert(
+      Math.abs(Number(bullet[1]) - expectedX) < 0.3,
+      `${label}: list indent is ${(Number(bullet[1]) - theme.page.marginsMm.left * (72 / 25.4)).toFixed(3)}pt`,
+    );
+  }
 }
 
 console.log(`PDF contract: ${checks} checks passed for ${targets.length} files.`);

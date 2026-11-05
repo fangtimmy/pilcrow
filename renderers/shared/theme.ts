@@ -153,6 +153,18 @@ export interface Theme {
       spaceAfterPt: number;
     };
   };
+  typstAdapter: {
+    imageMaxHeightMm: number;
+    listIndentPt: number;
+    headingAbovePt: [number, number, number, number];
+    headingBelowPt: [number, number, number, number];
+    quoteAbovePt: number;
+    codeAbovePt: number;
+    listAbovePt: number;
+    titleBelowPt: number;
+    subtitleBelowPt: number;
+    metaBelowPt: number;
+  };
   docx: {
     language: {
       latin: string;
