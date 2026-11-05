@@ -1,14 +1,13 @@
 # Pilcrow
 
-Pilcrow（`¶`）是一组共享视觉主题的流式文档模板。内容可以使用 Markdown、Typst、
-Python 或 TypeScript 编写，分别输出 HTML/PDF、Typst PDF 和 DOCX/PDF。
+Pilcrow（`¶`）是一组共享视觉主题的流式文档模板。内容可以使用 Markdown、Typst
+或 TypeScript 编写，分别输出 HTML/PDF、Typst PDF 和 DOCX/PDF。
 
 Markdown 不是其他格式的内容源。各渲染器共享主题、样式语义和验收样张，不共享
 正文格式。
 
 ## 环境要求
 
-- Python 使用 `uv`，禁止调用系统 Python。
 - JavaScript/TypeScript 使用 `bun`，禁止用 `node`、`npm` 或 `pnpm` 执行项目。
 - 需要 Typst、Chrome 或 Chromium、LibreOffice、Fontconfig 和 Poppler。
 - 字体由当前主题决定，项目不附带、锁定或校验字体文件。
@@ -20,7 +19,6 @@ Markdown 不是其他格式的内容源。各渲染器共享主题、样式语�
 | `CHROME_PATH` | Chrome/Chromium 可执行文件 |
 | `SOFFICE_BIN` | LibreOffice 可执行文件 |
 | `TYPST_BIN` | Typst 可执行文件 |
-| `BUN_BIN` | Python DOCX 调用 Mermaid 时使用的 Bun |
 | `FC_LIST_BIN`、`FC_MATCH_BIN` | Fontconfig 工具 |
 
 显式 CLI 参数优先于环境变量，环境变量优先于 `PATH`。项目不包含 macOS、Linux
@@ -30,7 +28,6 @@ Markdown 不是其他格式的内容源。各渲染器共享主题、样式语�
 
 ```sh
 bun install
-uv sync
 bun run check
 bun run specimen:all
 bun run verify
@@ -45,7 +42,6 @@ bun run verify
 | --- | --- | --- |
 | Markdown | Markdown + YAML front matter | HTML / PDF |
 | Typst | 原生 Typst | PDF |
-| Python DOCX | Python builder API | DOCX / PDF |
 | TypeScript DOCX | TypeScript builder API | DOCX / PDF |
 
 Markdown：
@@ -61,12 +57,6 @@ Typst 和 Mermaid 预处理：
 bun run typst:build input.typ outputs/report.pdf
 ```
 
-Python DOCX：
-
-```sh
-uv run python renderers/docx-python/build.py content.py output.docx --pdf
-```
-
 TypeScript DOCX：
 
 ```sh
@@ -77,7 +67,6 @@ bun run renderers/docx-typescript/build.ts content.ts output.docx --pdf
 
 - [Markdown](renderers/markdown/README.md)
 - [Typst](renderers/typst/README.md)
-- [Python DOCX](renderers/docx-python/README.md)
 - [TypeScript DOCX](renderers/docx-typescript/README.md)
 
 ## 主题和字体

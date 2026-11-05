@@ -13,14 +13,13 @@ bun run specimen:all
 bun run verify
 ```
 
-构建不需要常驻服务或对外监听端口。Python 必须由 `uv` 管理，JavaScript/TypeScript
-必须由 Bun 执行。
+构建不需要常驻服务或对外监听端口。JavaScript/TypeScript 必须由 Bun 执行。
 
 ## 必需命令
 
 | 命令 | 用途 |
 | --- | --- |
-| `bun`、`uv` | 项目工具链和依赖 |
+| `bun` | 项目工具链和依赖 |
 | `typst` | Typst PDF |
 | Chrome 或 Chromium | Markdown PDF、Chromium 字体检查 |
 | `soffice` 或 `libreoffice` | DOCX 转 PDF |
@@ -38,7 +37,6 @@ bun run verify
 export CHROME_PATH=/path/to/chrome
 export SOFFICE_BIN=/path/to/soffice
 export TYPST_BIN=/path/to/typst
-export BUN_BIN=/path/to/bun
 export FC_LIST_BIN=/path/to/fc-list
 export FC_MATCH_BIN=/path/to/fc-match
 ```
@@ -69,10 +67,9 @@ family。DOCX 使用 `docxName`，CSS 使用 `cssStack`，Typst 使用 `typstSta
 
 ```sh
 bun install --frozen-lockfile
-uv sync --frozen
 ```
 
-CI 应固定 Bun、uv、Python、Typst、Chrome 和 LibreOffice 的版本或基础镜像，以便
+CI 应固定 Bun、Typst、Chrome 和 LibreOffice 的版本或基础镜像，以便
 复现结果。具体版本由 CI 配置负责，项目文档不替代镜像版本管理。
 
 ## 验收
@@ -96,7 +93,7 @@ bun run verify
 
 ## Agent 禁止事项
 
-- 不使用 `node`、`npm`、`pnpm` 或系统 Python 执行项目。
+- 不使用 `node`、`npm` 或 `pnpm` 执行项目。
 - 不把字体文件提交到仓库或普通构建产物。
 - 不通过修改测试来接受缺失字体或静默 fallback。
 - 不添加平台专用的硬编码可执行文件路径。

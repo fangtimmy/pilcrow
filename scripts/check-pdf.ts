@@ -41,13 +41,6 @@ const targets: PdfTarget[] = [
     path: resolve(PROJECT_ROOT, "specimens/output/specimen-typst.pdf"),
   },
   {
-    label: "Python DOCX",
-    path: resolve(
-      PROJECT_ROOT,
-      "specimens/output/specimen-docx-python.pdf",
-    ),
-  },
-  {
     label: "TypeScript DOCX",
     path: resolve(
       PROJECT_ROOT,

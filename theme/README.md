@@ -33,7 +33,7 @@ generated/docx-theme.json
 ## 高亮
 
 `syntaxHighlighting` 定义代码颜色，`syntaxScopes` 把 Lumis scope 映射到颜色类别。
-四条渲染路径共用这份映射。修改颜色时只改 `syntaxHighlighting`；修改分类时只改
+三条渲染路径共用这份映射。修改颜色时只改 `syntaxHighlighting`；修改分类时只改
 `syntaxScopes`。
 
 ## 检查

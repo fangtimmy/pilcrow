@@ -1,7 +1,7 @@
 # TypeScript DOCX
 
-TypeScript builder 读取 `theme/generated/docx-theme.json`，与 Python 版本共享
-页面、样式 ID、字体角色和排版参数。
+TypeScript builder 读取 `theme/generated/docx-theme.json`，生成与 Markdown、
+Typst 对应的页面、样式 ID、字体角色和排版参数。
 
 ```sh
 bun run renderers/docx-typescript/build.ts content.ts output.docx --pdf

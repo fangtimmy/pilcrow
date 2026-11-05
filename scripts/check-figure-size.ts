@@ -110,10 +110,7 @@ assert(
   "Typst: image sizing arguments",
 );
 
-for (const name of [
-  "specimen-docx-python.docx",
-  "specimen-docx-typescript.docx",
-]) {
+for (const name of ["specimen-docx-typescript.docx"]) {
   const path = resolve(PROJECT_ROOT, "specimens/output", name);
   assert(existsSync(path), `Missing DOCX: ${path}`);
   const xml = unzipPart(path, "word/document.xml");
@@ -122,37 +119,5 @@ for (const name of [
     `${name}: expected 150mm x 60mm image extent`,
   );
 }
-
-const python = Bun.spawnSync(
-  [
-    "uv",
-    "run",
-    "python",
-    "-c",
-    [
-      "from pilcrow_docx.sizing import fit_figure_size as f",
-      "s = f(100, 200, width_mm=50, height_mm=60)",
-      "assert abs(s.width_mm - 30) < 0.001",
-      "assert abs(s.height_mm - 60) < 0.001",
-      "assert abs(s.scale - 0.3) < 0.001",
-      "s = f(50, 20)",
-      "assert abs(s.width_mm - 50) < 0.001",
-      "assert abs(s.height_mm - 20) < 0.001",
-    ].join("\n"),
-  ],
-  {
-    cwd: PROJECT_ROOT,
-    env: {
-      ...process.env,
-      PYTHONPATH: resolve(PROJECT_ROOT, "renderers/docx-python"),
-    },
-    stdout: "pipe",
-    stderr: "pipe",
-  },
-);
-assert(
-  python.exitCode === 0,
-  `Python sizing mismatch: ${decoder.decode(python.stderr)}`,
-);
 
 console.log(`Figure sizing contract: ${checks} checks passed.`);

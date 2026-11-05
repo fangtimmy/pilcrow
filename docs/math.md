@@ -6,7 +6,6 @@
 | --- | --- | --- |
 | Markdown | KaTeX | 行内和独立公式 |
 | Typst | 原生数学 | 行内和独立公式 |
-| Python DOCX | LaTeX -> MathML -> OMML | 尽量保持可编辑 |
 | TypeScript DOCX | `docx/math` -> OMML | 尽量保持可编辑 |
 
 公式不是跨格式的内容单源。各路径使用自己的语法和 API，不要求把同一公式转换成
@@ -53,13 +52,8 @@ KaTeX 生成 HTML 数学标记，字体和 CSS 复制到输出目录。打印前
 
 ## DOCX
 
-两个 builder 都接受 LaTeX 字符串并优先生成 Office Math：
-
-- Python 使用 `latex2mathml` 和 `mathml2omml`。
-- TypeScript 使用 `docx/math` 的 `latexToMath()`。
-
-Python 转换后会递归展开无意义的 `m:box` 行容器，并为根号补全隐藏次数，避免
-LibreOffice 显示方框。TypeScript 输出不需要同类修补。
+TypeScript builder 接受 LaTeX 字符串并通过 `docx/math` 的 `latexToMath()`
+优先生成 Office Math。
 
 如果原生 OMML 转换不稳定，可以降级为高分辨率图片。降级结果必须在构建日志中标
 记为图片公式，并且不承诺可编辑性。图片公式仍不得溢出内容区。

@@ -79,7 +79,7 @@ export function buildDocument(options: BuildOptions): void {
   rows: (
     ([Markdown], [Markdown], [HTML、PDF]),
     ([Typst], [Typst], [PDF]),
-    ([DOCX], [Python 或 TypeScript], [DOCX、PDF]),
+    ([DOCX], [TypeScript], [DOCX、PDF]),
   ),
 )
 

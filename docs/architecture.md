@@ -10,10 +10,10 @@ theme/theme.json
       +--> CSS ----------> Markdown -> HTML -> Chromium PDF
       +--> Typst tokens --> Typst PDF
       +--> Lumis theme ---> code highlighting
-      +--> DOCX styles ---> Python / TypeScript DOCX -> LibreOffice PDF
+      +--> DOCX styles ---> TypeScript DOCX -> LibreOffice PDF
 ```
 
-Markdown、Typst 和两个 DOCX builder 各自接受原生内容。共享层只提供视觉契约、
+Markdown、Typst 和 TypeScript DOCX builder 各自接受原生内容。共享层只提供视觉契约、
 公共资产和验收工具，不把一种内容格式转换成另一种。
 
 ## 主题
@@ -44,20 +44,19 @@ theme/generated/docx-theme.json
 
 ## 代码高亮
 
-四个渲染器共用 Lumis Tree-sitter 语义 scope：
+三个渲染器共用 Lumis Tree-sitter 语义 scope：
 
 ```text
 syntaxHighlighting + syntaxScopes
               |
        lumis-theme.json
               |
-  Markdown / TypeScript / Typst / Python
+  Markdown / TypeScript / Typst
 ```
 
 - Markdown 使用 `@lumis-sh/markdown-it-lumis` 输出内联样式 HTML。
 - TypeScript DOCX 使用 Lumis token 流生成着色 run。
 - Typst 构建脚本在编译前把代码围栏转换为 Typst 着色文本。
-- Python DOCX 使用 `fastpylight.tokenize()` 并读取同一份 scope 映射。
 
 未知语言保留为纯文本代码块，不猜测语法。
 
@@ -86,16 +85,14 @@ Mermaid source
 字体和静态化器版本，因此在字体或依赖变化后不会复用旧资产。
 
 Markdown 将 SVG 复制到输出目录；Typst 将 fence 或 `.mmd` 调用改写为
-`pilcrow-figure()`；TypeScript DOCX 使用 SVG 主图和 PNG fallback；Python DOCX
-建立 PNG 显示关系后补充 `asvg:svgBlip` 和 SVG relationship。
+`pilcrow-figure()`；TypeScript DOCX 使用 SVG 主图和 PNG fallback。
 
 ## 图片尺寸
 
-图片和 Mermaid 共用“等比缩放边界框”语义。TypeScript 实现在
-`renderers/shared/figure-size.ts`，Python 实现在
-`renderers/docx-python/pilcrow_docx/sizing.py`。
+图片和 Mermaid 共用“等比缩放边界框”语义，实现在
+`renderers/shared/figure-size.ts`。
 
-两个实现都执行：
+实现执行：
 
 1. 用固有尺寸和 96dpi 换算自然毫米尺寸。
 2. 根据可选 `width`、`height` 计算单一缩放比例。
@@ -103,7 +100,7 @@ Markdown 将 SVG 复制到输出目录；Typst 将 fence 或 `.mmd` 调用改写
 4. 输出最终显示宽高，不依赖渲染器隐式的 contain 行为。
 
 Markdown 在 inline 解析后消费图片尺寸 token；Typst 构建脚本解析 Mermaid fence
-和辅助函数参数；两个 DOCX builder 在插入图片前完成计算。
+和辅助函数参数；TypeScript DOCX builder 在插入图片前完成计算。
 
 ## Markdown
 
@@ -143,14 +140,8 @@ Typst 的 `leading` 与 CSS `line-height` 不同。模板内部负责基线换�
 
 ## DOCX
 
-Python 和 TypeScript builder 提供同构能力：
-
-- 相同页面参数、样式 ID、样式显示名和标题层级。
-- 相同正文、列表、引用、代码、表格和图注规格。
-- 相同字体角色、图片尺寸语义和 Mermaid fallback 约定。
-- 接近相同的公式能力。
-
-正文不共享，但必须能渲染同一份语义样张。
+TypeScript builder 生成与 Markdown、Typst 对应的页面、命名样式、正文、列表、
+引用、代码、表格、图片和公式规格。正文不共享，但必须能渲染同一份语义样张。
 
 样式原则：
 
@@ -175,8 +166,8 @@ LibreOffice、Word 和 Chromium 的分页和断行不保证完全相同。
 显式 CLI 参数 > 环境变量 > PATH
 ```
 
-支持 `CHROME_PATH`、`SOFFICE_BIN`、`TYPST_BIN`、`BUN_BIN`、
-`FC_LIST_BIN` 和 `FC_MATCH_BIN`。不包含平台专用默认路径。
+支持 `CHROME_PATH`、`SOFFICE_BIN`、`TYPST_BIN`、`FC_LIST_BIN` 和
+`FC_MATCH_BIN`。不包含平台专用默认路径。
 
 ## 错误处理
 

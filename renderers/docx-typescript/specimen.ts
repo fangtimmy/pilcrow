@@ -111,7 +111,7 @@ export async function buildDocument(document: DocumentBuilder): Promise<void> {
     [
       ["Markdown", "Markdown", "HTML、PDF"],
       ["Typst", "Typst", "PDF"],
-      ["DOCX", "Python 或 TypeScript", "DOCX、PDF"],
+      ["DOCX", "TypeScript", "DOCX、PDF"],
     ],
   );
   document.addBody("表格结束后继续普通正文，检查表格前后的流式间距。");

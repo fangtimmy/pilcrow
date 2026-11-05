@@ -124,13 +124,6 @@ assert(
 
 const docxChecks = [
   {
-    label: "Python DOCX",
-    path: resolve(
-      PROJECT_ROOT,
-      "specimens/output/specimen-mermaid-docx-python.docx",
-    ),
-  },
-  {
     label: "TypeScript DOCX",
     path: resolve(
       PROJECT_ROOT,
@@ -223,13 +216,6 @@ const pdfTargets: PdfTarget[] = [
     ),
   },
   {
-    label: "Python DOCX",
-    path: resolve(
-      PROJECT_ROOT,
-      "specimens/output/specimen-mermaid-docx-python.pdf",
-    ),
-  },
-  {
     label: "TypeScript DOCX",
     path: resolve(
       PROJECT_ROOT,
@@ -257,5 +243,5 @@ for (const target of pdfTargets) {
 }
 
 console.log(
-  `Mermaid contract: ${checks} checks passed for Markdown, Typst and both DOCX builders.`,
+  `Mermaid contract: ${checks} checks passed for Markdown, Typst and DOCX.`,
 );
