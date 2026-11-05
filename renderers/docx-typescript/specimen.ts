@@ -25,8 +25,8 @@ export async function buildDocument(document: DocumentBuilder): Promise<void> {
   );
   document.addBody([
     new Text(
-      "正文段落默认首行缩进两个汉字，并采用两端对齐。第二段继续使用相同规格，"
-        + "以便观察连续段落之间是否出现多余段间距。段落内可以包含 English words、"
+      "正文段落按主题定义处理缩进、对齐和段距。第二段继续使用相同规格，"
+      + "以便观察连续段落之间是否符合当前主题的间距规则。段落内可以包含 English words、"
         + "数字 1234567890、全角标点，以及 ",
     ),
     new InlineCode("inlineCode()"),
@@ -39,14 +39,14 @@ export async function buildDocument(document: DocumentBuilder): Promise<void> {
     new Text("italic sample", false, true),
     new Text(" 保留给西文斜体强调，"),
     new Link("链接文字", "https://www.w3.org/"),
-    new Text("保持黑色并带下划线，行内公式 "),
+    new Text("使用主题链接色，行内公式 "),
     new InlineMath("E = mc^2"),
     new Text(" 与中文正文共享基线。样式不应该依赖彩色或背景块来表达层级。"),
   ]);
 
   document.addHeading(2, "1.1 标题层级");
   document.addBody(
-    "二级标题用于组织章节内容。正文回到五号字、1.5 倍行距和两个字符首行缩进，"
+    "二级标题用于组织章节内容。正文恢复主题定义的字号、行距和缩进，"
       + "标题本身不缩进。",
   );
   document.addHeading(3, "1.1.1 三级标题");
@@ -54,7 +54,7 @@ export async function buildDocument(document: DocumentBuilder): Promise<void> {
     "三级标题与正文之间保持较小但清晰的间距，并尽量跟随至少一行正文。",
   );
   document.addHeading(4, "四级标题");
-  document.addBody("四级标题与正文同为五号字，通过黑体和间距建立层级。");
+  document.addBody("四级标题与正文共享字号层级，通过字重和间距建立层级。");
 
   document.addHeading(2, "1.2 列表");
   document.addBulletList([
@@ -80,7 +80,7 @@ export async function buildDocument(document: DocumentBuilder): Promise<void> {
       + "标题层级，不通过手工换行制造版式。",
   );
   document.addBody(
-    "引用结束后的正文恢复普通段落样式。首行缩进和两端对齐应继续生效。",
+    "引用结束后的正文恢复普通段落样式，主题定义的缩进和对齐规则继续生效。",
   );
 
   document.addHeading(2, "1.4 代码");

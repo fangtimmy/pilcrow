@@ -13,7 +13,7 @@
     <text x="195" y="92">Markdown</text>
     <text x="450" y="92">Typst</text>
     <text x="705" y="92">TypeScript DOCX</text>
-    <text x="450" y="212" font-size="21" font-weight="700">theme.json</text>
+    <text x="450" y="212" font-size="21" font-weight="700">&lt;theme&gt;.json</text>
     <text x="450" y="238" font-size="15">fonts, spacing, roles</text>
     <text x="450" y="325" font-size="18" font-weight="700">PDF output</text>
   </g>

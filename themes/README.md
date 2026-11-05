@@ -3,6 +3,12 @@
 `themes/<theme>.json` 是唯一需要手工维护的视觉源。不要直接编辑 `generated/`
 下的文件。
 
+当前内置主题：
+
+- `plain-office-cn`：默认中文办公文档主题。
+- `modern-web`：现代 Markdown 网页打印稿主题，正文使用 Liberation Sans 和
+  梦源黑体。
+
 ```sh
 bun run theme:generate
 bun run theme:check

@@ -135,9 +135,12 @@ function renderCss(theme: Theme, themeId: string): string {
   lines.push(`  --pc-inline-code-font-size: ${formatNumber(inlineCode.sizePt!)}pt;`);
   lines.push(`  --pc-inline-code-font-weight: ${inlineCode.weight ?? 400};`);
   lines.push(`  --pc-inline-code-color: ${resolveColor(theme, inlineCode.color)};`);
+  const inlineCodeChip = inlineCode.background !== undefined;
   lines.push(
-    `  --pc-inline-code-background: ${inlineCode.background ? resolveColor(theme, inlineCode.background) : "transparent"};`,
+    `  --pc-inline-code-background: ${inlineCodeChip ? resolveColor(theme, inlineCode.background!) : "transparent"};`,
   );
+  lines.push(`  --pc-inline-code-padding: ${inlineCodeChip ? "0.12em 0.3em" : "0"};`);
+  lines.push(`  --pc-inline-code-radius: ${inlineCodeChip ? "0.25em" : "0"};`);
 
   const table = theme.typography.table;
   lines.push(`  --pc-table-font-family: var(--pc-font-${table.font});`);
@@ -328,6 +331,13 @@ function renderTypst(theme: Theme, themeId: string): string {
         size: typstPt(inlineCode.sizePt!),
         weight: inlineCode.weight ?? 400,
         color: resolveColor(theme, inlineCode.color),
+        background: inlineCode.background
+          ? raw(`rgb("${resolveColor(theme, inlineCode.background)}")`)
+          : raw("none"),
+        padding: inlineCode.background
+          ? raw("(x: 0.3em, y: 0.08em)")
+          : raw("(x: 0pt, y: 0pt)"),
+        radius: inlineCode.background ? raw("0.25em") : raw("0pt"),
       },
       codeBlock: typstCodeBlock(theme, code),
       table: {

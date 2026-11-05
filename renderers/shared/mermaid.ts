@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 import { render } from "pele";
 
-import { fontStack, type Theme } from "./theme";
+import { fontStack, resolveColor, type Theme } from "./theme";
 import {
   fitFigureSize,
   type FigureSizeRequest,
@@ -14,7 +14,7 @@ import {
 
 const PROJECT_ROOT = resolve(import.meta.dir, "../..");
 const DEFAULT_CACHE_DIR = resolve(PROJECT_ROOT, "outputs/cache/mermaid");
-const CACHE_VERSION = "pele-1.13.0/static-svg-v4";
+const CACHE_VERSION = "pele-1.13.0/static-svg-v5";
 const BASE_FONT_SIZE = 14;
 
 type MermaidThemeStyle = {
@@ -34,45 +34,49 @@ function mermaidTheme(theme: Theme): MermaidThemeStyle {
 
   const diagramFont = fontStack(theme, "heading", "css").join(", ");
   const monoFont = fontStack(theme, "mono", "css").join(", ");
+  const background = resolveColor(theme, "page");
+  const foreground = resolveColor(theme, "text");
+  const muted = theme.syntaxHighlighting.comment;
+  const surfaceAlt = resolveColor(theme, theme.typography.codeBlock.background);
   style = {
     diagramFont,
     monoFont,
     defaultFont: fontStack(theme, "heading", "css")[0]!,
     variables: {
-      "--pele-bg": "#ffffff",
-      "--pele-fg": "#000000",
-      "--pele-fg-on-light": "#000000",
-      "--pele-fg-on-dark": "#ffffff",
-      "--pele-muted": "#4d4d4d",
-      "--pele-line": "#000000",
-      "--pele-surface": "#ffffff",
-      "--pele-surface-alt": "#f5f5f5",
-      "--pele-border": "#000000",
-      "--pele-accent": "#000000",
-      "--pele-critical": "#000000",
-      "--pele-error": "#000000",
+      "--pele-bg": background,
+      "--pele-fg": foreground,
+      "--pele-fg-on-light": foreground,
+      "--pele-fg-on-dark": background,
+      "--pele-muted": muted,
+      "--pele-line": foreground,
+      "--pele-surface": background,
+      "--pele-surface-alt": surfaceAlt,
+      "--pele-border": foreground,
+      "--pele-accent": foreground,
+      "--pele-critical": foreground,
+      "--pele-error": foreground,
       "--pele-font": diagramFont,
       "--pele-font-mono": monoFont,
       "--pele-title-weight": "700",
       "--pele-heading-weight": "700",
       "--pele-bold-weight": "700",
       "--pele-radius": "4",
-      "--pele-series-1": "#000000",
-      "--pele-series-2": "#4d4d4d",
-      "--pele-series-3": "#666666",
-      "--pele-series-4": "#7f7f7f",
-      "--pele-series-5": "#999999",
-      "--pele-series-6": "#b3b3b3",
-      "--pele-series-7": "#cccccc",
-      "--pele-series-8": "#e6e6e6",
-      "--_bg": "#ffffff",
-      "--_fg": "#000000",
-      "--_m": "#4d4d4d",
-      "--_l": "#000000",
-      "--_s": "#ffffff",
-      "--_a": "#f5f5f5",
-      "--_b": "#000000",
-      "--_c": "#000000",
+      "--pele-series-1": foreground,
+      "--pele-series-2": muted,
+      "--pele-series-3": muted,
+      "--pele-series-4": muted,
+      "--pele-series-5": surfaceAlt,
+      "--pele-series-6": surfaceAlt,
+      "--pele-series-7": background,
+      "--pele-series-8": background,
+      "--_bg": background,
+      "--_fg": foreground,
+      "--_m": muted,
+      "--_l": foreground,
+      "--_s": background,
+      "--_a": surfaceAlt,
+      "--_b": foreground,
+      "--_c": foreground,
       "--_r": "4",
       "--_fm": monoFont,
     },
@@ -189,7 +193,7 @@ function setRootAttributes(
       ["height", String(height)],
       ["font-family", style.diagramFont],
       ["font-size", String(BASE_FONT_SIZE)],
-      ["fill", "#000000"],
+      ["fill", style.variables["--pele-fg"]!],
       ["preserveAspectRatio", "xMidYMid meet"],
     ] as const) {
       next = removeAttribute(next, name);
@@ -232,6 +236,8 @@ function hashSource(source: string, theme: Theme): string {
   hasher.update(style.diagramFont);
   hasher.update("\0");
   hasher.update(style.monoFont);
+  hasher.update("\0");
+  hasher.update(JSON.stringify(Object.entries(style.variables).sort()));
   hasher.update("\0");
   hasher.update(source.replaceAll("\r\n", "\n").trim());
   return hasher.digest("hex").slice(0, 20);
@@ -302,22 +308,22 @@ export async function ensureMermaidAsset(
     config: {
       theme: "base",
       themeVariables: {
-        background: "#ffffff",
+        background: style.variables["--pele-bg"]!,
         fontFamily: style.diagramFont,
         fontSize: `${BASE_FONT_SIZE}px`,
-        primaryColor: "#ffffff",
-        primaryTextColor: "#000000",
-        primaryBorderColor: "#000000",
-        secondaryColor: "#ffffff",
-        tertiaryColor: "#ffffff",
-        lineColor: "#000000",
-        textColor: "#000000",
-        mainBkg: "#ffffff",
-        nodeBorder: "#000000",
-        nodeTextColor: "#000000",
-        clusterBkg: "#ffffff",
-        clusterBorder: "#000000",
-        edgeLabelBackground: "#ffffff",
+        primaryColor: style.variables["--pele-surface"]!,
+        primaryTextColor: style.variables["--pele-fg"]!,
+        primaryBorderColor: style.variables["--pele-border"]!,
+        secondaryColor: style.variables["--pele-surface"]!,
+        tertiaryColor: style.variables["--pele-surface-alt"]!,
+        lineColor: style.variables["--pele-line"]!,
+        textColor: style.variables["--pele-fg"]!,
+        mainBkg: style.variables["--pele-surface"]!,
+        nodeBorder: style.variables["--pele-border"]!,
+        nodeTextColor: style.variables["--pele-fg"]!,
+        clusterBkg: style.variables["--pele-surface"]!,
+        clusterBorder: style.variables["--pele-border"]!,
+        edgeLabelBackground: style.variables["--pele-surface"]!,
       },
       flowchart: {
         htmlLabels: false,
@@ -332,7 +338,7 @@ export async function ensureMermaidAsset(
       mode: "width",
       value: rasterWidth(result.width, result.height),
     },
-    background: "#ffffff",
+    background: style.variables["--pele-bg"]!,
     font: {
       loadSystemFonts: true,
       defaultFontFamily: style.defaultFont,

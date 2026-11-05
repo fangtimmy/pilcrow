@@ -180,6 +180,8 @@
   --pc-inline-code-font-weight: 400;
   --pc-inline-code-color: #000000;
   --pc-inline-code-background: transparent;
+  --pc-inline-code-padding: 0;
+  --pc-inline-code-radius: 0;
   --pc-table-font-family: var(--pc-font-body);
   --pc-table-font-size: 10pt;
   --pc-table-line-height: 1.3;

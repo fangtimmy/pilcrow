@@ -82,6 +82,9 @@ bun run check
 `fontFamilies` 和 `fontRoles` 使用机器上已有的其他字体。只要当前主题声明的
 family 能被 Fontconfig 和 Typst 找到，构建和检查就按该主题执行。
 
+内置主题是 `plain-office-cn` 和 `modern-web`。前者是默认中文办公文档风格，
+后者提供无衬线正文、左对齐段落、带底色的行内代码和代码块，以及蓝色链接。
+
 构建器通过 `--theme <id>` 选择主题。不同主题的输出仍写在同一目录，只有未显式
 指定输出路径时才会在文件名后追加主题 ID。
 
@@ -112,7 +115,7 @@ bun run verify      # 已生成样张的 PDF、DOCX、Mermaid、图片尺寸契�
 - [技术架构](docs/architecture.md)
 - [数学公式](docs/math.md)
 - [CI 环境准备](docs/ci.md)
-- [主题源](theme/README.md)
+- [主题源](themes/README.md)
 - [样张说明](specimens/README.md)
 
 `docs/` 是设计契约。改变冻结的视觉或架构决策时，先更新对应文档。

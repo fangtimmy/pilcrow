@@ -164,6 +164,9 @@
       size: 9.5pt,
       weight: 400,
       color: "#000000",
+      background: none,
+      padding: (x: 0pt, y: 0pt),
+      radius: 0pt,
     ),
     codeBlock: (
       font: ("Maple Mono NF",),

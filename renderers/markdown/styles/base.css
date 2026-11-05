@@ -57,7 +57,7 @@ body {
   font-family: var(--pc-caption-font-family);
   font-size: var(--pc-caption-font-size);
   line-height: var(--pc-caption-line-height);
-  text-align: center;
+  text-align: var(--pc-title-align);
 }
 
 .content > :first-child {
@@ -174,9 +174,14 @@ body {
 
 .content :not(pre) > code {
   color: var(--pc-inline-code-color);
+  background: var(--pc-inline-code-background);
+  border-radius: var(--pc-inline-code-radius);
   font-family: var(--pc-inline-code-font-family);
   font-size: var(--pc-inline-code-font-size);
   font-weight: var(--pc-inline-code-font-weight);
+  padding: var(--pc-inline-code-padding);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .content pre {

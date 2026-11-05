@@ -31,6 +31,7 @@ export type DocxStyleSpec = {
   bold?: boolean;
   weight?: number;
   color?: string;
+  background?: string;
   underline?: boolean;
   alignment?: "left" | "center" | "both";
   lineSpacing?: {
@@ -183,6 +184,9 @@ function docxCharacterStyle(
     bold: (style.weight ?? 400) >= 600,
     weight: style.weight ?? 400,
     color: resolveColor(theme, style.color),
+    background: style.background
+      ? resolveColor(theme, style.background)
+      : undefined,
     underline: style.underline ?? false,
   };
 }
@@ -263,6 +267,7 @@ export function buildDocxTheme(theme: Theme): DocxTheme {
     meta: docxParagraphStyle(theme, theme.typography.caption, {
       styleId: ids.meta!,
       name: "Pilcrow Meta",
+      align: theme.typography.title.align,
       spaceBeforePt: 0,
       spaceAfterPt: theme.typography.title.spaceAfterPt,
     }),

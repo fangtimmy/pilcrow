@@ -1,0 +1,439 @@
+{
+  "$schema": "./theme.schema.json",
+  "version": 1,
+  "page": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginsMm": {
+      "top": 20,
+      "right": 20,
+      "bottom": 20,
+      "left": 20
+    }
+  },
+  "colors": {
+    "text": "#24292F",
+    "page": "#FFFFFF",
+    "codeBackground": "#F6F8FA",
+    "inlineCodeBackground": "#EFF2F5",
+    "codeBorder": "#D0D7DE",
+    "rule": "#D8DEE4",
+    "link": "#0969DA"
+  },
+  "syntaxHighlighting": {
+    "comment": "#6E7781",
+    "keyword": "#CF222E",
+    "string": "#0A3069",
+    "number": "#0550AE",
+    "function": "#8250DF",
+    "type": "#953800",
+    "property": "#116329",
+    "meta": "#0969DA"
+  },
+  "syntaxScopes": {
+    "comment": [
+      "comment"
+    ],
+    "keyword": [
+      "keyword"
+    ],
+    "string": [
+      "string",
+      "character"
+    ],
+    "number": [
+      "number",
+      "boolean",
+      "constant"
+    ],
+    "function": [
+      "function"
+    ],
+    "type": [
+      "type",
+      "constructor",
+      "namespace",
+      "module"
+    ],
+    "property": [
+      "property",
+      "variable.member",
+      "attribute",
+      "tag.attribute",
+      "label"
+    ],
+    "meta": [
+      "meta",
+      "tag"
+    ]
+  },
+  "fontFamilies": {
+    "liberationSerif": {
+      "label": "Liberation Serif",
+      "fontconfigNames": [
+        "Liberation Serif"
+      ],
+      "typstNames": [
+        "Liberation Serif"
+      ],
+      "cssStack": [
+        "Liberation Serif"
+      ],
+      "typstStack": [
+        "Liberation Serif"
+      ],
+      "docxName": "Liberation Serif"
+    },
+    "liberationSans": {
+      "label": "Liberation Sans",
+      "fontconfigNames": [
+        "Liberation Sans"
+      ],
+      "typstNames": [
+        "Liberation Sans"
+      ],
+      "cssStack": [
+        "Liberation Sans"
+      ],
+      "typstStack": [
+        "Liberation Sans"
+      ],
+      "docxName": "Liberation Sans"
+    },
+    "dreamHanSerif": {
+      "label": "梦源宋体 CN",
+      "fontconfigNames": [
+        "梦源宋体 CN",
+        "Dream Han Serif CN"
+      ],
+      "typstNames": [
+        "Dream Han Serif"
+      ],
+      "cssAlias": "Pilcrow Body CJK",
+      "cssFaces": [
+        {
+          "weight": 400,
+          "style": "normal",
+          "postScriptName": "DreamHanSerifCN-W7",
+          "sources": [
+            "Dream Han Serif CN W7",
+            "梦源宋体 CN W7"
+          ]
+        },
+        {
+          "weight": 700,
+          "style": "normal",
+          "postScriptName": "DreamHanSerifCN-W19",
+          "sources": [
+            "Dream Han Serif CN W19",
+            "梦源宋体 CN W19"
+          ]
+        }
+      ],
+      "cssStack": [
+        "Pilcrow Body CJK",
+        "Source Han Serif SC",
+        "Noto Serif CJK SC",
+        "Songti SC"
+      ],
+      "typstStack": [
+        "Dream Han Serif",
+        "Songti SC"
+      ],
+      "docxName": "梦源宋体 CN"
+    },
+    "dreamHanSans": {
+      "label": "梦源黑体 CN",
+      "fontconfigNames": [
+        "梦源黑体 CN",
+        "Dream Han Sans CN"
+      ],
+      "typstNames": [
+        "Dream Han Sans"
+      ],
+      "cssAlias": "Pilcrow Heading CJK",
+      "cssFaces": [
+        {
+          "weight": 400,
+          "style": "normal",
+          "postScriptName": "DreamHanSansCN-W8",
+          "sources": [
+            "Dream Han Sans CN W8",
+            "梦源黑体 CN W8"
+          ]
+        },
+        {
+          "weight": 700,
+          "style": "normal",
+          "postScriptName": "DreamHanSansCN-W21",
+          "sources": [
+            "Dream Han Sans CN W21",
+            "梦源黑体 CN W21"
+          ]
+        }
+      ],
+      "cssStack": [
+        "Pilcrow Heading CJK",
+        "Source Han Sans SC",
+        "Noto Sans CJK SC",
+        "Heiti SC"
+      ],
+      "typstStack": [
+        "Dream Han Sans",
+        "Heiti SC"
+      ],
+      "docxName": "梦源黑体 CN"
+    },
+    "mapleMono": {
+      "label": "Maple Mono NF CN",
+      "fontconfigNames": [
+        "Maple Mono NF CN",
+        "Maple Mono NF"
+      ],
+      "typstNames": [
+        "Maple Mono NF"
+      ],
+      "cssStack": [
+        "Maple Mono NF CN"
+      ],
+      "typstStack": [
+        "Maple Mono NF"
+      ],
+      "docxName": "Maple Mono NF CN"
+    }
+  },
+  "fontRoles": {
+    "body": {
+      "latin": "liberationSans",
+      "cjk": "dreamHanSans",
+      "generic": "sans-serif"
+    },
+    "heading": {
+      "latin": "liberationSans",
+      "cjk": "dreamHanSans",
+      "generic": "sans-serif"
+    },
+    "mono": {
+      "latin": "mapleMono",
+      "cjk": "mapleMono",
+      "generic": "monospace"
+    }
+  },
+  "typography": {
+    "title": {
+      "font": "heading",
+      "sizePt": 24,
+      "lineHeight": 1.25,
+      "spaceBeforePt": 0,
+      "spaceAfterPt": 6,
+      "align": "left",
+      "weight": 700,
+      "firstLineIndentEm": 0
+    },
+    "subtitle": {
+      "font": "body",
+      "sizePt": 13,
+      "lineHeight": 1.4,
+      "spaceBeforePt": 0,
+      "spaceAfterPt": 18,
+      "align": "left",
+      "weight": 400,
+      "firstLineIndentEm": 0
+    },
+    "h1": {
+      "font": "heading",
+      "sizePt": 18,
+      "lineHeight": 1.35,
+      "spaceBeforePt": 20,
+      "spaceAfterPt": 6,
+      "align": "left",
+      "weight": 700,
+      "firstLineIndentEm": 0
+    },
+    "h2": {
+      "font": "heading",
+      "sizePt": 15,
+      "lineHeight": 1.35,
+      "spaceBeforePt": 16,
+      "spaceAfterPt": 4,
+      "align": "left",
+      "weight": 700,
+      "firstLineIndentEm": 0
+    },
+    "h3": {
+      "font": "heading",
+      "sizePt": 12.5,
+      "lineHeight": 1.35,
+      "spaceBeforePt": 12,
+      "spaceAfterPt": 3,
+      "align": "left",
+      "weight": 700,
+      "firstLineIndentEm": 0
+    },
+    "h4": {
+      "font": "heading",
+      "sizePt": 11,
+      "lineHeight": 1.35,
+      "spaceBeforePt": 10,
+      "spaceAfterPt": 2,
+      "align": "left",
+      "weight": 700,
+      "firstLineIndentEm": 0
+    },
+    "body": {
+      "font": "body",
+      "sizePt": 11,
+      "lineHeight": 1.65,
+      "spaceBeforePt": 0,
+      "spaceAfterPt": 8,
+      "align": "left",
+      "weight": 400,
+      "firstLineIndentEm": 0
+    },
+    "list": {
+      "font": "body",
+      "sizePt": 11,
+      "lineHeight": 1.65,
+      "spaceBeforePt": 0,
+      "spaceAfterPt": 0,
+      "align": "left",
+      "weight": 400,
+      "firstLineIndentEm": 0,
+      "leftIndentEm": 1.5
+    },
+    "quote": {
+      "font": "body",
+      "sizePt": 11,
+      "lineHeight": 1.65,
+      "spaceBeforePt": 8,
+      "spaceAfterPt": 8,
+      "align": "left",
+      "weight": 400,
+      "firstLineIndentEm": 0,
+      "leftIndentEm": 1,
+      "paddingLeftEm": 1,
+      "borderWidthPt": 2,
+      "borderColor": "codeBorder"
+    },
+    "inlineCode": {
+      "font": "mono",
+      "sizePt": 9.5,
+      "weight": 400,
+      "color": "text",
+      "background": "inlineCodeBackground"
+    },
+    "codeBlock": {
+      "font": "mono",
+      "sizePt": 9.5,
+      "lineHeight": 1.5,
+      "spaceBeforePt": 8,
+      "spaceAfterPt": 12,
+      "align": "left",
+      "weight": 400,
+      "firstLineIndentEm": 0,
+      "background": "codeBackground",
+      "borderWidthPt": 1,
+      "borderColor": "codeBorder",
+      "paddingTopPt": 9,
+      "paddingRightPt": 12,
+      "paddingBottomPt": 9,
+      "paddingLeftPt": 12
+    },
+    "table": {
+      "font": "body",
+      "sizePt": 10,
+      "lineHeight": 1.5,
+      "spaceBeforePt": 8,
+      "spaceAfterPt": 10,
+      "align": "left",
+      "weight": 400,
+      "firstLineIndentEm": 0,
+      "headerWeight": 700,
+      "borderTopPt": 1,
+      "borderHeaderPt": 1,
+      "borderBottomPt": 1,
+      "borderColor": "codeBorder",
+      "cellPaddingPt": 6
+    },
+    "caption": {
+      "font": "body",
+      "sizePt": 9,
+      "lineHeight": 1.4,
+      "spaceBeforePt": 4,
+      "spaceAfterPt": 8,
+      "align": "center",
+      "weight": 400,
+      "firstLineIndentEm": 0
+    },
+    "link": {
+      "color": "link",
+      "underline": true
+    },
+    "rule": {
+      "widthPt": 1,
+      "color": "rule",
+      "spaceBeforePt": 14,
+      "spaceAfterPt": 14
+    },
+    "image": {
+      "align": "center",
+      "maxWidthPercent": 100,
+      "spaceBeforePt": 8,
+      "spaceAfterPt": 6
+    },
+    "math": {
+      "displayAlign": "center",
+      "spaceBeforePt": 8,
+      "spaceAfterPt": 8
+    }
+  },
+  "typstAdapter": {
+    "imageMaxHeightMm": 205,
+    "listIndentPt": 16.5,
+    "headingAbovePt": [
+      0,
+      8,
+      6,
+      6
+    ],
+    "headingBelowPt": [
+      2,
+      4,
+      4,
+      4
+    ],
+    "quoteAbovePt": 0,
+    "codeAbovePt": 0,
+    "listAbovePt": 8,
+    "titleBelowPt": 12,
+    "subtitleBelowPt": 15,
+    "metaBelowPt": 12
+  },
+  "docx": {
+    "language": {
+      "latin": "en-US",
+      "eastAsia": "zh-CN"
+    },
+    "styleIds": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "h1": "Heading1",
+      "h2": "Heading2",
+      "h3": "Heading3",
+      "h4": "Heading4",
+      "body": "Normal",
+      "list": "ListParagraph",
+      "quote": "PilcrowQuote",
+      "codeBlock": "PilcrowCode",
+      "inlineCode": "PilcrowInlineCode",
+      "table": "PilcrowTableText",
+      "tableCaption": "PilcrowTableCaption",
+      "figureCaption": "PilcrowFigureCaption",
+      "meta": "PilcrowMeta",
+      "figure": "PilcrowFigure",
+      "math": "PilcrowMath",
+      "rule": "PilcrowRule",
+      "link": "PilcrowHyperlink"
+    }
+  }
+}

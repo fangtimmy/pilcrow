@@ -202,6 +202,9 @@ function runProperties(
     boldComplexScript: spec.bold ?? false,
     italics: false,
     color: hexColor(spec.color ?? theme.documentDefaults.color),
+    ...(spec.background
+      ? { shading: { fill: hexColor(spec.background) } }
+      : {}),
     language: {
       value: theme.documentDefaults.language.latin,
       eastAsia: theme.documentDefaults.language.eastAsia,
@@ -593,6 +596,7 @@ export class DocumentBuilder {
             children: [
               new TableCell({
                 margins: cellMargins,
+                shading: { fill: hexColor(codeTheme.background) },
                 children: [
                   new Paragraph({
                     style: this.styleId("codeBlock"),

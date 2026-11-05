@@ -28,6 +28,9 @@ Markdown、Typst 和 TypeScript DOCX builder 各自接受原生内容。共享�
 - 代码高亮色和 Lumis scope 映射。
 - DOCX 样式 ID 和语言。
 
+内置主题是 `plain-office-cn`（默认）和 `modern-web`。新增主题只需要增加一份
+JSON 源文件；渲染器通过同一套主题类型和生成流程读取它，不需要主题分支。
+
 `bun run theme:generate` 生成：
 
 ```text
@@ -85,7 +88,7 @@ Mermaid source
 - 使用 Resvg 从同一 SVG 生成 PNG。
 
 资产缓存在 `outputs/cache/mermaid/`。缓存哈希包含规范化源码、Pele 版本、主题
-字体和静态化器版本，因此在字体或依赖变化后不会复用旧资产。
+字体、主题颜色和静态化器版本，因此在字体或依赖变化后不会复用旧资产。
 
 Markdown 将 SVG 复制到输出目录；Typst 将 fence 或 `.mmd` 调用改写为
 `pilcrow-figure()`；TypeScript DOCX 使用 SVG 主图和 PNG fallback。

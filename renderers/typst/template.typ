@@ -4,6 +4,7 @@
 ): pc-theme
 
 #let pc-black = rgb(pc-theme.color.text)
+#let pc-align(value) = if value == "center" { center } else { left }
 
 #let pilcrow-code-frame(body) = context {
   let natural = measure(text(
@@ -51,7 +52,7 @@
   width: 100%,
   above: space-before,
   below: space-after,
-  align(center, text(
+  align(pc-align(pc-theme.typography.caption.align), text(
     font: pc-theme.typography.caption.font,
     size: pc-theme.typography.caption.size,
     weight: pc-theme.typography.caption.weight,
@@ -91,14 +92,17 @@
         y: pc-theme.typography.table.cellPadding,
       ),
       align: left + horizon,
-      table.hline(stroke: pc-theme.typography.table.borderTop + pc-black),
+      table.hline(stroke: pc-theme.typography.table.borderTop
+        + rgb(pc-theme.typography.table.borderColor)),
       table.header(..header.map(cell => text(
         weight: pc-theme.typography.table.headerWeight,
         cell,
       ))),
-      table.hline(stroke: pc-theme.typography.table.borderHeader + pc-black),
+      table.hline(stroke: pc-theme.typography.table.borderHeader
+        + rgb(pc-theme.typography.table.borderColor)),
       ..rows.flatten(),
-      table.hline(stroke: pc-theme.typography.table.borderBottom + pc-black),
+      table.hline(stroke: pc-theme.typography.table.borderBottom
+        + rgb(pc-theme.typography.table.borderColor)),
     )
     },
   )
@@ -194,12 +198,12 @@
   set raw(theme: none)
   set par(
     leading: body-leading,
-    spacing: body-leading,
+    spacing: body-leading + pc-theme.typography.body.spaceAfter,
     first-line-indent: (
       amount: pc-theme.typography.body.firstLineIndent,
       all: true,
     ),
-    justify: true,
+    justify: pc-theme.typography.body.align == "justify",
   )
 
   set heading(numbering: none)
@@ -209,12 +213,12 @@
     below: pc-theme.typography.h1.spaceAfter
       + pc-theme.typstAdapter.headingBelow.at(0),
     sticky: true,
-    text(
-      font: pc-theme.typography.h1.font,
-      size: pc-theme.typography.h1.size,
-      weight: pc-theme.typography.h1.weight,
-      it.body,
-    ),
+    align(pc-align(pc-theme.typography.h1.align), text(
+        font: pc-theme.typography.h1.font,
+        size: pc-theme.typography.h1.size,
+        weight: pc-theme.typography.h1.weight,
+        it.body,
+      )),
   )
   show heading.where(level: 2): it => block(
     above: pc-theme.typography.h2.spaceBefore
@@ -222,12 +226,12 @@
     below: pc-theme.typography.h2.spaceAfter
       + pc-theme.typstAdapter.headingBelow.at(1),
     sticky: true,
-    text(
+    align(pc-align(pc-theme.typography.h2.align), text(
       font: pc-theme.typography.h2.font,
       size: pc-theme.typography.h2.size,
       weight: pc-theme.typography.h2.weight,
       it.body,
-    ),
+    )),
   )
   show heading.where(level: 3): it => block(
     above: pc-theme.typography.h3.spaceBefore
@@ -235,12 +239,12 @@
     below: pc-theme.typography.h3.spaceAfter
       + pc-theme.typstAdapter.headingBelow.at(2),
     sticky: true,
-    text(
+    align(pc-align(pc-theme.typography.h3.align), text(
       font: pc-theme.typography.h3.font,
       size: pc-theme.typography.h3.size,
       weight: pc-theme.typography.h3.weight,
       it.body,
-    ),
+    )),
   )
   show heading.where(level: 4): it => block(
     above: pc-theme.typography.h4.spaceBefore
@@ -248,12 +252,12 @@
     below: pc-theme.typography.h4.spaceAfter
       + pc-theme.typstAdapter.headingBelow.at(3),
     sticky: true,
-    text(
+    align(pc-align(pc-theme.typography.h4.align), text(
       font: pc-theme.typography.h4.font,
       size: pc-theme.typography.h4.size,
       weight: pc-theme.typography.h4.weight,
       it.body,
-    ),
+    )),
   )
 
   set list(
@@ -280,17 +284,27 @@
       below: body-leading,
       inset: (left: pc-theme.typography.quote.paddingLeft),
       stroke: (
-        left: pc-theme.typography.quote.borderWidth + pc-black,
+        left: pc-theme.typography.quote.borderWidth
+          + rgb(pc-theme.typography.quote.borderColor),
       ),
-      it.body,
+      {
+        set par(justify: pc-theme.typography.quote.align == "justify")
+        it.body
+      },
     ),
   )
 
-  show raw.where(block: false): set text(
-    font: pc-theme.typography.inlineCode.font,
-    size: pc-theme.typography.inlineCode.size,
-    weight: pc-theme.typography.inlineCode.weight,
-    fill: rgb(pc-theme.typography.inlineCode.color),
+  show raw.where(block: false): it => box(
+    fill: pc-theme.typography.inlineCode.background,
+    inset: pc-theme.typography.inlineCode.padding,
+    radius: pc-theme.typography.inlineCode.radius,
+    text(
+      font: pc-theme.typography.inlineCode.font,
+      size: pc-theme.typography.inlineCode.size,
+      weight: pc-theme.typography.inlineCode.weight,
+      fill: rgb(pc-theme.typography.inlineCode.color),
+      it.text,
+    ),
   )
   show raw.where(block: true): pilcrow-code-frame
 
@@ -308,7 +322,7 @@
       width: 100%,
       above: pc-theme.typography.title.spaceBefore,
       below: pc-theme.typstAdapter.titleBelow,
-      align(center, text(
+      align(pc-align(pc-theme.typography.title.align), text(
         font: pc-theme.typography.title.font,
         size: pc-theme.typography.title.size,
         weight: pc-theme.typography.title.weight,
@@ -321,7 +335,7 @@
       width: 100%,
       above: pc-theme.typography.subtitle.spaceBefore,
       below: pc-theme.typstAdapter.subtitleBelow,
-      align(center, text(
+      align(pc-align(pc-theme.typography.subtitle.align), text(
         font: pc-theme.typography.subtitle.font,
         size: pc-theme.typography.subtitle.size,
         weight: pc-theme.typography.subtitle.weight,
@@ -341,7 +355,7 @@
       width: 100%,
       above: pc-theme.typography.caption.spaceBefore,
       below: pc-theme.typstAdapter.metaBelow,
-      align(center, text(
+      align(pc-align(pc-theme.typography.title.align), text(
         font: pc-theme.typography.caption.font,
         size: pc-theme.typography.caption.size,
         weight: pc-theme.typography.caption.weight,
