@@ -63,5 +63,5 @@ specimens/output/specimen-markdown.html
 specimens/output/specimen-markdown.pdf
 ```
 
-默认使用 `/Applications/Google Chrome.app`。其他位置可通过 `CHROME_PATH` 或
-`--chrome <path>` 指定。
+Chrome 默认从 `PATH` 查找。其他位置可通过 `CHROME_PATH` 或 `--chrome <path>`
+指定。

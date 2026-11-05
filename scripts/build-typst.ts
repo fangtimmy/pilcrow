@@ -24,8 +24,14 @@ import {
   fitMermaidSize,
   mermaidSizeWarnings,
 } from "../renderers/shared/mermaid";
+import { resolveExecutable } from "../renderers/shared/executable";
 
 const projectRoot = resolve(import.meta.dir, "..");
+const typst = resolveExecutable({
+  label: "Typst",
+  env: "TYPST_BIN",
+  commands: ["typst"],
+});
 const inputArg = Bun.argv[2];
 
 if (!inputArg) {
@@ -369,7 +375,7 @@ let exitCode = 1;
 try {
   const proc = Bun.spawn(
     [
-      "typst",
+      typst,
       "compile",
       "--root",
       projectRoot,

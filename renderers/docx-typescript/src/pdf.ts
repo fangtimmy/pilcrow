@@ -4,20 +4,14 @@ import { tmpdir } from "node:os";
 import { basename, dirname, extname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { resolveExecutable } from "../../shared/executable";
+
 function findSoffice(): string {
-  const candidates = [
-    process.env.SOFFICE_BIN,
-    "/Applications/LibreOffice.app/Contents/MacOS/soffice",
-    Bun.which("libreoffice"),
-    Bun.which("soffice"),
-    resolve(import.meta.dir, "../../../tools/bin/soffice"),
-  ];
-  for (const candidate of candidates) {
-    if (candidate && existsSync(candidate)) {
-      return candidate;
-    }
-  }
-  throw new Error("LibreOffice executable not found. Set SOFFICE_BIN.");
+  return resolveExecutable({
+    label: "LibreOffice",
+    env: "SOFFICE_BIN",
+    commands: ["soffice", "libreoffice"],
+  });
 }
 
 export async function convertToPdf(

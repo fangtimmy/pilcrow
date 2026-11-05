@@ -222,10 +222,12 @@ export PATH="$HOME/.bun/bin:$HOME/.local/bin:$PATH"
 export CHROME_PATH="/usr/bin/google-chrome"
 ```
 
-只有 LibreOffice 不在标准路径时才设置：
+只有可执行文件不在标准路径时才设置：
 
 ```sh
-export SOFFICE_BIN="/path/to/libreoffice"
+export SOFFICE_BIN="/path/to/soffice"
+export TYPST_BIN="/path/to/typst"
+export BUN_BIN="/path/to/bun"
 ```
 
 ## 8. 安装验收

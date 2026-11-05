@@ -1,4 +1,5 @@
 import { loadTheme } from "./theme";
+import { resolveExecutable } from "../renderers/shared/executable";
 
 const strict = Bun.argv.includes("--strict");
 
@@ -56,9 +57,13 @@ function parseTypstFonts(output: string): Set<string> {
   return families;
 }
 
-function matchedFace(family: string, weight: "regular" | "bold"): string {
+function matchedFace(
+  command: string,
+  family: string,
+  weight: "regular" | "bold",
+): string {
   const output = run([
-    "fc-match",
+    command,
     "-f",
     "%{family}\t%{style}\t%{file}",
     `${family}:weight=${weight}`,
@@ -69,14 +74,29 @@ function matchedFace(family: string, weight: "regular" | "bold"): string {
 
 async function main(): Promise<void> {
   const theme = await loadTheme();
+  const fcList = resolveExecutable({
+    label: "fontconfig",
+    env: "FC_LIST_BIN",
+    commands: ["fc-list"],
+  });
+  const fcMatch = resolveExecutable({
+    label: "fontconfig",
+    env: "FC_MATCH_BIN",
+    commands: ["fc-match"],
+  });
+  const typstCommand = resolveExecutable({
+    label: "Typst",
+    env: "TYPST_BIN",
+    commands: ["typst"],
+  });
   let fontconfig: Map<string, Set<string>>;
   let typst: Set<string>;
 
   try {
     fontconfig = parseFontconfig(
-      run(["fc-list", "--format", "%{family}\t%{file}\n"]),
+      run([fcList, "--format", "%{family}\t%{file}\n"]),
     );
-    typst = parseTypstFonts(run(["typst", "fonts", "--variants"]));
+    typst = parseTypstFonts(run([typstCommand, "fonts", "--variants"]));
   } catch (error) {
     console.error(String(error));
     console.error("Font checking requires `fc-list` and `typst` on PATH.");
@@ -106,8 +126,8 @@ async function main(): Promise<void> {
     }
 
     const files = fontconfig.get(normalize(fontconfigName)) ?? new Set<string>();
-    const regularFace = matchedFace(fontconfigName, "regular");
-    const boldFace = matchedFace(fontconfigName, "bold");
+    const regularFace = matchedFace(fcMatch, fontconfigName, "regular");
+    const boldFace = matchedFace(fcMatch, fontconfigName, "bold");
     console.log(
       `[ok] ${id}: fontconfig=${fontconfigName} (${files.size} faces), typst=${typstName}`,
     );

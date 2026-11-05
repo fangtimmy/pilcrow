@@ -373,8 +373,8 @@ LibreOffice 在打开 DOCX 时会把梦源字体的通用 family name 映射到�
 ### 6.4 PDF 转换
 
 DOCX 统一通过 LibreOffice headless 转 PDF。LibreOffice 输出是视觉验收基准。
-可执行文件按 `SOFFICE_BIN`、macOS 应用包、`PATH`、项目内置路径的顺序查找。
-这样既允许 CI 显式覆盖，也避免误用环境注入的包装脚本。
+可执行文件先读取 `SOFFICE_BIN`，否则从 `PATH` 查找 `soffice` 或 `libreoffice`。
+项目不包含平台专用路径。
 
 如果 DOCX 需要交给 Word 用户，仍需接受 Word 与 LibreOffice 在断行、分页和表格
 高度上的差异。首版不承诺两者 PDF 完全相同。

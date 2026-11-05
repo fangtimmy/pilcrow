@@ -26,6 +26,7 @@ import {
   fitMermaidSize,
   mermaidSizeWarnings,
 } from "../../shared/mermaid";
+import { resolveExecutable } from "../../shared/executable";
 
 const PROJECT_ROOT = resolve(import.meta.dir, "../../..");
 const require = createRequire(import.meta.url);
@@ -399,21 +400,13 @@ async function renderMermaidFences(
 }
 
 function findChrome(chromePath?: string): string {
-  const candidates = [
+  return resolveExecutable(
+    {
+      label: "Chrome",
+      env: "CHROME_PATH",
+      commands: ["google-chrome", "chromium", "chrome"],
+    },
     chromePath,
-    process.env.CHROME_PATH,
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/Applications/Chromium.app/Contents/MacOS/Chromium",
-  ].filter((candidate): candidate is string => Boolean(candidate));
-
-  for (const candidate of candidates) {
-    if (Bun.file(candidate).size > 0) {
-      return candidate;
-    }
-  }
-
-  throw new Error(
-    "Chrome executable not found. Set CHROME_PATH or pass --chrome <path>.",
   );
 }
 

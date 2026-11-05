@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,6 +9,7 @@ from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.opc.part import Part
 from lxml import etree
 
+from .executables import resolve_executable
 from .sizing import FigureSize, fit_figure_size
 from .theme import PROJECT_ROOT
 
@@ -30,16 +30,7 @@ class MermaidAsset:
 
 
 def _find_bun() -> str:
-    candidates = [
-        shutil.which("bun"),
-        str(Path.home() / ".bun" / "bin" / "bun"),
-    ]
-    for candidate in candidates:
-        if candidate and Path(candidate).exists():
-            return candidate
-    raise RuntimeError(
-        "Bun executable not found. Install Bun or add it to PATH."
-    )
+    return resolve_executable("Bun", "BUN_BIN", ("bun",))
 
 
 def ensure_mermaid_asset(source: str) -> MermaidAsset:

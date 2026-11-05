@@ -3,22 +3,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
+import { resolveExecutable } from "../renderers/shared/executable";
 import { loadTheme, type FontFamilyConfig } from "./theme";
 
 function findChrome(): string {
-  const candidates = [
-    process.env.CHROME_PATH,
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/Applications/Chromium.app/Contents/MacOS/Chromium",
-  ].filter((candidate): candidate is string => Boolean(candidate));
-
-  for (const candidate of candidates) {
-    if (Bun.file(candidate).size > 0) {
-      return candidate;
-    }
-  }
-
-  throw new Error("Chrome executable not found. Set CHROME_PATH.");
+  return resolveExecutable({
+    label: "Chrome",
+    env: "CHROME_PATH",
+    commands: ["google-chrome", "chromium", "chrome"],
+  });
 }
 
 function fontFaceCss(family: FontFamilyConfig): string {

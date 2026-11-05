@@ -33,6 +33,9 @@ bun run verify
 路径使用 Lumis 包，Python DOCX 使用其 Python 运行时 `fastpylight`，Typst 在
 构建阶段由 Lumis 预处理代码块。
 
+外部程序默认从 `PATH` 查找。需要覆盖时使用 `CHROME_PATH`、`SOFFICE_BIN`、
+`TYPST_BIN` 或 `BUN_BIN`。
+
 ## 输出路径
 
 | 路径 | 内容源 | 职责 | 输出 |

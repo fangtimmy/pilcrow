@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import os
-import shutil
 import subprocess
 import tempfile
 import warnings
@@ -21,6 +19,7 @@ from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
 from lxml import etree
 
+from .executables import resolve_executable
 from .highlight import highlight_code
 from .math import latex_to_omml
 from .mermaid import (
@@ -826,17 +825,11 @@ class DocumentBuilder:
 
 
 def find_soffice() -> str:
-    candidates = [
-        os.environ.get("SOFFICE_BIN"),
-        "/Applications/LibreOffice.app/Contents/MacOS/soffice",
-        shutil.which("libreoffice"),
-        shutil.which("soffice"),
-        str(PROJECT_ROOT / "tools" / "bin" / "soffice"),
-    ]
-    for candidate in candidates:
-        if candidate and Path(candidate).exists():
-            return candidate
-    raise RuntimeError("LibreOffice executable not found. Set SOFFICE_BIN.")
+    return resolve_executable(
+        "LibreOffice",
+        "SOFFICE_BIN",
+        ("soffice", "libreoffice"),
+    )
 
 
 def convert_to_pdf(docx_path: str | Path, output_dir: str | Path | None = None) -> Path:
