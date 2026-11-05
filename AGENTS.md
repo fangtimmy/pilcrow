@@ -2,9 +2,9 @@
 
 ## Toolchain
 
-- Python uses `uv`; never invoke the macOS system Python.
 - JavaScript and TypeScript use `bun`; never invoke `node`, `npm`, or `pnpm`.
-- Keep the project virtual environment under `.venv`.
+- The project runtime is Bun/TypeScript; do not add a Python runtime or virtual
+  environment.
 
 ## Working Rules
 

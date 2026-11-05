@@ -6,6 +6,18 @@ Pilcrow（`¶`）是一组共享视觉主题的流式文档模板。内容可以
 Markdown 不是其他格式的内容源。各渲染器共享主题、样式语义和验收样张，不共享
 正文格式。
 
+## 目录
+
+| 路径 | 职责 |
+| --- | --- |
+| `core/` | 主题、字体、高亮、图片尺寸和 Mermaid 的共享实现 |
+| `renderers/` | Markdown、Typst 和 DOCX 三条独立渲染管线 |
+| `themes/` | 手工维护的主题 JSON、schema 和生成令牌 |
+| `specimens/` | 三套原生内容样张及共享资产 |
+| `tests/contracts/` | 对生成产物执行的契约检查 |
+| `scripts/` | 主题生成与 Mermaid 独立渲染命令 |
+| `docs/` | 视觉、架构、数学和 CI 设计契约 |
+
 ## 环境要求
 
 - JavaScript/TypeScript 使用 `bun`，禁止用 `node`、`npm` 或 `pnpm` 执行项目。
@@ -88,8 +100,8 @@ bun run check
 构建器通过 `--theme <id>` 选择主题。不同主题的输出仍写在同一目录，只有未显式
 指定输出路径时才会在文件名后追加主题 ID。
 
-`cssAlias` 和 `cssFaces` 是可选配置，用于同一字体族包含多个具体字面、需要为
-Chromium 指定字重映射的情况。普通字体可以直接使用 family name。
+共享字体目录中的 `cssAlias` 和 `cssFaces` 用于同一字体族包含多个具体字面、
+需要为 Chromium 指定字重映射的情况。普通字体可以直接使用 family name。
 
 ## 输出
 

@@ -51,9 +51,9 @@ Fontconfig、CSS、Typst 和 DOCX 中的名称或回退栈。主题只选择角�
 字体或其他开源字体。项目不附带字体文件，也不校验字体版本或哈希。
 
 CSS、Typst 和 DOCX 的字体回退机制不同，因此只用一份 family name 不足以覆盖
-所有引擎。主题中的 `cssStack`、`typstStack` 和 `docxName` 分别描述这些映射。
-同一字体族有多个具体字面时，可以用 `cssAlias` 和 `cssFaces` 明确 Chromium
-实际使用的字重。
+所有引擎。共享字体目录中的 `cssStack`、`typstStack` 和 `docxName` 分别描述
+这些映射。同一字体族有多个具体字面时，可以用 `cssAlias` 和 `cssFaces` 明确
+Chromium 实际使用的字重。
 
 ## 正文
 

@@ -1,7 +1,7 @@
 # TypeScript DOCX
 
-TypeScript builder 从 `themes/<theme>.json` 在内存中派生 DOCX 样式，生成与
-Markdown、Typst 对应的页面、样式 ID、字体角色和排版参数。
+TypeScript builder 从主题视觉令牌和共享技术契约在内存中派生 DOCX 样式，生成与
+Markdown、Typst 对应的页面、命名样式、字体角色和排版参数。
 
 ```sh
 bun run build:docx content.ts output.docx --pdf
