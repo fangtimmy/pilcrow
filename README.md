@@ -27,8 +27,9 @@ bun run verify
 
 所需系统工具为 `typst`、`fc-list`、Chromium 和 LibreOffice，所需字体为本项目
 主题中列出的 Liberation Serif、Liberation Sans、Maple Mono NF CN 和梦源宋体/黑体。
-`fonts:strict` 检查 fontconfig 和 Typst，`fonts:chrome` 检查 Chromium 中的实际
-字体面；`bun run check` 会依次执行两项检查。四条路径统一使用
+`fonts:check` 检查 fontconfig 和 Typst，`fonts:chrome` 检查 Chromium 中的实际
+字体面；`bun run check` 会依次执行两项检查。字体可以通过修改
+`theme/theme.json` 替换。四条路径统一使用
 [Lumis](https://lumis.sh/) 的 Tree-sitter 语义作用域：JavaScript/TypeScript
 路径使用 Lumis 包，Python DOCX 使用其 Python 运行时 `fastpylight`，Typst 在
 构建阶段由 Lumis 预处理代码块。
@@ -284,8 +285,8 @@ JavaScript  bun
 bun run check
 ```
 
-分别执行主题一致性、严格字体、Chromium 字体面和 TypeScript 检查时，可使用
-`theme:check`、`fonts:strict`、`fonts:chrome` 和 `typecheck`。
+分别执行主题一致性、字体、Chromium 字体面和 TypeScript 检查时，可使用
+`theme:check`、`fonts:check`、`fonts:chrome` 和 `typecheck`。
 
 全部样张生成后，可运行：
 

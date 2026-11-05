@@ -4,6 +4,11 @@ import { basename, resolve } from "node:path";
 import { PROJECT_ROOT } from "../renderers/docx-typescript/src/theme";
 
 type Theme = {
+  page: {
+    widthTwips: number;
+    heightTwips: number;
+    marginsTwips: Record<"top" | "right" | "bottom" | "left", number>;
+  };
   styleIds: Record<string, string>;
   syntaxHighlighting: Record<string, string>;
   documentDefaults: {
@@ -88,13 +93,19 @@ function checkDocument(path: string, theme: Theme): void {
   const label = basename(path);
 
   const page = tag(documentXml, "w:pgSz");
-  assert(attribute(page, "w:w") === "11906", `${label}: page width`);
-  assert(attribute(page, "w:h") === "16838", `${label}: page height`);
+  assert(
+    attribute(page, "w:w") === String(theme.page.widthTwips),
+    `${label}: page width`,
+  );
+  assert(
+    attribute(page, "w:h") === String(theme.page.heightTwips),
+    `${label}: page height`,
+  );
 
   const margins = tag(documentXml, "w:pgMar");
-  for (const side of ["top", "right", "bottom", "left"]) {
+  for (const side of ["top", "right", "bottom", "left"] as const) {
     assert(
-      attribute(margins, `w:${side}`) === "1417",
+      attribute(margins, `w:${side}`) === String(theme.page.marginsTwips[side]),
       `${label}: ${side} margin`,
     );
   }
@@ -113,11 +124,12 @@ function checkDocument(path: string, theme: Theme): void {
   );
   const defaultFonts = tag(defaults, "w:rFonts");
   assert(
-    attribute(defaultFonts, "w:ascii") === "Liberation Serif",
+    attribute(defaultFonts, "w:ascii") === theme.documentDefaults.fonts.latin,
     `${label}: default Latin font`,
   );
   assert(
-    attribute(defaultFonts, "w:eastAsia") === "梦源宋体 CN",
+    attribute(defaultFonts, "w:eastAsia") ===
+      theme.documentDefaults.fonts.eastAsia,
     `${label}: default CJK font`,
   );
 
@@ -129,27 +141,30 @@ function checkDocument(path: string, theme: Theme): void {
   )?.[1];
   assert(majorFont, `${label}: missing heading theme font`);
   assert(minorFont, `${label}: missing body theme font`);
+  const headingFonts =
+    theme.styles.title?.fonts ?? theme.documentDefaults.fonts;
   assert(
-    /<a:latin typeface="Liberation Sans"/.test(majorFont),
+    majorFont.includes(`<a:latin typeface="${headingFonts.latin}"`),
     `${label}: heading theme Latin font`,
   );
   assert(
-    /<a:ea typeface="梦源黑体 CN"/.test(majorFont),
+    majorFont.includes(`<a:ea typeface="${headingFonts.eastAsia}"`),
     `${label}: heading theme CJK font`,
   );
   assert(
-    /<a:latin typeface="Liberation Serif"/.test(minorFont),
+    minorFont.includes(`<a:latin typeface="${theme.documentDefaults.fonts.latin}"`),
     `${label}: body theme Latin font`,
   );
   assert(
-    /<a:ea typeface="梦源宋体 CN"/.test(minorFont),
+    minorFont.includes(`<a:ea typeface="${theme.documentDefaults.fonts.eastAsia}"`),
     `${label}: body theme CJK font`,
   );
   const allowedThemeFonts = new Set([
     theme.documentDefaults.fonts.latin,
     theme.documentDefaults.fonts.eastAsia,
-    theme.styles.title?.fonts?.latin,
-    theme.styles.title?.fonts?.eastAsia,
+    ...Object.values(theme.styles).flatMap((spec) =>
+      spec.fonts ? [spec.fonts.latin, spec.fonts.eastAsia] : []
+    ),
   ]);
   const unexpectedThemeFont = [
     ...themeXml.matchAll(/\btypeface="([^"]+)"/g),
@@ -258,29 +273,6 @@ function checkDocument(path: string, theme: Theme): void {
 
 function checkPdf(path: string): void {
   assert(existsSync(path), `Missing PDF: ${path}`);
-  const fontsResult = Bun.spawnSync(["pdffonts", path], {
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  assert(fontsResult.exitCode === 0, `pdffonts failed for ${path}`);
-  const fonts = decoder.decode(fontsResult.stdout);
-  for (const required of [
-    "DreamHanSerifCN-W8",
-    "DreamHanSerifCN-W20",
-    "DreamHanSansCN-W9",
-    "DreamHanSansCN-W21",
-    "LiberationSerif",
-    "LiberationSans",
-    "LiberationSans-Bold",
-    "MapleMono-NF-CN-Regular",
-  ]) {
-    assert(fonts.includes(required), `${basename(path)}: missing ${required}`);
-  }
-  assert(
-    !/Calibri|Carlito|PingFang|AvenirNextCondensed/i.test(fonts),
-    `${basename(path)}: fallback font detected`,
-  );
-
   const bboxResult = Bun.spawnSync(
     ["pdftotext", "-f", "1", "-l", "1", "-bbox", path, "-"],
     { stdout: "pipe", stderr: "pipe" },
@@ -288,13 +280,17 @@ function checkPdf(path: string): void {
   assert(bboxResult.exitCode === 0, `pdftotext failed for ${path}`);
   const bbox = decoder.decode(bboxResult.stdout);
   const first = bbox.match(
-    /<word[^>]*yMin="([^"]+)"[^>]*>这是一份用于校准排版的语义样张。它不承担真实项目内容，只负责稳定地覆盖正文、标题、<\/word>/,
+    /<word[^>]*yMin="([^"]+)"[^>]*>这是一份用于校准排版的语义样张/,
   )?.[1];
-  const second = bbox.match(
-    /<word[^>]*yMin="([^"]+)"[^>]*>列表、引用、代码、表格、图片和数学公式。不同渲染路径分别编写自己的内容，最后比较字体、<\/word>/,
-  )?.[1];
-  assert(first && second, `${basename(path)}: body baseline sample`);
-  const baseline = Math.abs(Number(second) - Number(first));
+  assert(first, `${basename(path)}: body baseline sample`);
+  const firstY = Number(first);
+  const nextY = Math.min(
+    ...[...bbox.matchAll(/<word[^>]*yMin="([^"]+)"/g)]
+      .map((match) => Number(match[1]))
+      .filter((value) => value > firstY + 0.5),
+  );
+  assert(Number.isFinite(nextY), `${basename(path)}: next body baseline`);
+  const baseline = nextY - firstY;
   const targetBaseline = (theme.styles.body?.lineSpacing?.exactTwips ?? 0) / 20;
   assert(targetBaseline > 0, `${basename(path)}: body line spacing token`);
   assert(

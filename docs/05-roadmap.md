@@ -33,7 +33,7 @@ Liberation Sans          Liberation Sans
 Maple Mono NF CN         Maple Mono NF
 ```
 
-主题生成、严格字体检查和 TypeScript 类型检查均已通过。
+主题生成、字体检查和 TypeScript 类型检查均已通过。
 
 ## P2：Markdown 到 PDF
 

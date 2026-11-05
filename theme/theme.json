@@ -69,7 +69,6 @@
   "fontFamilies": {
     "liberationSerif": {
       "label": "Liberation Serif",
-      "required": true,
       "fontconfigNames": [
         "Liberation Serif"
       ],
@@ -86,7 +85,6 @@
     },
     "liberationSans": {
       "label": "Liberation Sans",
-      "required": true,
       "fontconfigNames": [
         "Liberation Sans"
       ],
@@ -103,7 +101,6 @@
     },
     "dreamHanSerif": {
       "label": "梦源宋体 CN",
-      "required": true,
       "fontconfigNames": [
         "梦源宋体 CN",
         "Dream Han Serif CN"
@@ -146,7 +143,6 @@
     },
     "dreamHanSans": {
       "label": "梦源黑体 CN",
-      "required": true,
       "fontconfigNames": [
         "梦源黑体 CN",
         "Dream Han Sans CN"
@@ -189,7 +185,6 @@
     },
     "mapleMono": {
       "label": "Maple Mono NF CN",
-      "required": true,
       "fontconfigNames": [
         "Maple Mono NF CN",
         "Maple Mono NF"

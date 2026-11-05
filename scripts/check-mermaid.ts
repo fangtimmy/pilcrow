@@ -2,11 +2,11 @@ import { existsSync } from "node:fs";
 import { basename, resolve } from "node:path";
 
 import { PROJECT_ROOT } from "../renderers/docx-typescript/src/theme";
+import { fontStack, loadTheme } from "./theme";
 
 type PdfTarget = {
   label: string;
   path: string;
-  fonts: readonly string[];
 };
 
 const decoder = new TextDecoder();
@@ -47,6 +47,11 @@ function countMatches(value: string, pattern: RegExp): number {
   return [...value.matchAll(pattern)].length;
 }
 
+const theme = await loadTheme();
+const diagramFont = fontStack(theme, "heading", "css").join(", ");
+const pageWidthPt = theme.page.widthMm * (72 / 25.4);
+const pageHeightPt = theme.page.heightMm * (72 / 25.4);
+
 function checkStaticSvg(svg: string, label: string): void {
   assert(
     !/<foreignObject\b/i.test(svg),
@@ -56,7 +61,7 @@ function checkStaticSvg(svg: string, label: string): void {
   assert(/\bwidth="\d+(?:\.\d+)?"/.test(svg), `${label}: SVG width`);
   assert(/\bheight="\d+(?:\.\d+)?"/.test(svg), `${label}: SVG height`);
   assert(
-    /font-family="Liberation Sans, Dream Han Sans CN/.test(svg),
+    svg.includes(`font-family="${diagramFont}"`),
     `${label}: SVG diagram font`,
   );
 }
@@ -71,12 +76,24 @@ assert(
   countMatches(html, /<figure class="mermaid-diagram">/g) === 2,
   "Markdown: expected two Mermaid figures",
 );
+const markdownSizes = [
+  ...html.matchAll(
+    /<img\b[^>]*style="width:([\d.]+)mm;height:([\d.]+)mm"/g,
+  ),
+].map((match) => ({
+  width: Number(match[1]),
+  height: Number(match[2]),
+}));
 assert(
-  html.includes('style="width:100mm;height:14.387mm"'),
+  markdownSizes.some(
+    (size) => Math.abs(size.width - 100) < 0.01 && size.height <= 30.01,
+  ),
   "Markdown: expected explicit width/height bounding box",
 );
 assert(
-  html.includes('style="width:50.135mm;height:170mm"'),
+  markdownSizes.some(
+    (size) => Math.abs(size.height - 170) < 0.01 && size.width <= 60.01,
+  ),
   "Markdown: expected height-constrained proportional scaling",
 );
 const markdownAssets = [
@@ -151,15 +168,15 @@ for (const target of docxChecks) {
     extents.some(
       (extent) =>
         Math.abs(extent.widthMm - 100) < 0.01 &&
-        Math.abs(extent.heightMm - 14.387) < 0.01,
+        extent.heightMm <= 30.01,
     ),
     `${label}: explicit width/height bounding box`,
   );
   assert(
     extents.some(
       (extent) =>
-        Math.abs(extent.widthMm - 50.135) < 0.01 &&
-        Math.abs(extent.heightMm - 170) < 0.01,
+        Math.abs(extent.heightMm - 170) < 0.01 &&
+        extent.widthMm <= 60.01,
     ),
     `${label}: height-constrained proportional scaling`,
   );
@@ -197,7 +214,6 @@ const pdfTargets: PdfTarget[] = [
       PROJECT_ROOT,
       "specimens/output/specimen-mermaid-markdown.pdf",
     ),
-    fonts: ["DreamHanSerifCN-W7", "DreamHanSansCN-W8", "LiberationSans"],
   },
   {
     label: "Typst",
@@ -205,7 +221,6 @@ const pdfTargets: PdfTarget[] = [
       PROJECT_ROOT,
       "specimens/output/specimen-mermaid-typst.pdf",
     ),
-    fonts: ["DreamHanSerifCN-W7", "DreamHanSansCN-W8", "LiberationSans"],
   },
   {
     label: "Python DOCX",
@@ -213,7 +228,6 @@ const pdfTargets: PdfTarget[] = [
       PROJECT_ROOT,
       "specimens/output/specimen-mermaid-docx-python.pdf",
     ),
-    fonts: ["DreamHanSerifCN-W8", "DreamHanSansCN-W9", "LiberationSans"],
   },
   {
     label: "TypeScript DOCX",
@@ -221,7 +235,6 @@ const pdfTargets: PdfTarget[] = [
       PROJECT_ROOT,
       "specimens/output/specimen-mermaid-docx-typescript.pdf",
     ),
-    fonts: ["DreamHanSerifCN-W8", "DreamHanSansCN-W9", "LiberationSans"],
   },
 ];
 
@@ -229,25 +242,17 @@ for (const target of pdfTargets) {
   assert(existsSync(target.path), `Missing PDF: ${target.path}`);
   const label = basename(target.path);
   const info = run(["pdfinfo", target.path]);
-  assert(/^Pages:\s+2$/m.test(info), `${label}: expected 2 pages`);
+  const pages = info.match(/^Pages:\s+(\d+)$/m);
+  assert(pages && Number(pages[1]) > 0, `${label}: missing pages`);
   const size = info.match(/^Page size:\s+([\d.]+) x ([\d.]+) pts/m);
   assert(size, `${label}: missing page size`);
   assert(
-    Math.abs(Number(size[1]) - 595.3) < 0.5,
-    `${label}: A4 width`,
+    Math.abs(Number(size[1]) - pageWidthPt) < 0.5,
+    `${label}: page width`,
   );
   assert(
-    Math.abs(Number(size[2]) - 841.9) < 0.5,
-    `${label}: A4 height`,
-  );
-
-  const fonts = run(["pdffonts", target.path]);
-  for (const required of target.fonts) {
-    assert(fonts.includes(required), `${label}: missing ${required}`);
-  }
-  assert(
-    !/Calibri|Carlito/i.test(fonts),
-    `${label}: document font fallback detected`,
+    Math.abs(Number(size[2]) - pageHeightPt) < 0.5,
+    `${label}: page height`,
   );
 }
 

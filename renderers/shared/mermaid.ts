@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 import { render } from "pele";
 
+import { fontStack, loadTheme } from "../../scripts/theme";
 import {
   fitFigureSize,
   type FigureSizeRequest,
@@ -13,9 +14,11 @@ import {
 
 const PROJECT_ROOT = resolve(import.meta.dir, "../..");
 const DEFAULT_CACHE_DIR = resolve(PROJECT_ROOT, "outputs/cache/mermaid");
-const CACHE_VERSION = "pele-1.13.0/static-svg-v3";
-const DIAGRAM_FONT = 'Liberation Sans, Dream Han Sans CN, Dream Han Sans, sans-serif';
-const MONO_FONT = 'Maple Mono NF CN, Maple Mono NF, monospace';
+const CACHE_VERSION = "pele-1.13.0/static-svg-v4";
+const theme = await loadTheme();
+const DIAGRAM_FONT = fontStack(theme, "heading", "css").join(", ");
+const MONO_FONT = fontStack(theme, "mono", "css").join(", ");
+const DIAGRAM_DEFAULT_FONT = fontStack(theme, "heading", "css")[0]!;
 const BASE_FONT_SIZE = 14;
 
 const THEME_VARIABLES: Record<string, string> = {
@@ -189,6 +192,10 @@ function hashSource(source: string): string {
   const hasher = new Bun.CryptoHasher("sha256");
   hasher.update(CACHE_VERSION);
   hasher.update("\0");
+  hasher.update(DIAGRAM_FONT);
+  hasher.update("\0");
+  hasher.update(MONO_FONT);
+  hasher.update("\0");
   hasher.update(source.replaceAll("\r\n", "\n").trim());
   return hasher.digest("hex").slice(0, 20);
 }
@@ -289,7 +296,7 @@ export async function ensureMermaidAsset(
     background: "#ffffff",
     font: {
       loadSystemFonts: true,
-      defaultFontFamily: "Liberation Sans",
+      defaultFontFamily: DIAGRAM_DEFAULT_FONT,
     },
   }).render().asPng();
 

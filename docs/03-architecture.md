@@ -39,7 +39,6 @@ Markdown -> HTML       Typst source      Python / TypeScript
   "fontFamilies": {
     "dreamHanSerif": {
       "label": "梦源宋体 CN",
-      "required": true,
       "fontconfigNames": ["梦源宋体 CN", "Dream Han Serif CN"],
       "typstNames": ["Dream Han Serif"],
       "cssStack": [
@@ -163,7 +162,7 @@ CSS 变量和 `foreignObject`，不能直接交给 Typst 或 LibreOffice。构�
 - 使用 Resvg 从同一静态 SVG 生成 PNG fallback。
 
 资产按规范化源码的 SHA-256 哈希缓存到 `outputs/cache/mermaid/`。缓存键同时包含
-Pele 版本和静态化器版本，避免依赖升级后复用旧文件。
+Pele 版本、主题字体和静态化器版本，避免依赖或字体变化后复用旧文件。
 
 各路径消费方式：
 
@@ -464,7 +463,7 @@ uv run <python-docx-build> content.py
 bun run <node-docx-build> content.ts
 ```
 
-每个入口都应能指定输出目录、严格字体模式和 LibreOffice 可执行文件位置。
+每个入口都应能指定输出目录和外部可执行文件位置。
 
 ## 10. 错误处理
 

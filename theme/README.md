@@ -24,13 +24,16 @@ Lumis 的点分 scope 映射到这些语义类别。生成器据此产出 Lumis 
 
 ```sh
 bun run theme:check
-bun run fonts:strict
+bun run fonts:check
 bun run fonts:chrome
 ```
 
-`theme:check` 检查生成物是否与源文件一致。`fonts:strict` 检查 Fontconfig 和
+`theme:check` 检查生成物是否与源文件一致。`fonts:check` 检查 Fontconfig 和
 Typst 是否都能找到主题声明的字体。`fonts:chrome` 使用 Chromium CDP 检查
 `@font-face local()` 最终命中的 PostScript 名。
+
+字体不是项目锁定的资产。可以修改 `fontFamilies` 和 `fontRoles` 使用机器上已有
+的其他字体，检查命令会以当前主题为准。
 
 ## 字体别名
 

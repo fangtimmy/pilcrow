@@ -246,7 +246,6 @@
       "additionalProperties": false,
       "required": [
         "label",
-        "required",
         "fontconfigNames",
         "typstNames",
         "cssStack",
@@ -257,9 +256,6 @@
         "label": {
           "type": "string",
           "minLength": 1
-        },
-        "required": {
-          "type": "boolean"
         },
         "fontconfigNames": {
           "type": "array",

@@ -1,8 +1,6 @@
 import { loadTheme } from "./theme";
 import { resolveExecutable } from "../renderers/shared/executable";
 
-const strict = Bun.argv.includes("--strict");
-
 function normalize(value: string): string {
   return value.trim().toLocaleLowerCase();
 }
@@ -119,9 +117,7 @@ async function main(): Promise<void> {
       ].filter(Boolean).join(", ");
       const message = `${id} (${family.label}) missing from ${detail}`;
       console.log(`[missing] ${message}`);
-      if (family.required) {
-        missing.push(message);
-      }
+      missing.push(message);
       continue;
     }
 
@@ -136,10 +132,8 @@ async function main(): Promise<void> {
   }
 
   if (missing.length > 0) {
-    console.error(`\n${missing.length} required font mapping(s) are unavailable.`);
-    if (strict) {
-      process.exitCode = 1;
-    }
+    console.error(`\n${missing.length} font mapping(s) are unavailable.`);
+    process.exitCode = 1;
     return;
   }
 

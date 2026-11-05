@@ -19,7 +19,6 @@ export type SyntaxScopes = Record<SyntaxCategory, string[]>;
 
 export interface FontFamilyConfig {
   label: string;
-  required: boolean;
   fontconfigNames: string[];
   typstNames: string[];
   cssAlias?: string;
@@ -321,10 +320,6 @@ export function validateTheme(value: unknown): asserts value is Theme {
     requireStringArray(family.cssStack, `theme.fontFamilies.${id}.cssStack`);
     requireStringArray(family.typstStack, `theme.fontFamilies.${id}.typstStack`);
     requireString(family.docxName, `theme.fontFamilies.${id}.docxName`);
-
-    if (typeof family.required !== "boolean") {
-      throw new Error(`theme.fontFamilies.${id}.required must be a boolean`);
-    }
 
     if (family.cssAlias !== undefined || family.cssFaces !== undefined) {
       requireString(family.cssAlias, `theme.fontFamilies.${id}.cssAlias`);
