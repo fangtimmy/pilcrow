@@ -113,7 +113,7 @@ Mermaid 缓存位于 `outputs/cache/mermaid/`，缓存的哈希包含源码和�
 
 ```sh
 bun run check       # 主题、字体、TypeScript
-bun run verify      # 重建两套主题样张并运行全部契约
+bun run verify      # 重建两套主题样张并运行全部契约（含实际嵌入字体）
 ```
 
 验收脚本从对应主题读取页面尺寸、字体角色和排版参数，不绑定某一套主题。更换

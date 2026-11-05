@@ -216,6 +216,7 @@
     image: (
       align: "center",
       maxWidthPercent: 100,
+      maxHeight: 205mm,
       spaceBefore: 6pt,
       spaceAfter: 4pt,
     ),
@@ -226,7 +227,6 @@
     ),
   ),
   typstAdapter: (
-    imageMaxHeight: 205mm,
     listIndent: 15.4pt,
     headingAbove: (1.8pt, 7.9pt, 4.5pt, 8.5pt,),
     headingBelow: (12.95pt, 12.5pt, 9.9pt, 8.95pt,),

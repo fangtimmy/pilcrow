@@ -202,6 +202,7 @@
     "image": {
       "align": "center",
       "maxWidthPercent": 100,
+      "maxHeightMm": 205,
       "spaceBeforePt": 6,
       "spaceAfterPt": 4
     },
@@ -212,7 +213,6 @@
     }
   },
   "typstAdapter": {
-    "imageMaxHeightMm": 205,
     "listIndentPt": 15.4,
     "headingAbovePt": [
       1.8,

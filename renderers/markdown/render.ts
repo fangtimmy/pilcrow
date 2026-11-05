@@ -16,6 +16,7 @@ import {
   lumisTheme,
 } from "../../core/lumis";
 import {
+  figureBounds,
   formatMillimeters,
   parseFigureSizeAttributes,
   splitLeadingFigureSizeAttributes,
@@ -377,7 +378,13 @@ async function renderMermaidFences(
       .replaceAll("\r\n", "\n")
       .replace(/\n$/, "");
     const asset = await ensureMermaidAsset(source, theme);
-    const size = fitMermaidSize(asset, info.size);
+    const bounds = figureBounds(theme);
+    const size = fitMermaidSize(
+      asset,
+      info.size,
+      bounds.maxWidthMm,
+      bounds.maxHeightMm,
+    );
     for (const warning of mermaidSizeWarnings(
       size,
       caption ?? `Mermaid ${asset.hash}`,

@@ -22,7 +22,7 @@ bun run verify
 | Chrome 或 Chromium | Markdown PDF |
 | `soffice` 或 `libreoffice` | DOCX 转 PDF |
 | `fc-list`、`fc-match` | 字体发现和匹配 |
-| `pdfinfo`、`pdftotext`、`pdftohtml` | PDF 契约检查 |
+| `pdfinfo`、`pdftotext`、`pdftohtml`、`pdffonts` | PDF 契约检查 |
 | `unzip` | 读取 DOCX OOXML |
 
 `git`、`curl` 等基础工具由 CI 镜像提供即可。Chromium 需要能在 headless 模式启动。
@@ -60,6 +60,10 @@ fallback 掩盖问题。
 自定义字体时，同时修改字体目录和 `fontRoles`，确保正文、标题和代码角色仍指向
 存在的 family。DOCX 使用 `docxName`，CSS 使用 `cssStack`，Typst 使用
 `typstStack`。
+
+构建完成后，PDF 契约还会通过 `pdffonts` 检查主题声明的字体是否实际嵌入产物。
+这覆盖 Chromium 和 LibreOffice 对 `local()`、CJK 字体和字体替换的不同处理，不能
+由 Fontconfig 检查替代。
 
 ## 安装项目依赖
 

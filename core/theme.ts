@@ -16,6 +16,7 @@ export const GENERATED_DIR = join(THEMES_DIR, "generated");
 export const DEFAULT_THEME_ID = "plain-office-cn";
 
 export type Alignment = "left" | "center" | "justify";
+export type PlacementAlignment = "left" | "center";
 export type SyntaxCategory =
   | "comment"
   | "keyword"
@@ -62,7 +63,7 @@ export interface TableStyleConfig {
   lineHeight: number;
   spaceBeforePt: number;
   spaceAfterPt: number;
-  align: Alignment;
+  align: PlacementAlignment;
   weight: number;
   firstLineIndentEm: number;
   headerWeight: number;
@@ -120,19 +121,19 @@ export interface Theme {
       spaceAfterPt: number;
     };
     image: {
-      align: Alignment;
+      align: PlacementAlignment;
       maxWidthPercent: number;
+      maxHeightMm: number;
       spaceBeforePt: number;
       spaceAfterPt: number;
     };
     math: {
-      displayAlign: Alignment;
+      displayAlign: PlacementAlignment;
       spaceBeforePt: number;
       spaceAfterPt: number;
     };
   };
   typstAdapter: {
-    imageMaxHeightMm: number;
     listIndentPt: number;
     headingAbovePt: [number, number, number, number];
     headingBelowPt: [number, number, number, number];

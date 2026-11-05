@@ -146,6 +146,7 @@ function renderCss(theme: Theme, themeId: string): string {
   lines.push(`  --pc-table-font-family: var(--pc-font-${table.font});`);
   lines.push(`  --pc-table-font-size: ${formatNumber(table.sizePt)}pt;`);
   lines.push(`  --pc-table-line-height: ${formatNumber(table.lineHeight)};`);
+  lines.push(`  --pc-table-align: ${table.align};`);
   lines.push(`  --pc-table-space-before: ${formatNumber(table.spaceBeforePt)}pt;`);
   lines.push(`  --pc-table-space-after: ${formatNumber(table.spaceAfterPt)}pt;`);
   lines.push(`  --pc-table-header-weight: ${table.headerWeight};`);
@@ -168,6 +169,7 @@ function renderCss(theme: Theme, themeId: string): string {
   const image = theme.typography.image;
   lines.push(`  --pc-image-align: ${image.align};`);
   lines.push(`  --pc-image-max-width: ${formatNumber(image.maxWidthPercent)}%;`);
+  lines.push(`  --pc-image-max-height: ${formatNumber(image.maxHeightMm)}mm;`);
   lines.push(`  --pc-image-space-before: ${formatNumber(image.spaceBeforePt)}pt;`);
   lines.push(`  --pc-image-space-after: ${formatNumber(image.spaceAfterPt)}pt;`);
 
@@ -369,6 +371,7 @@ function renderTypst(theme: Theme, themeId: string): string {
       image: {
         align: image.align,
         maxWidthPercent: image.maxWidthPercent,
+        maxHeight: raw(`${formatNumber(image.maxHeightMm)}mm`),
         spaceBefore: typstPt(image.spaceBeforePt),
         spaceAfter: typstPt(image.spaceAfterPt),
       },
@@ -379,7 +382,6 @@ function renderTypst(theme: Theme, themeId: string): string {
       },
     },
     typstAdapter: {
-      imageMaxHeight: raw(`${formatNumber(adapter.imageMaxHeightMm)}mm`),
       listIndent: typstPt(adapter.listIndentPt),
       headingAbove: adapter.headingAbovePt.map(typstPt),
       headingBelow: adapter.headingBelowPt.map(typstPt),

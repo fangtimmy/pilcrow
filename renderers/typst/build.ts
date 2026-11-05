@@ -8,6 +8,7 @@ import {
 } from "node:path";
 
 import {
+  figureBounds,
   formatMillimeters,
   splitLeadingFigureSizeAttributes,
   type FigureSizeRequest,
@@ -146,7 +147,13 @@ async function transformMermaidBlocks(
       .replaceAll("\r\n", "\n")
       .replace(/\n$/, "");
     const asset = await ensureMermaidAsset(diagramSource, theme);
-    const size = fitMermaidSize(asset, info.size);
+    const bounds = figureBounds(theme);
+    const size = fitMermaidSize(
+      asset,
+      info.size,
+      bounds.maxWidthMm,
+      bounds.maxHeightMm,
+    );
     for (const warning of mermaidSizeWarnings(
       size,
       caption ?? `Mermaid ${asset.hash}`,
@@ -343,7 +350,13 @@ async function transformMermaidFiles(
     }
     const diagramSource = await Bun.file(diagramPath).text();
     const asset = await ensureMermaidAsset(diagramSource, theme);
-    const size = fitMermaidSize(asset, call.size);
+    const bounds = figureBounds(theme);
+    const size = fitMermaidSize(
+      asset,
+      call.size,
+      bounds.maxWidthMm,
+      bounds.maxHeightMm,
+    );
     for (const warning of mermaidSizeWarnings(
       size,
       call.caption?.trim() || call.path,

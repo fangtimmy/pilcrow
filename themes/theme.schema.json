@@ -69,7 +69,11 @@
     },
     "fontRoles": {
       "type": "object",
-      "minProperties": 1,
+      "required": [
+        "body",
+        "heading",
+        "mono"
+      ],
       "additionalProperties": {
         "$ref": "#/$defs/fontRole"
       }
@@ -106,6 +110,12 @@
         "left",
         "center",
         "justify"
+      ]
+    },
+    "placementAlignment": {
+      "enum": [
+        "left",
+        "center"
       ]
     },
     "page": {
@@ -373,7 +383,7 @@
           "$ref": "#/$defs/nonNegativeNumber"
         },
         "align": {
-          "$ref": "#/$defs/alignment"
+          "$ref": "#/$defs/placementAlignment"
         },
         "weight": {
           "type": "integer",
@@ -502,17 +512,21 @@
           "required": [
             "align",
             "maxWidthPercent",
+            "maxHeightMm",
             "spaceBeforePt",
             "spaceAfterPt"
           ],
           "properties": {
             "align": {
-              "$ref": "#/$defs/alignment"
+              "$ref": "#/$defs/placementAlignment"
             },
             "maxWidthPercent": {
               "type": "number",
               "exclusiveMinimum": 0,
               "maximum": 100
+            },
+            "maxHeightMm": {
+              "$ref": "#/$defs/positiveNumber"
             },
             "spaceBeforePt": {
               "$ref": "#/$defs/nonNegativeNumber"
@@ -532,7 +546,7 @@
           ],
           "properties": {
             "displayAlign": {
-              "$ref": "#/$defs/alignment"
+              "$ref": "#/$defs/placementAlignment"
             },
             "spaceBeforePt": {
               "$ref": "#/$defs/nonNegativeNumber"
@@ -548,7 +562,6 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "imageMaxHeightMm",
         "listIndentPt",
         "headingAbovePt",
         "headingBelowPt",
@@ -560,9 +573,6 @@
         "metaBelowPt"
       ],
       "properties": {
-        "imageMaxHeightMm": {
-          "$ref": "#/$defs/positiveNumber"
-        },
         "listIndentPt": {
           "$ref": "#/$defs/nonNegativeNumber"
         },

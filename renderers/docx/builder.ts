@@ -31,6 +31,7 @@ import { latexToMath } from "docx/math";
 import { imageSize } from "image-size";
 
 import {
+  figureBounds,
   fitFigureSize,
   type FigureSizeRequest,
 } from "../../core/figure-size";
@@ -48,6 +49,7 @@ import {
 } from "./theme";
 import {
   loadTheme,
+  type Alignment,
   type Theme as PilcrowTheme,
 } from "../../core/theme";
 
@@ -139,6 +141,12 @@ const ALIGNMENTS = {
   center: AlignmentType.CENTER,
   both: AlignmentType.BOTH,
 } as const;
+
+function paragraphAlignment(
+  alignment: Alignment,
+): (typeof ALIGNMENTS)[keyof typeof ALIGNMENTS] {
+  return ALIGNMENTS[alignment === "justify" ? "both" : alignment];
+}
 
 function hexColor(value: string): string {
   return value.replace(/^#/, "").toUpperCase();
@@ -620,17 +628,22 @@ export class DocumentBuilder {
       typeof sizeOptions === "number"
         ? { widthMm: sizeOptions }
         : sizeOptions ?? {};
+    const bounds = figureBounds(this.sourceTheme);
     const size = fitFigureSize(
       dimensions.width * (25.4 / 96),
       dimensions.height * (25.4 / 96),
       request,
+      bounds.maxWidthMm,
+      bounds.maxHeightMm,
     );
     const widthPx = size.widthMm * (96 / 25.4);
     const heightPx = size.heightMm * (96 / 25.4);
     this.children.push(
       new Paragraph({
         style: this.styleId("figure"),
-        alignment: AlignmentType.CENTER,
+        alignment: paragraphAlignment(
+          this.sourceTheme.typography.image.align,
+        ),
         spacing: { line: 240, lineRule: LineRuleType.AUTO },
         children: [
           new ImageRun({
@@ -655,7 +668,13 @@ export class DocumentBuilder {
     sizeOptions: FigureSizeOptions = {},
   ): Promise<void> {
     const asset = await ensureMermaidAsset(source, this.sourceTheme);
-    const size = fitMermaidSize(asset, sizeOptions);
+    const bounds = figureBounds(this.sourceTheme);
+    const size = fitMermaidSize(
+      asset,
+      sizeOptions,
+      bounds.maxWidthMm,
+      bounds.maxHeightMm,
+    );
     for (const warning of mermaidSizeWarnings(size, "Mermaid")) {
       console.warn(warning);
     }
@@ -669,7 +688,9 @@ export class DocumentBuilder {
     this.children.push(
       new Paragraph({
         style: this.styleId("figure"),
-        alignment: AlignmentType.CENTER,
+        alignment: paragraphAlignment(
+          this.sourceTheme.typography.image.align,
+        ),
         spacing: { line: 240, lineRule: LineRuleType.AUTO },
         children: [
           new ImageRun({
@@ -769,7 +790,9 @@ export class DocumentBuilder {
   addDisplayMath(latex: string): void {
     this.children.push(new Paragraph({
       style: this.styleId("math"),
-      alignment: AlignmentType.CENTER,
+      alignment: paragraphAlignment(
+        this.sourceTheme.typography.math.displayAlign,
+      ),
       spacing: { line: 240, lineRule: LineRuleType.AUTO },
       children: [new Math({ children: latexToMath(latex) })],
     }));

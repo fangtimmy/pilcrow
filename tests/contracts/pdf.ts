@@ -3,6 +3,7 @@ import { basename, resolve } from "node:path";
 
 import { loadTheme, PROJECT_ROOT } from "../../core/theme";
 import { assert, passedChecks, run } from "./harness";
+import { assertPdfFonts } from "./pdf-fonts";
 
 type PdfTarget = {
   label: string;
@@ -49,6 +50,7 @@ for (const target of targets) {
   const height = Number(size[2]);
   assert(Math.abs(width - targetWidth) < 0.5, `${label}: page width`);
   assert(Math.abs(height - targetHeight) < 0.5, `${label}: page height`);
+  assertPdfFonts(target.path, theme);
 
   const bbox = run([
     "pdftotext",

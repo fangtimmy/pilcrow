@@ -82,13 +82,13 @@ body {
 .content h3,
 .content h4 {
   color: var(--pc-color-text);
-  font-family: var(--pc-font-heading);
   text-indent: 0;
   break-after: avoid-page;
   page-break-after: avoid;
 }
 
 .content h1 {
+  font-family: var(--pc-h1-font-family);
   margin: var(--pc-h1-space-before) 0 var(--pc-h1-space-after);
   font-size: var(--pc-h1-font-size);
   font-weight: var(--pc-h1-font-weight);
@@ -97,6 +97,7 @@ body {
 }
 
 .content h2 {
+  font-family: var(--pc-h2-font-family);
   margin: var(--pc-h2-space-before) 0 var(--pc-h2-space-after);
   font-size: var(--pc-h2-font-size);
   font-weight: var(--pc-h2-font-weight);
@@ -105,6 +106,7 @@ body {
 }
 
 .content h3 {
+  font-family: var(--pc-h3-font-family);
   margin: var(--pc-h3-space-before) 0 var(--pc-h3-space-after);
   font-size: var(--pc-h3-font-size);
   font-weight: var(--pc-h3-font-weight);
@@ -113,6 +115,7 @@ body {
 }
 
 .content h4 {
+  font-family: var(--pc-h4-font-family);
   margin: var(--pc-h4-space-before) 0 var(--pc-h4-space-after);
   font-size: var(--pc-h4-font-size);
   font-weight: var(--pc-h4-font-weight);
@@ -230,7 +233,7 @@ body {
 .content td {
   padding: var(--pc-table-cell-padding);
   border: 0;
-  text-align: left;
+  text-align: var(--pc-table-align);
   text-indent: 0;
   vertical-align: top;
 }
@@ -264,18 +267,19 @@ body {
 
 .content img {
   max-width: var(--pc-image-max-width);
-  max-height: 205mm;
+  max-height: var(--pc-image-max-height);
   height: auto;
 }
 
 .content figure img {
-  display: block;
-  margin: 0 auto;
+  display: inline-block;
+  margin: 0;
+  vertical-align: top;
 }
 
 .content .mermaid-diagram img {
   width: auto;
-  max-height: 205mm;
+  max-height: var(--pc-image-max-height);
 }
 
 .content figure figcaption {

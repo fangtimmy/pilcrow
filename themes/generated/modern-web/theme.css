@@ -188,6 +188,7 @@
   --pc-table-font-family: var(--pc-font-body);
   --pc-table-font-size: 10pt;
   --pc-table-line-height: 1.5;
+  --pc-table-align: left;
   --pc-table-space-before: 8pt;
   --pc-table-space-after: 10pt;
   --pc-table-header-weight: 700;
@@ -204,6 +205,7 @@
   --pc-rule-space-after: 14pt;
   --pc-image-align: center;
   --pc-image-max-width: 100%;
+  --pc-image-max-height: 205mm;
   --pc-image-space-before: 8pt;
   --pc-image-space-after: 6pt;
   --pc-math-display-align: center;

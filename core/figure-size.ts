@@ -1,9 +1,13 @@
-export const FIGURE_MAX_WIDTH_MM = 160;
-export const FIGURE_MAX_HEIGHT_MM = 205;
+import type { Theme } from "./theme";
 
 export interface FigureSizeRequest {
   widthMm?: number;
   heightMm?: number;
+}
+
+export interface FigureBounds {
+  maxWidthMm: number;
+  maxHeightMm: number;
 }
 
 export interface FittedFigureSize {
@@ -24,8 +28,8 @@ export function fitFigureSize(
   naturalWidthMm: number,
   naturalHeightMm: number,
   request: FigureSizeRequest = {},
-  maxWidthMm = FIGURE_MAX_WIDTH_MM,
-  maxHeightMm = FIGURE_MAX_HEIGHT_MM,
+  maxWidthMm: number,
+  maxHeightMm: number,
 ): FittedFigureSize {
   const naturalWidth = positive(naturalWidthMm, "Natural width");
   const naturalHeight = positive(naturalHeightMm, "Natural height");
@@ -61,6 +65,18 @@ export function fitFigureSize(
     heightMm: fittedHeight,
     scale: scale * capScale,
     capped,
+  };
+}
+
+export function figureBounds(theme: Theme): FigureBounds {
+  const contentWidthMm =
+    theme.page.widthMm -
+    theme.page.marginsMm.left -
+    theme.page.marginsMm.right;
+  return {
+    maxWidthMm:
+      contentWidthMm * theme.typography.image.maxWidthPercent / 100,
+    maxHeightMm: theme.typography.image.maxHeightMm,
   };
 }
 

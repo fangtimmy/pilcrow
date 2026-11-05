@@ -2,37 +2,38 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
 import {
+  figureBounds,
   fitFigureSize,
   parseFigureSizeAttributes,
   splitLeadingFigureSizeAttributes,
 } from "../../core/figure-size";
 import { mermaidSizeWarnings } from "../../core/mermaid";
-import { PROJECT_ROOT } from "../../core/theme";
+import { loadTheme, PROJECT_ROOT } from "../../core/theme";
 import { assert, passedChecks, unzipPart } from "./harness";
 
 function close(actual: number, expected: number): boolean {
   return Math.abs(actual - expected) < 0.001;
 }
 
-const both = fitFigureSize(100, 200, { widthMm: 50, heightMm: 60 });
+const both = fitFigureSize(100, 200, { widthMm: 50, heightMm: 60 }, 160, 205);
 assert(close(both.widthMm, 30), "Both bounds: width");
 assert(close(both.heightMm, 60), "Both bounds: height");
 assert(close(both.scale, 0.3), "Both bounds: scale");
 
-const widthOnly = fitFigureSize(100, 200, { widthMm: 50 });
+const widthOnly = fitFigureSize(100, 200, { widthMm: 50 }, 160, 205);
 assert(close(widthOnly.widthMm, 50), "Width-only: width");
 assert(close(widthOnly.heightMm, 100), "Width-only: height");
 
-const heightOnly = fitFigureSize(100, 200, { heightMm: 60 });
+const heightOnly = fitFigureSize(100, 200, { heightMm: 60 }, 160, 205);
 assert(close(heightOnly.widthMm, 30), "Height-only: width");
 assert(close(heightOnly.heightMm, 60), "Height-only: height");
 
-const capped = fitFigureSize(400, 1000);
+const capped = fitFigureSize(400, 1000, {}, 160, 205);
 assert(close(capped.widthMm, 82), "Default cap: width");
 assert(close(capped.heightMm, 205), "Default cap: height");
 assert(capped.capped, "Default cap: flag");
 
-const small = fitFigureSize(50, 20);
+const small = fitFigureSize(50, 20, {}, 160, 205);
 assert(close(small.widthMm, 50), "Small image: should not upscale");
 assert(close(small.heightMm, 20), "Small image: reduced height");
 
@@ -44,6 +45,12 @@ const split = splitLeadingFigureSizeAttributes(
 );
 assert(split.size.widthMm === 90, "Leading attributes: width");
 assert(split.rest === "图 1：流程", "Leading attributes: caption");
+
+const plainBounds = figureBounds(await loadTheme());
+assert(close(plainBounds.maxWidthMm, 160), "Bounds: plain theme width");
+assert(close(plainBounds.maxHeightMm, 205), "Bounds: plain theme height");
+const webBounds = figureBounds(await loadTheme("modern-web"));
+assert(close(webBounds.maxWidthMm, 170), "Bounds: modern-web width");
 
 const warnings = mermaidSizeWarnings({
   widthMm: 100,

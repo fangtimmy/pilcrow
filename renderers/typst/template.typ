@@ -91,7 +91,7 @@
         x: pc-theme.typography.table.cellPadding,
         y: pc-theme.typography.table.cellPadding,
       ),
-      align: left + horizon,
+      align: pc-align(pc-theme.typography.table.align) + horizon,
       table.hline(stroke: pc-theme.typography.table.borderTop
         + rgb(pc-theme.typography.table.borderColor)),
       table.header(..header.map(cell => text(
@@ -138,10 +138,10 @@
       let cap-scale = calc.min(
         1,
         max-width / requested-width,
-        pc-theme.typstAdapter.imageMaxHeight / requested-height,
+        pc-theme.typography.image.maxHeight / requested-height,
       )
       let scale = requested-scale * cap-scale
-      align(center)[
+      align(pc-align(pc-theme.typography.image.align))[
         #image(source, width: natural.width * scale)
         #if caption != none {
           v(pc-theme.typography.caption.spaceBefore)
@@ -314,7 +314,7 @@
     above: pc-theme.typography.math.spaceBefore,
     below: pc-theme.typography.math.spaceAfter,
     breakable: false,
-    align(center, it),
+    align(pc-align(pc-theme.typography.math.displayAlign), it),
   )
 
   if title != none {

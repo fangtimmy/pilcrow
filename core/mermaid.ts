@@ -364,7 +364,9 @@ export async function ensureMermaidAsset(
 
 export function fitMermaidSize(
   asset: Pick<MermaidAsset, "width" | "height">,
-  request: FigureSizeRequest = {},
+  request: FigureSizeRequest,
+  maxWidthMm: number,
+  maxHeightMm: number,
 ): MermaidDisplaySize {
   if (asset.width <= 0 || asset.height <= 0) {
     throw new Error("Mermaid asset has invalid dimensions.");
@@ -373,6 +375,8 @@ export function fitMermaidSize(
     asset.width * (25.4 / 96),
     asset.height * (25.4 / 96),
     request,
+    maxWidthMm,
+    maxHeightMm,
   );
 }
 

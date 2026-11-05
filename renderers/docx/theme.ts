@@ -297,7 +297,7 @@ export function buildDocxTheme(theme: Theme): DocxTheme {
     figure: docxParagraphStyle(theme, theme.typography.body, {
       styleId: ids.figure!,
       name: "Pilcrow Figure",
-      align: "center",
+      align: theme.typography.image.align,
       firstLineIndentEm: 0,
       spaceBeforePt: theme.typography.image.spaceBeforePt,
       spaceAfterPt: theme.typography.image.spaceAfterPt,
@@ -306,7 +306,7 @@ export function buildDocxTheme(theme: Theme): DocxTheme {
     math: docxParagraphStyle(theme, theme.typography.body, {
       styleId: ids.math!,
       name: "Pilcrow Math",
-      align: "center",
+      align: theme.typography.math.displayAlign,
       firstLineIndentEm: 0,
       spaceBeforePt: theme.typography.math.spaceBeforePt,
       spaceAfterPt: theme.typography.math.spaceAfterPt,

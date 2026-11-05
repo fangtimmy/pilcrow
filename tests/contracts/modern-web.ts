@@ -4,6 +4,7 @@ import { basename, resolve } from "node:path";
 import { fontStack } from "../../core/fonts";
 import { loadTheme, resolveColor, PROJECT_ROOT } from "../../core/theme";
 import { assert, passedChecks, run, unzipPart } from "./harness";
+import { assertPdfFonts } from "./pdf-fonts";
 
 function colorHex(value: string): string {
   return value.slice(1).toUpperCase();
@@ -52,6 +53,18 @@ assert(
 assert(
   html.includes('--pc-font-heading: "Liberation Sans"'),
   "modern-web: heading sans-serif stack",
+);
+assert(
+  html.includes("font-family: var(--pc-h1-font-family)"),
+  "modern-web: heading styles use their own font token",
+);
+assert(
+  html.includes("text-align: var(--pc-table-align)"),
+  "modern-web: table cells use the table alignment token",
+);
+assert(
+  html.includes("max-height: var(--pc-image-max-height)"),
+  "modern-web: images use the theme maximum height",
 );
 const codeBlockTag = html.match(/<pre class="lumis code-block"[^>]*>/)?.[0];
 assert(codeBlockTag, "modern-web: missing highlighted code block");
@@ -138,6 +151,7 @@ for (const name of pdfTargets) {
     Math.abs(Number(size[2]) - pageHeightPt) < 0.5,
     `${basename(name)}: page height`,
   );
+  assertPdfFonts(path, theme);
   const textExport = run(["pdftohtml", "-xml", "-stdout", path]);
   const colors = new Set(
     [...textExport.matchAll(/\bcolor="#([0-9A-Fa-f]{6})"/g)]
