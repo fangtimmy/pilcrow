@@ -13,8 +13,8 @@ import {
 
 const PROJECT_ROOT = resolve(import.meta.dir, "../..");
 const DEFAULT_CACHE_DIR = resolve(PROJECT_ROOT, "outputs/cache/mermaid");
-const CACHE_VERSION = "pele-1.13.0/static-svg-v2";
-const DIAGRAM_FONT = 'Arial, Dream Han Sans CN, Dream Han Sans, sans-serif';
+const CACHE_VERSION = "pele-1.13.0/static-svg-v3";
+const DIAGRAM_FONT = 'Liberation Sans, Dream Han Sans CN, Dream Han Sans, sans-serif';
 const MONO_FONT = 'Maple Mono NF CN, Maple Mono NF, monospace';
 const BASE_FONT_SIZE = 14;
 
@@ -289,7 +289,7 @@ export async function ensureMermaidAsset(
     background: "#ffffff",
     font: {
       loadSystemFonts: true,
-      defaultFontFamily: "Arial",
+      defaultFontFamily: "Liberation Sans",
     },
   }).render().asPng();
 

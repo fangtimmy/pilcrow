@@ -109,7 +109,7 @@ builder 现在递归展开这些容器，并为 `m:rad` 写入隐藏的根指数
 
 首版不对公式字体做跨引擎强制统一。原因如下：
 
-- Times New Roman 不覆盖完整数学符号。
+- Liberation Serif 不覆盖完整数学符号。
 - KaTeX、Typst 和 Word 默认数学字体不同。
 - DOCX 中强制 OMML 数学字体可能降低兼容性。
 

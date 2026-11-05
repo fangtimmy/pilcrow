@@ -94,9 +94,9 @@ Markdown 和 Typst 的数学公式属于首版功能。DOCX 中保持公式原�
 默认面向中英文混排：
 
 - 中文正文：梦源宋体 CN
-- 西文正文：Times New Roman
+- 西文正文：Liberation Serif
 - 中文标题：梦源黑体 CN
-- 西文标题：Arial
+- 西文标题：Liberation Sans
 - 代码：Maple Mono NF CN
 
 字体名称必须使用操作系统和渲染器识别的内部 family name，不能根据文件名猜测。

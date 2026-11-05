@@ -47,6 +47,57 @@ import {
   twipsToPt,
 } from "./theme";
 
+const THEME_SCRIPT_CODES = [
+  "Jpan",
+  "Hang",
+  "Hans",
+  "Hant",
+  "Arab",
+  "Hebr",
+  "Thai",
+  "Ethi",
+  "Beng",
+  "Gujr",
+  "Khmr",
+  "Knda",
+  "Guru",
+  "Cans",
+  "Cher",
+  "Yiii",
+  "Tibt",
+  "Thaa",
+  "Deva",
+  "Telu",
+  "Taml",
+  "Syrc",
+  "Orya",
+  "Mlym",
+  "Laoo",
+  "Sinh",
+  "Mong",
+  "Viet",
+  "Uigh",
+  "Geor",
+  "Armn",
+  "Bugi",
+  "Bopo",
+  "Java",
+  "Lisu",
+  "Mymr",
+  "Nkoo",
+  "Olck",
+  "Osma",
+  "Phag",
+  "Syrn",
+  "Syrj",
+  "Syre",
+  "Sora",
+  "Tale",
+  "Talu",
+  "Tfng",
+] as const;
+const EAST_ASIAN_SCRIPTS = new Set(["Jpan", "Hang", "Hans", "Hant", "Bopo"]);
+
 export class Text {
   constructor(
     public readonly value: string,
@@ -95,6 +146,33 @@ function fontAttributes(fonts: DocxTheme["documentDefaults"]["fonts"]) {
     hAnsi: fonts.latin,
     eastAsia: fonts.eastAsia,
     cs: fonts.latin,
+  };
+}
+
+function themeFontOptions(fonts: DocxTheme["documentDefaults"]["fonts"]) {
+  return {
+    ...fonts,
+    complexScript: fonts.latin,
+    scripts: Object.fromEntries(
+      THEME_SCRIPT_CODES.map((script) => [
+        script,
+        EAST_ASIAN_SCRIPTS.has(script) ? fonts.eastAsia : fonts.latin,
+      ]),
+    ),
+  };
+}
+
+function documentTheme(theme: DocxTheme) {
+  const headings =
+    theme.styles.title?.fonts ??
+    theme.styles.h1?.fonts ??
+    theme.documentDefaults.fonts;
+  return {
+    name: "Pilcrow",
+    fonts: {
+      headings: themeFontOptions(headings),
+      body: themeFontOptions(theme.documentDefaults.fonts),
+    },
   };
 }
 
@@ -708,6 +786,7 @@ export class DocumentBuilder {
       title: this.documentTitle,
       creator: this.documentAuthor,
       description: this.documentDescription,
+      theme: documentTheme(this.theme),
       styles: createStyles(this.theme),
       numbering: createNumbering(this.theme),
       sections: [

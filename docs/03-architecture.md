@@ -69,7 +69,7 @@ Markdown -> HTML       Typst source      Python / TypeScript
   },
   "fontRoles": {
     "body": {
-      "latin": "timesNewRoman",
+      "latin": "liberationSerif",
       "cjk": "dreamHanSerif",
       "generic": "serif"
     }
@@ -357,8 +357,11 @@ Python 和 TypeScript 两个 builder 提供同构能力：
 - 正文没有 `asciiTheme` 等主题字体属性覆盖显式字体名
 - 标题没有 DOCX 默认模板带入的彩色边框
 
-如果两个库生成的 `styles.xml` 和 `theme1.xml` 仍产生明显差异，再增加共享 OOXML
-样式包做后处理。后处理应替换样式部件，不重写正文 XML。
+两个 builder 都会显式设置文档默认字体，并重写模板自带的 `theme1.xml` 字体方案：
+标题主题为 Liberation Sans + 梦源黑体 CN，正文主题为 Liberation Serif +
+梦源宋体 CN。其他文种槽位也落到 Liberation，东亚文种槽位落到对应梦源字体，
+避免模板残留的旧字体映射进入新文档。契约测试会检查主题中只出现这四个目标
+family。当前不替换整个样式包，也不重写正文 XML。
 
 LibreOffice 在打开 DOCX 时会把梦源字体的通用 family name 映射到该 family 的
 默认常规面：正文实际使用 W8、正文粗体 W20，标题常规使用 W9、标题粗体 W21。
@@ -370,6 +373,8 @@ LibreOffice 在打开 DOCX 时会把梦源字体的通用 family name 映射到�
 ### 6.4 PDF 转换
 
 DOCX 统一通过 LibreOffice headless 转 PDF。LibreOffice 输出是视觉验收基准。
+可执行文件按 `SOFFICE_BIN`、macOS 应用包、`PATH`、项目内置路径的顺序查找。
+这样既允许 CI 显式覆盖，也避免误用环境注入的包装脚本。
 
 如果 DOCX 需要交给 Word 用户，仍需接受 Word 与 LibreOffice 在断行、分页和表格
 高度上的差异。首版不承诺两者 PDF 完全相同。
@@ -403,8 +408,8 @@ Python API 在 `add_figure()` / `add_mermaid()` 上接受可选的 `width_mm`、
 映射均已通过 Fontconfig 和 Typst 检查：
 
 ```text
-Times New Roman          Times New Roman
-Arial                    Arial
+Liberation Serif         Liberation Serif
+Liberation Sans          Liberation Sans
 梦源宋体 CN              Dream Han Serif
 梦源黑体 CN              Dream Han Sans
 Maple Mono NF CN         Maple Mono NF

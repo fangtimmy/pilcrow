@@ -48,8 +48,8 @@
   --pc-syntax-type: #953800;
   --pc-syntax-property: #116329;
   --pc-syntax-meta: #0969DA;
-  --pc-font-body: "Times New Roman", "Liberation Serif", "Pilcrow Body CJK", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "serif";
-  --pc-font-heading: "Arial", "Liberation Sans", "Pilcrow Heading CJK", "Source Han Sans SC", "Noto Sans CJK SC", "Heiti SC", "sans-serif";
+  --pc-font-body: "Liberation Serif", "Pilcrow Body CJK", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "serif";
+  --pc-font-heading: "Liberation Sans", "Pilcrow Heading CJK", "Source Han Sans SC", "Noto Sans CJK SC", "Heiti SC", "sans-serif";
   --pc-font-mono: "Maple Mono NF CN", "monospace";
   --pc-title-font-family: var(--pc-font-heading);
   --pc-title-font-size: 18pt;

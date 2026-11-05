@@ -7,9 +7,9 @@ import { pathToFileURL } from "node:url";
 function findSoffice(): string {
   const candidates = [
     process.env.SOFFICE_BIN,
+    "/Applications/LibreOffice.app/Contents/MacOS/soffice",
     Bun.which("libreoffice"),
     Bun.which("soffice"),
-    "/Applications/LibreOffice.app/Contents/MacOS/soffice",
     resolve(import.meta.dir, "../../../tools/bin/soffice"),
   ];
   for (const candidate of candidates) {

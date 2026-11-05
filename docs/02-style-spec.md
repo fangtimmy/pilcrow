@@ -29,13 +29,13 @@
 ### 3.1 正文
 
 ```text
-西文首选    Times New Roman
+西文首选    Liberation Serif
 中文首选    梦源宋体 CN
 中文回退    Source Han Serif SC, Noto Serif CJK SC, Songti SC
 ```
 
 CSS、Typst 和 DOCX 采用“西文字体优先、中文字体回退”的映射，使英文、数字和常见
-西文标点使用 Times New Roman，中文字符使用梦源宋体 CN。
+西文标点使用 Liberation Serif，中文字符使用梦源宋体 CN。
 
 DOCX 必须分别设置 `ascii`、`hAnsi`、`eastAsia` 和必要的 `cs` 字体属性，不能只设置
 一个字体名。
@@ -43,7 +43,7 @@ DOCX 必须分别设置 `ascii`、`hAnsi`、`eastAsia` 和必要的 `cs` 字体�
 ### 3.2 标题
 
 ```text
-西文首选    Arial
+西文首选    Liberation Sans
 中文首选    梦源黑体 CN
 中文回退    Source Han Sans SC, Noto Sans CJK SC, Heiti SC
 ```
@@ -71,8 +71,8 @@ Courier New。
 | 正文中文粗体 | 梦源宋体 CN W19 | `Pilcrow Body CJK` | Dream Han Serif | `DreamHanSerifCN-W19` |
 | 标题中文常规 | 梦源黑体 CN W8 | `Pilcrow Heading CJK` | Dream Han Sans | `DreamHanSansCN-W8` |
 | 标题中文粗体 | 梦源黑体 CN W21 | `Pilcrow Heading CJK` | Dream Han Sans | `DreamHanSansCN-W21` |
-| 正文西文 | Times New Roman | 直接使用 | Times New Roman | 系统字体面 |
-| 标题西文 | Arial | 直接使用 | Arial | 系统字体面 |
+| 正文西文 | Liberation Serif | 直接使用 | Liberation Serif | 系统字体面 |
+| 标题西文 | Liberation Sans | 直接使用 | Liberation Sans | 系统字体面 |
 | 代码 | Maple Mono NF CN | 直接使用 | Maple Mono NF | `MapleMono-NF-CN-Regular` |
 
 Chromium 将字体族名 `梦源宋体 CN` 解析为默认 W4，而不是正文目标 W7。因此生成
@@ -90,8 +90,8 @@ Typst 适配层使用 `721` 命中 W21；正文粗体 W19 注册为 700，可继
 
 构建前必须检测实际内部 family name。至少检查：
 
-- `Times New Roman`
-- `Arial`
+- `Liberation Serif`
+- `Liberation Sans`
 - 梦源宋体 CN
 - 梦源黑体 CN
 - `Maple Mono NF CN`
@@ -105,7 +105,7 @@ Chromium CDP 检查实际 PostScript 名，不能只看 `fc-match` 的结果。
 | 参数 | 值 |
 | --- | --- |
 | 字号 | 10.5pt（五号） |
-| 西文字体 | Times New Roman |
+| 西文字体 | Liberation Serif |
 | 中文字体 | 梦源宋体 CN |
 | 行距 | 1.5 倍 |
 | 目标基线间距 | 18.9pt |
@@ -148,7 +148,7 @@ DOCX 若直接写 `line="360"` 和 `lineRule="auto"`，Word/LibreOffice 会按�
 
 标题均不使用首行缩进。标题后应尽量跟随至少一行正文，避免标题孤立在页底。
 
-文档标题是独立语义角色，不与一级标题复用字号。副标题使用黑体 + Arial，
+文档标题是独立语义角色，不与一级标题复用字号。副标题使用黑体 + Liberation Sans，
 字重 400。
 
 ## 6. 列表
@@ -233,7 +233,7 @@ DOCX 若直接写 `line="360"` 和 `lineRule="auto"`，Word/LibreOffice 会按�
 ### 10.2 Mermaid 图表
 
 - 白底黑字，黑色节点边框和连线。
-- 图表字体栈为 Arial + 梦源黑体 CN，基础字号 14px。
+- 图表字体栈为 Liberation Sans + 梦源黑体 CN，基础字号 14px。
 - SVG 使用自身固有宽高，最大宽度 160mm，最大高度 205mm。
 - 只等比缩小，不拉伸小图，不添加边框、阴影或彩色节点。
 - 图表作为图片参与流式排版，图注沿用普通图片规则。
@@ -247,7 +247,7 @@ DOCX 若直接写 `line="360"` 和 `lineRule="auto"`，Word/LibreOffice 会按�
 - 行内公式与正文共享行距，不额外增加底色。
 - 独立公式居中显示，段前和段后各 6pt。
 - 独立公式不使用编号。
-- 首版不强制把数学字体绑定到 Times New Roman。
+- 首版不强制把数学字体绑定到 Liberation Serif。
 - Markdown 默认使用 KaTeX 渲染，Typst 使用原生数学排版。
 - DOCX 优先尝试原生 OMML，失败时允许图片降级。
 

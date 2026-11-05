@@ -10,7 +10,7 @@
     <rect x="310" y="185" width="280" height="70"/>
     <rect x="350" y="295" width="200" height="45"/>
   </g>
-  <g fill="#000000" font-family="Arial, sans-serif" font-size="19" text-anchor="middle">
+  <g fill="#000000" font-family="Liberation Sans, sans-serif" font-size="19" text-anchor="middle">
     <text x="140" y="92">Markdown</text>
     <text x="350" y="92">Typst</text>
     <text x="560" y="92">DOCX Python</text>

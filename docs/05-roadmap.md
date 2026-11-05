@@ -15,7 +15,7 @@
 
 状态：已完成
 
-- 实现字体检测，确认梦源宋体、梦源黑体、Times New Roman、Arial 和
+- 实现字体检测，确认梦源宋体、梦源黑体、Liberation Serif、Liberation Sans 和
   Maple Mono NF CN 的实际 family name。
 - 定义 `theme.json` schema。
 - 实现 CSS、Typst、Lumis 和 DOCX 所需的最小令牌生成。
@@ -26,8 +26,8 @@
 实测映射：
 
 ```text
-Times New Roman          Times New Roman
-Arial                    Arial
+Liberation Serif         Liberation Serif
+Liberation Sans          Liberation Sans
 梦源宋体 CN              Dream Han Serif
 梦源黑体 CN              Dream Han Sans
 Maple Mono NF CN         Maple Mono NF
@@ -96,14 +96,14 @@ Maple Mono NF CN         Maple Mono NF
 验收结果：
 
 - `bun run specimen:docx-python` 生成 3 页 A4 DOCX 和 PDF。
-- `Normal` 样式使用 Times New Roman + 梦源宋体 CN、10.5pt、378 twips 固定
+- `Normal` 样式使用 Liberation Serif + 梦源宋体 CN、10.5pt、378 twips 固定
   行距、420 twips 首行缩进和两端对齐；PDF 正文基线间距为 18.9pt。
-- 标题样式使用 Arial + 梦源黑体 CN，标题粗体、字号和段前后距来自共享主题。
+- 标题样式使用 Liberation Sans + 梦源黑体 CN，标题粗体、字号和段前后距来自共享主题。
 - 三个列表使用真实 Word 编号定义；表格为三线表，表格题注和后文样式正常。
 - 单格表格代码框使用 Maple Mono NF CN，图片、图注和分隔线均正常。
 - 二次方程公式以原生 OMML 输出；修复 `m:box` 与根指数后，分式、根号和上下标
   在 LibreOffice PDF 中完整显示。
-- PDF 嵌入 Times New Roman、Arial、Maple Mono NF CN、梦源宋体 W8/W20 和
+- PDF 嵌入 Liberation Serif、Liberation Sans、Maple Mono NF CN、梦源宋体 W8/W20 和
   梦源黑体 W9/W21；无 Calibri/Carlito 回退。
 
 ## P5：TypeScript DOCX

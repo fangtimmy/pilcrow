@@ -15,7 +15,7 @@
   },
   "documentDefaults": {
     "fonts": {
-      "latin": "Times New Roman",
+      "latin": "Liberation Serif",
       "eastAsia": "梦源宋体 CN"
     },
     "sizePt": 10.5,
@@ -100,7 +100,7 @@
       "name": "Normal",
       "type": "paragraph",
       "fonts": {
-        "latin": "Times New Roman",
+        "latin": "Liberation Serif",
         "eastAsia": "梦源宋体 CN"
       },
       "sizePt": 10.5,
@@ -124,7 +124,7 @@
       "name": "Title",
       "type": "paragraph",
       "fonts": {
-        "latin": "Arial",
+        "latin": "Liberation Sans",
         "eastAsia": "梦源黑体 CN"
       },
       "sizePt": 18,
@@ -148,7 +148,7 @@
       "name": "Subtitle",
       "type": "paragraph",
       "fonts": {
-        "latin": "Arial",
+        "latin": "Liberation Sans",
         "eastAsia": "梦源黑体 CN"
       },
       "sizePt": 12,
@@ -172,7 +172,7 @@
       "name": "Heading 1",
       "type": "paragraph",
       "fonts": {
-        "latin": "Arial",
+        "latin": "Liberation Sans",
         "eastAsia": "梦源黑体 CN"
       },
       "sizePt": 16,
@@ -196,7 +196,7 @@
       "name": "Heading 2",
       "type": "paragraph",
       "fonts": {
-        "latin": "Arial",
+        "latin": "Liberation Sans",
         "eastAsia": "梦源黑体 CN"
       },
       "sizePt": 14,
@@ -220,7 +220,7 @@
       "name": "Heading 3",
       "type": "paragraph",
       "fonts": {
-        "latin": "Arial",
+        "latin": "Liberation Sans",
         "eastAsia": "梦源黑体 CN"
       },
       "sizePt": 12,
@@ -244,7 +244,7 @@
       "name": "Heading 4",
       "type": "paragraph",
       "fonts": {
-        "latin": "Arial",
+        "latin": "Liberation Sans",
         "eastAsia": "梦源黑体 CN"
       },
       "sizePt": 10.5,
@@ -268,7 +268,7 @@
       "name": "List Paragraph",
       "type": "paragraph",
       "fonts": {
-        "latin": "Times New Roman",
+        "latin": "Liberation Serif",
         "eastAsia": "梦源宋体 CN"
       },
       "sizePt": 10.5,
@@ -293,7 +293,7 @@
       "name": "Pilcrow Quote",
       "type": "paragraph",
       "fonts": {
-        "latin": "Times New Roman",
+        "latin": "Liberation Serif",
         "eastAsia": "梦源宋体 CN"
       },
       "sizePt": 10.5,
@@ -363,7 +363,7 @@
       "name": "Pilcrow Table Text",
       "type": "paragraph",
       "fonts": {
-        "latin": "Times New Roman",
+        "latin": "Liberation Serif",
         "eastAsia": "梦源宋体 CN"
       },
       "sizePt": 10,
@@ -387,7 +387,7 @@
       "name": "Pilcrow Table Caption",
       "type": "paragraph",
       "fonts": {
-        "latin": "Times New Roman",
+        "latin": "Liberation Serif",
         "eastAsia": "梦源宋体 CN"
       },
       "sizePt": 9,
@@ -411,7 +411,7 @@
       "name": "Pilcrow Figure Caption",
       "type": "paragraph",
       "fonts": {
-        "latin": "Times New Roman",
+        "latin": "Liberation Serif",
         "eastAsia": "梦源宋体 CN"
       },
       "sizePt": 9,
@@ -435,7 +435,7 @@
       "name": "Pilcrow Meta",
       "type": "paragraph",
       "fonts": {
-        "latin": "Times New Roman",
+        "latin": "Liberation Serif",
         "eastAsia": "梦源宋体 CN"
       },
       "sizePt": 9,
@@ -459,7 +459,7 @@
       "name": "Pilcrow Figure",
       "type": "paragraph",
       "fonts": {
-        "latin": "Times New Roman",
+        "latin": "Liberation Serif",
         "eastAsia": "梦源宋体 CN"
       },
       "sizePt": 10.5,
@@ -483,7 +483,7 @@
       "name": "Pilcrow Math",
       "type": "paragraph",
       "fonts": {
-        "latin": "Times New Roman",
+        "latin": "Liberation Serif",
         "eastAsia": "梦源宋体 CN"
       },
       "sizePt": 10.5,
@@ -507,7 +507,7 @@
       "name": "Pilcrow Rule",
       "type": "paragraph",
       "fonts": {
-        "latin": "Times New Roman",
+        "latin": "Liberation Serif",
         "eastAsia": "梦源宋体 CN"
       },
       "sizePt": 1,
@@ -536,7 +536,7 @@
       "name": "Pilcrow Hyperlink",
       "type": "character",
       "fonts": {
-        "latin": "Times New Roman",
+        "latin": "Liberation Serif",
         "eastAsia": "梦源宋体 CN"
       },
       "sizePt": 10.5,
@@ -549,7 +549,7 @@
   },
   "table": {
     "fonts": {
-      "latin": "Times New Roman",
+      "latin": "Liberation Serif",
       "eastAsia": "梦源宋体 CN"
     },
     "sizePt": 10,

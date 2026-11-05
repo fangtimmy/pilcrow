@@ -74,8 +74,8 @@
 | 正文行距 | 目标基线距离 18.9pt（办公文档 1.5 倍行距） |
 | 首行缩进 | 2 个字符，即 21pt |
 | 正文对齐 | 两端对齐 |
-| 正文字体 | Times New Roman + 梦源宋体 CN |
-| 标题字体 | Arial + 梦源黑体 CN |
+| 正文字体 | Liberation Serif + 梦源宋体 CN |
+| 标题字体 | Liberation Sans + 梦源黑体 CN |
 | 代码字体 | Maple Mono NF CN |
 | 页面 | A4、25mm 页边距 |
 | 颜色 | 黑、白、规定的中性灰和固定语法高亮色 |

@@ -67,41 +67,39 @@
     ]
   },
   "fontFamilies": {
-    "timesNewRoman": {
-      "label": "Times New Roman",
+    "liberationSerif": {
+      "label": "Liberation Serif",
       "required": true,
       "fontconfigNames": [
-        "Times New Roman"
+        "Liberation Serif"
       ],
       "typstNames": [
-        "Times New Roman"
+        "Liberation Serif"
       ],
       "cssStack": [
-        "Times New Roman",
         "Liberation Serif"
       ],
       "typstStack": [
-        "Times New Roman"
+        "Liberation Serif"
       ],
-      "docxName": "Times New Roman"
+      "docxName": "Liberation Serif"
     },
-    "arial": {
-      "label": "Arial",
+    "liberationSans": {
+      "label": "Liberation Sans",
       "required": true,
       "fontconfigNames": [
-        "Arial"
+        "Liberation Sans"
       ],
       "typstNames": [
-        "Arial"
+        "Liberation Sans"
       ],
       "cssStack": [
-        "Arial",
         "Liberation Sans"
       ],
       "typstStack": [
-        "Arial"
+        "Liberation Sans"
       ],
-      "docxName": "Arial"
+      "docxName": "Liberation Sans"
     },
     "dreamHanSerif": {
       "label": "梦源宋体 CN",
@@ -210,12 +208,12 @@
   },
   "fontRoles": {
     "body": {
-      "latin": "timesNewRoman",
+      "latin": "liberationSerif",
       "cjk": "dreamHanSerif",
       "generic": "serif"
     },
     "heading": {
-      "latin": "arial",
+      "latin": "liberationSans",
       "cjk": "dreamHanSans",
       "generic": "sans-serif"
     },

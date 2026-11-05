@@ -27,13 +27,13 @@
     meta: "#0969DA",
   ),
   font: (
-    body: ("Times New Roman", "Dream Han Serif", "Songti SC",),
-    heading: ("Arial", "Dream Han Sans", "Heiti SC",),
+    body: ("Liberation Serif", "Dream Han Serif", "Songti SC",),
+    heading: ("Liberation Sans", "Dream Han Sans", "Heiti SC",),
     mono: ("Maple Mono NF",),
   ),
   typography: (
     title: (
-      font: ("Arial", "Dream Han Sans", "Heiti SC",),
+      font: ("Liberation Sans", "Dream Han Sans", "Heiti SC",),
       size: 18pt,
       lineHeight: 1.25,
       lineHeightPt: 22.5pt,
@@ -45,7 +45,7 @@
       firstLineIndent: 0pt,
     ),
     subtitle: (
-      font: ("Arial", "Dream Han Sans", "Heiti SC",),
+      font: ("Liberation Sans", "Dream Han Sans", "Heiti SC",),
       size: 12pt,
       lineHeight: 1.3,
       lineHeightPt: 15.6pt,
@@ -57,7 +57,7 @@
       firstLineIndent: 0pt,
     ),
     h1: (
-      font: ("Arial", "Dream Han Sans", "Heiti SC",),
+      font: ("Liberation Sans", "Dream Han Sans", "Heiti SC",),
       size: 16pt,
       lineHeight: 1.3,
       lineHeightPt: 20.8pt,
@@ -69,7 +69,7 @@
       firstLineIndent: 0pt,
     ),
     h2: (
-      font: ("Arial", "Dream Han Sans", "Heiti SC",),
+      font: ("Liberation Sans", "Dream Han Sans", "Heiti SC",),
       size: 14pt,
       lineHeight: 1.3,
       lineHeightPt: 18.2pt,
@@ -81,7 +81,7 @@
       firstLineIndent: 0pt,
     ),
     h3: (
-      font: ("Arial", "Dream Han Sans", "Heiti SC",),
+      font: ("Liberation Sans", "Dream Han Sans", "Heiti SC",),
       size: 12pt,
       lineHeight: 1.3,
       lineHeightPt: 15.6pt,
@@ -93,7 +93,7 @@
       firstLineIndent: 0pt,
     ),
     h4: (
-      font: ("Arial", "Dream Han Sans", "Heiti SC",),
+      font: ("Liberation Sans", "Dream Han Sans", "Heiti SC",),
       size: 10.5pt,
       lineHeight: 1.3,
       lineHeightPt: 13.65pt,
@@ -105,7 +105,7 @@
       firstLineIndent: 0pt,
     ),
     body: (
-      font: ("Times New Roman", "Dream Han Serif", "Songti SC",),
+      font: ("Liberation Serif", "Dream Han Serif", "Songti SC",),
       size: 10.5pt,
       lineHeight: 1.8,
       lineHeightPt: 18.9pt,
@@ -117,7 +117,7 @@
       firstLineIndent: 21pt,
     ),
     list: (
-      font: ("Times New Roman", "Dream Han Serif", "Songti SC",),
+      font: ("Liberation Serif", "Dream Han Serif", "Songti SC",),
       size: 10.5pt,
       lineHeight: 1.8,
       lineHeightPt: 18.9pt,
@@ -131,7 +131,7 @@
       leftIndent: 21pt,
     ),
     quote: (
-      font: ("Times New Roman", "Dream Han Serif", "Songti SC",),
+      font: ("Liberation Serif", "Dream Han Serif", "Songti SC",),
       size: 10.5pt,
       lineHeight: 1.8,
       lineHeightPt: 18.9pt,
@@ -148,7 +148,7 @@
       borderColor: "#000000",
     ),
     caption: (
-      font: ("Times New Roman", "Dream Han Serif", "Songti SC",),
+      font: ("Liberation Serif", "Dream Han Serif", "Songti SC",),
       size: 9pt,
       lineHeight: 1.3,
       lineHeightPt: 11.7pt,
@@ -185,7 +185,7 @@
       paddingLeft: 8pt,
     ),
     table: (
-      font: ("Times New Roman", "Dream Han Serif", "Songti SC",),
+      font: ("Liberation Serif", "Dream Han Serif", "Songti SC",),
       size: 10pt,
       lineHeight: 1.3,
       lineHeightPt: 13pt,

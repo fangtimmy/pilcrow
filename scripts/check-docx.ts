@@ -6,6 +6,9 @@ import { PROJECT_ROOT } from "../renderers/docx-typescript/src/theme";
 type Theme = {
   styleIds: Record<string, string>;
   syntaxHighlighting: Record<string, string>;
+  documentDefaults: {
+    fonts: { latin: string; eastAsia: string };
+  };
   styles: Record<
     string,
     {
@@ -81,6 +84,7 @@ function checkDocument(path: string, theme: Theme): void {
   assert(existsSync(path), `Missing DOCX: ${path}`);
   const documentXml = unzipPart(path, "word/document.xml");
   const stylesXml = unzipPart(path, "word/styles.xml");
+  const themeXml = unzipPart(path, "word/theme/theme1.xml");
   const label = basename(path);
 
   const page = tag(documentXml, "w:pgSz");
@@ -109,12 +113,50 @@ function checkDocument(path: string, theme: Theme): void {
   );
   const defaultFonts = tag(defaults, "w:rFonts");
   assert(
-    attribute(defaultFonts, "w:ascii") === "Times New Roman",
+    attribute(defaultFonts, "w:ascii") === "Liberation Serif",
     `${label}: default Latin font`,
   );
   assert(
     attribute(defaultFonts, "w:eastAsia") === "梦源宋体 CN",
     `${label}: default CJK font`,
+  );
+
+  const majorFont = themeXml.match(
+    /<a:majorFont>([\s\S]*?)<\/a:majorFont>/,
+  )?.[1];
+  const minorFont = themeXml.match(
+    /<a:minorFont>([\s\S]*?)<\/a:minorFont>/,
+  )?.[1];
+  assert(majorFont, `${label}: missing heading theme font`);
+  assert(minorFont, `${label}: missing body theme font`);
+  assert(
+    /<a:latin typeface="Liberation Sans"/.test(majorFont),
+    `${label}: heading theme Latin font`,
+  );
+  assert(
+    /<a:ea typeface="梦源黑体 CN"/.test(majorFont),
+    `${label}: heading theme CJK font`,
+  );
+  assert(
+    /<a:latin typeface="Liberation Serif"/.test(minorFont),
+    `${label}: body theme Latin font`,
+  );
+  assert(
+    /<a:ea typeface="梦源宋体 CN"/.test(minorFont),
+    `${label}: body theme CJK font`,
+  );
+  const allowedThemeFonts = new Set([
+    theme.documentDefaults.fonts.latin,
+    theme.documentDefaults.fonts.eastAsia,
+    theme.styles.title?.fonts?.latin,
+    theme.styles.title?.fonts?.eastAsia,
+  ]);
+  const unexpectedThemeFont = [
+    ...themeXml.matchAll(/\btypeface="([^"]+)"/g),
+  ].find((match) => !allowedThemeFonts.has(match[1]!))?.[1];
+  assert(
+    unexpectedThemeFont === undefined,
+    `${label}: unexpected theme font ${unexpectedThemeFont}`,
   );
 
   for (const [role, spec] of Object.entries(theme.styles)) {
@@ -227,9 +269,9 @@ function checkPdf(path: string): void {
     "DreamHanSerifCN-W20",
     "DreamHanSansCN-W9",
     "DreamHanSansCN-W21",
-    "TimesNewRomanPSMT",
-    "ArialMT",
-    "Arial-BoldMT",
+    "LiberationSerif",
+    "LiberationSans",
+    "LiberationSans-Bold",
     "MapleMono-NF-CN-Regular",
   ]) {
     assert(fonts.includes(required), `${basename(path)}: missing ${required}`);

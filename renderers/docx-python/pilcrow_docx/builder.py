@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import tempfile
@@ -18,6 +19,7 @@ from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
+from lxml import etree
 
 from .highlight import highlight_code
 from .math import latex_to_omml
@@ -64,6 +66,9 @@ ALIGNMENTS = {
     "both": WD_ALIGN_PARAGRAPH.JUSTIFY,
 }
 
+DRAWING_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
+EAST_ASIAN_SCRIPTS = {"Jpan", "Hang", "Hans", "Hant", "Bopo"}
+
 
 def _hex_color(value: str) -> str:
     return value.lstrip("#").upper()
@@ -92,6 +97,53 @@ def _set_language(rpr: object, language: dict[str, str]) -> None:
         rpr.append(lang)
     lang.set(qn("w:val"), language["latin"])
     lang.set(qn("w:eastAsia"), language["eastAsia"])
+
+
+def _configure_theme_fonts(
+    theme_part: object,
+    headings: dict[str, str],
+    body: dict[str, str],
+) -> None:
+    root = etree.fromstring(theme_part.blob)
+    font_scheme = root.find(f".//{{{DRAWING_NS}}}fontScheme")
+    if font_scheme is None:
+        raise RuntimeError("DOCX theme is missing a font scheme")
+    font_scheme.set("name", "Pilcrow")
+
+    for collection_name, fonts in (
+        ("majorFont", headings),
+        ("minorFont", body),
+    ):
+        collection = font_scheme.find(f"{{{DRAWING_NS}}}{collection_name}")
+        if collection is None:
+            raise RuntimeError(f"DOCX theme is missing {collection_name}")
+        for element_name, typeface in (
+            ("latin", fonts["latin"]),
+            ("ea", fonts["eastAsia"]),
+            ("cs", fonts["latin"]),
+        ):
+            element = collection.find(f"{{{DRAWING_NS}}}{element_name}")
+            if element is None:
+                element = etree.SubElement(
+                    collection,
+                    f"{{{DRAWING_NS}}}{element_name}",
+                )
+            element.set("typeface", typeface)
+        for element in collection.findall(f"{{{DRAWING_NS}}}font"):
+            script = element.get("script")
+            typeface = (
+                fonts["eastAsia"]
+                if script in EAST_ASIAN_SCRIPTS
+                else fonts["latin"]
+            )
+            element.set("typeface", typeface)
+
+    theme_part._blob = etree.tostring(
+        root,
+        xml_declaration=True,
+        encoding="UTF-8",
+        standalone=True,
+    )
 
 
 def _add_cjk_paragraph_properties(p_pr: object) -> None:
@@ -328,6 +380,7 @@ class DocumentBuilder:
         self.document = Document()
         self.styles_by_id: dict[str, object] = {}
         self._configure_page()
+        self._configure_theme()
         self._configure_document_defaults()
         self._configure_styles()
         self.numbering = NumberingManager(self.document, self.theme)
@@ -350,6 +403,17 @@ class DocumentBuilder:
         section.right_margin = Pt(twips_to_pt(page["marginsTwips"]["right"]))
         section.bottom_margin = Pt(twips_to_pt(page["marginsTwips"]["bottom"]))
         section.left_margin = Pt(twips_to_pt(page["marginsTwips"]["left"]))
+
+    def _configure_theme(self) -> None:
+        for relationship in self.document.part.rels.values():
+            if relationship.reltype == RT.THEME:
+                _configure_theme_fonts(
+                    relationship.target_part,
+                    self.theme["styles"]["title"]["fonts"],
+                    self.theme["documentDefaults"]["fonts"],
+                )
+                return
+        raise RuntimeError("DOCX package is missing a theme part")
 
     def _find_style(self, style_id: str):
         for style in self.document.styles:
@@ -763,9 +827,10 @@ class DocumentBuilder:
 
 def find_soffice() -> str:
     candidates = [
+        os.environ.get("SOFFICE_BIN"),
+        "/Applications/LibreOffice.app/Contents/MacOS/soffice",
         shutil.which("libreoffice"),
         shutil.which("soffice"),
-        "/Applications/LibreOffice.app/Contents/MacOS/soffice",
         str(PROJECT_ROOT / "tools" / "bin" / "soffice"),
     ]
     for candidate in candidates:

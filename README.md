@@ -26,7 +26,7 @@ bun run verify
 ```
 
 所需系统工具为 `typst`、`fc-list`、Chromium 和 LibreOffice，所需字体为本项目
-主题中列出的 Times New Roman、Arial、Maple Mono NF CN 和梦源宋体/黑体。
+主题中列出的 Liberation Serif、Liberation Sans、Maple Mono NF CN 和梦源宋体/黑体。
 `fonts:strict` 检查 fontconfig 和 Typst，`fonts:chrome` 检查 Chromium 中的实际
 字体面；`bun run check` 会依次执行两项检查。四条路径统一使用
 [Lumis](https://lumis.sh/) 的 Tree-sitter 语义作用域：JavaScript/TypeScript
@@ -84,6 +84,7 @@ specimens/output/specimen-mermaid-docx-typescript.pdf
 - [数学公式策略](docs/04-math.md)
 - [实施路线](docs/05-roadmap.md)
 - [一致性验收](docs/06-acceptance.md)
+- [CI 环境准备](docs/07-ci-environment.md)
 - [主题源说明](theme/README.md)
 - [样张内容规范](specimens/content-spec.md)
 

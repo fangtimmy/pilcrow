@@ -41,8 +41,8 @@ Typst 是否都能找到主题声明的字体。`fonts:chrome` 使用 Chromium C
 | 正文中文 W7/W19 | 梦源宋体 CN | `Pilcrow Body CJK` | Dream Han Serif |
 | 标题中文 W8/W21 | 梦源黑体 CN | `Pilcrow Heading CJK` | Dream Han Sans |
 | 代码 | Maple Mono NF CN | 直接使用 | Maple Mono NF |
-| 正文西文 | Times New Roman | 直接使用 | Times New Roman |
-| 标题西文 | Arial | 直接使用 | Arial |
+| 正文西文 | Liberation Serif | 直接使用 | Liberation Serif |
+| 标题西文 | Liberation Sans | 直接使用 | Liberation Sans |
 
 梦源字体族包含多个字重，Chromium 对裸 family name 会选择非目标字重。生成 CSS
 通过 `cssFaces` 中的具体 `local()` 名称和 `postScriptName` 固定实际字体面。

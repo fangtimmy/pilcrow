@@ -92,8 +92,8 @@ LibreOffice DOCX：
 代码        MapleMono-NF-CN-Regular
 ```
 
-两份 DOCX 生成的 PDF 在正文和标题中嵌入 Times New Roman、Times New Roman
-Italic、Arial、Arial Bold、Maple Mono NF CN 和梦源字体面，没有 Calibri、
+两份 DOCX 生成的 PDF 在正文和标题中嵌入 Liberation Serif、Liberation Serif
+Italic、Liberation Sans、Liberation Sans Bold、Maple Mono NF CN 和梦源字体面，没有 Calibri、
 Carlito 或 PingFang 回退。LibreOffice 对梦源通用 family name 选择一个相邻字重
 面，属于已记录的引擎差异，不影响正文 10.5pt、标题层级、粗体和西文斜体关系。
 
@@ -107,7 +107,7 @@ Carlito 或 PingFang 回退。LibreOffice 对梦源通用 family name 选择一�
 共同资产契约：
 
 - SVG 不含 `foreignObject`、CSS 变量或页面依赖。
-- SVG 根节点有明确固有宽高和 Arial + 梦源黑体字体栈。
+- SVG 根节点有明确固有宽高和 Liberation Sans + 梦源黑体字体栈。
 - Markdown HTML 包含两个 `mermaid-diagram` figure，并把 SVG 复制到
   `assets/mermaid/`。
 - Typst 以毫米尺寸嵌入同一 SVG，不拉伸小图。
@@ -165,8 +165,8 @@ A4 PDF，两个 Mermaid fence 均被替换为 SVG，中文节点、判断框、�
   纯文本，但样张使用的 TypeScript 在四条路径中均能识别。
 - 代码块允许跨页；超长代码跨页后的边框连续性不在当前样张验收范围内。
 - Mermaid SVG 的图形几何来自同一资产，但图中文字最终由 SVG 渲染器选择字体面。
-  Typst 可能使用 `ArialUnicodeMS`，LibreOffice 可能使用 `PingFangSC` 处理中文
-  图表标签；这不影响正文和标题的字体契约。
+  Typst 与 LibreOffice 可能选择不同的系统中文字体处理图表标签；这不影响正文和
+  标题的字体契约。
 - Pele/Resvg/LibreOffice 的抗锯齿和字形栅格化不完全相同，但图表边界和节点位置
   来自同一 SVG。
 - Markdown 普通图片用 CSS 最大宽高表达边界，DOCX 和 Typst 写最终显示尺寸；

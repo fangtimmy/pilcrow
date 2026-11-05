@@ -56,7 +56,7 @@ function checkStaticSvg(svg: string, label: string): void {
   assert(/\bwidth="\d+(?:\.\d+)?"/.test(svg), `${label}: SVG width`);
   assert(/\bheight="\d+(?:\.\d+)?"/.test(svg), `${label}: SVG height`);
   assert(
-    /font-family="Arial, Dream Han Sans CN/.test(svg),
+    /font-family="Liberation Sans, Dream Han Sans CN/.test(svg),
     `${label}: SVG diagram font`,
   );
 }
@@ -197,7 +197,7 @@ const pdfTargets: PdfTarget[] = [
       PROJECT_ROOT,
       "specimens/output/specimen-mermaid-markdown.pdf",
     ),
-    fonts: ["DreamHanSerifCN-W7", "DreamHanSansCN-W8", "ArialMT"],
+    fonts: ["DreamHanSerifCN-W7", "DreamHanSansCN-W8", "LiberationSans"],
   },
   {
     label: "Typst",
@@ -205,7 +205,7 @@ const pdfTargets: PdfTarget[] = [
       PROJECT_ROOT,
       "specimens/output/specimen-mermaid-typst.pdf",
     ),
-    fonts: ["DreamHanSerifCN-W7", "DreamHanSansCN-W8", "ArialMT"],
+    fonts: ["DreamHanSerifCN-W7", "DreamHanSansCN-W8", "LiberationSans"],
   },
   {
     label: "Python DOCX",
@@ -213,7 +213,7 @@ const pdfTargets: PdfTarget[] = [
       PROJECT_ROOT,
       "specimens/output/specimen-mermaid-docx-python.pdf",
     ),
-    fonts: ["DreamHanSerifCN-W8", "DreamHanSansCN-W9", "ArialMT"],
+    fonts: ["DreamHanSerifCN-W8", "DreamHanSansCN-W9", "LiberationSans"],
   },
   {
     label: "TypeScript DOCX",
@@ -221,7 +221,7 @@ const pdfTargets: PdfTarget[] = [
       PROJECT_ROOT,
       "specimens/output/specimen-mermaid-docx-typescript.pdf",
     ),
-    fonts: ["DreamHanSerifCN-W8", "DreamHanSansCN-W9", "ArialMT"],
+    fonts: ["DreamHanSerifCN-W8", "DreamHanSansCN-W9", "LiberationSans"],
   },
 ];
 
