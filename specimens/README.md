@@ -4,11 +4,12 @@
 内容，不把样张当作统一内容源。
 
 ```sh
-bun run specimen:all
 bun run verify
 ```
 
-产物写到 `outputs/specimens/`，不提交到 Git。
+`verify` 会构建默认主题和 `modern-web` 的样张。只重建默认样张时可运行
+`bun run specimen:all` 或 `bun run specimen:modern-web`。产物统一写到
+`outputs/specimens/`，不提交到 Git。
 
 ## 内容覆盖
 

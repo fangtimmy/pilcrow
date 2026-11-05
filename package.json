@@ -16,12 +16,19 @@
     "specimen:typst": "bun run build:typst specimens/typst/specimen.typ outputs/specimens/specimen-typst.pdf",
     "specimen:docx": "bun run build:docx specimens/docx/specimen.ts outputs/specimens/specimen-docx.docx --pdf",
     "specimen:all": "bun run specimen:markdown && bun run specimen:typst && bun run specimen:docx",
+    "specimen:modern-web": "bun run specimen:modern-web:markdown && bun run specimen:modern-web:typst && bun run specimen:modern-web:docx",
+    "specimen:modern-web:markdown": "bun run build:markdown specimens/markdown/specimen.md outputs/specimens/specimen-markdown-modern-web --theme modern-web",
+    "specimen:modern-web:typst": "bun run build:typst specimens/typst/specimen.typ outputs/specimens/specimen-typst-modern-web.pdf --theme modern-web",
+    "specimen:modern-web:docx": "bun run build:docx specimens/docx/specimen.ts outputs/specimens/specimen-docx-modern-web.docx --pdf --theme modern-web",
     "verify:pdf": "bun run tests/contracts/pdf.ts",
     "verify:docx": "bun run tests/contracts/docx.ts",
+    "verify:docx:modern-web": "bun run tests/contracts/docx.ts --theme modern-web outputs/specimens/specimen-docx-modern-web.docx",
     "verify:mermaid": "bun run tests/contracts/mermaid.ts",
     "verify:figures": "bun run tests/contracts/figure-size.ts",
+    "verify:modern-web": "bun run tests/contracts/modern-web.ts && bun run verify:docx:modern-web",
     "check": "bun run theme:check && bun run fonts:check && bun run typecheck",
-    "verify": "bun run check && bun run verify:pdf && bun run verify:docx && bun run verify:mermaid && bun run verify:figures"
+    "verify:artifacts": "bun run verify:pdf && bun run verify:docx && bun run verify:mermaid && bun run verify:figures && bun run verify:modern-web",
+    "verify": "bun run check && bun run specimen:all && bun run specimen:modern-web && bun run verify:artifacts"
   },
   "devDependencies": {
     "@types/bun": "latest",

@@ -40,13 +40,11 @@ Markdown 不是其他格式的内容源。各渲染器共享主题、样式语�
 
 ```sh
 bun install
-bun run check
-bun run specimen:all
 bun run verify
 ```
 
 `bun run check` 检查主题生成物、共享字体目录和 TypeScript。
-`bun run verify` 检查已经生成的样张；它不会自动构建。
+`bun run verify` 会先重建默认主题和 `modern-web` 的三份样张，再检查当前产物。
 
 ## 渲染器
 
@@ -115,11 +113,11 @@ Mermaid 缓存位于 `outputs/cache/mermaid/`，缓存的哈希包含源码和�
 
 ```sh
 bun run check       # 主题、字体、TypeScript
-bun run verify      # 已生成样张的 PDF、DOCX、Mermaid、图片尺寸契约
+bun run verify      # 重建两套主题样张并运行全部契约
 ```
 
-验收脚本从当前主题读取页面尺寸、字体角色和排版参数，不要求仓库默认字体。更换
-字体后，重新生成样张并运行 `bun run verify`。
+验收脚本从对应主题读取页面尺寸、字体角色和排版参数，不绑定某一套主题。更换
+字体或渲染器版本后直接运行 `bun run verify`。
 
 ## 文档
 

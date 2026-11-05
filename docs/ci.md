@@ -8,8 +8,6 @@
 在无图形界面的 CI 中完成：
 
 ```sh
-bun run check
-bun run specimen:all
 bun run verify
 ```
 
@@ -77,7 +75,6 @@ CI 应固定 Bun、Typst、Chrome 和 LibreOffice 的版本或基础镜像，以
 ```sh
 bun run fonts:check
 bun run check
-bun run specimen:all
 bun run verify
 ```
 
@@ -85,11 +82,10 @@ bun run verify
 
 - `fonts:check` 能找到共享字体目录中的全部字体。
 - `check` 无失败。
-- `specimen:all` 生成 Markdown、Typst 和 DOCX 三份完整样张。
-- `verify` 无失败。
+- `verify` 从当前源码重建两套主题样张，并全部检查通过。
 - 构建过程没有字体、图片或资源缺失警告。
 
-若更换字体或渲染器版本，必须重新生成样张后再运行 `verify`。
+`verify` 自带重新构建，不需要先单独运行 `specimen:all`。
 
 ## Agent 禁止事项
 
@@ -99,4 +95,4 @@ bun run verify
 - 不添加平台专用的硬编码可执行文件路径。
 - 不把 CI 安装步骤写成项目运行时的隐式依赖。
 - 不在 `themes/generated/` 中手工修补生成物。
-- 不在没有重新生成样张的情况下声称 `verify` 通过。
+- 不用 `verify:artifacts` 的结果代替完整的 `verify`。

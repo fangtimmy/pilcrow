@@ -5,7 +5,11 @@ import {
   buildDocxTheme,
   type DocxTheme,
 } from "../../renderers/docx/theme";
-import { loadTheme, PROJECT_ROOT } from "../../core/theme";
+import {
+  DEFAULT_THEME_ID,
+  loadTheme,
+  PROJECT_ROOT,
+} from "../../core/theme";
 import { assert, passedChecks, unzipPart } from "./harness";
 
 function escapeRegExp(value: string): string {
@@ -225,18 +229,29 @@ function checkDocument(path: string, theme: DocxTheme): void {
   }
 }
 
+let themeId = DEFAULT_THEME_ID;
+const docxPaths: string[] = [];
 const args = Bun.argv.slice(2);
-const docxPaths = args.length
-  ? args.map((path) => resolve(path))
+for (let index = 0; index < args.length; index += 1) {
+  const argument = args[index]!;
+  if (argument === "--theme") {
+    themeId = args[index + 1] ?? themeId;
+    index += 1;
+  } else {
+    docxPaths.push(resolve(argument));
+  }
+}
+const targets = docxPaths.length
+  ? docxPaths
   : [
       resolve(PROJECT_ROOT, "outputs/specimens/specimen-docx.docx"),
     ];
-const theme = buildDocxTheme(await loadTheme());
+const theme = buildDocxTheme(await loadTheme(themeId));
 
-for (const docxPath of docxPaths) {
+for (const docxPath of targets) {
   checkDocument(docxPath, theme);
 }
 
 console.log(
-  `DOCX contract: ${passedChecks()} checks passed for ${docxPaths.length} files.`,
+  `DOCX contract: ${passedChecks()} checks passed for ${targets.length} files.`,
 );

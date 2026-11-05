@@ -57,7 +57,7 @@ function buildSyntaxTheme(theme: Theme): SyntaxTheme {
   const highlights: LumisTheme["highlights"] = {
     normal: {
       fg: resolveColor(theme, "text"),
-      bg: resolveColor(theme, "page"),
+      bg: resolveColor(theme, theme.typography.codeBlock.background),
     },
   };
   const categories = new Map<string, SyntaxCategory>();
