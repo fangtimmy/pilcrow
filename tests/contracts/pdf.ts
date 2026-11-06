@@ -99,6 +99,24 @@ for (const target of targets) {
   );
 
   const fullBbox = run(["pdftotext", "-bbox", target.path, "-"]);
+  if (label === "specimen-markdown.pdf") {
+    const inlineLabel = fullBbox.match(
+      /<word\b[^>]*xMax="([^"]+)"[^>]*>使用主题链接色，行内公式<\/word>/,
+    );
+    assert(inlineLabel, `${label}: missing inline math label`);
+    const inlineLabelEnd = inlineLabel.index! + inlineLabel[0].length;
+    const firstInlineMath = fullBbox
+      .slice(inlineLabelEnd)
+      .match(/<word\b[^>]*xMin="([^"]+)"[^>]*>E<\/word>/);
+    assert(firstInlineMath, `${label}: missing inline math`);
+    const inlineGap =
+      Number(firstInlineMath[1]) - Number(inlineLabel[1]);
+    assert(
+      inlineGap < 5,
+      `${label}: inline math has ${inlineGap.toFixed(3)}pt leading gap`,
+    );
+  }
+
   const codeLineYs = ["target:", "outputDir:", "strictFonts:"].map(
     (word) => {
       const match = fullBbox.match(

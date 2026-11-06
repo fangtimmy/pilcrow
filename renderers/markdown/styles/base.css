@@ -299,12 +299,14 @@ body {
 
 .content eq {
   display: inline-block;
+  text-indent: 0;
 }
 
 .content eqn {
   display: block;
   margin: var(--pc-math-space-before) 0 var(--pc-math-space-after);
   text-align: var(--pc-math-display-align);
+  text-indent: 0;
   break-inside: avoid;
 }
 
