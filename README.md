@@ -9,36 +9,28 @@ Markdown 不是其他格式的内容源。各渲染器共享主题、字体映�
 ## 安装
 
 需要 Bun、Typst、Chrome 或 Chromium、LibreOffice、Fontconfig 和 Poppler。
-Bun 和 Typst 可由 `mise` 安装：
+
+示例安装命令片段：
 
 ```sh
+sudo apt install -y --no-install-recommends \
+  ca-certificates curl git unzip fontconfig poppler-utils chromium libreoffice-writer
 curl https://mise.run | sh
 mise use -g bun@latest typst@latest
 bun install
 ```
 
-Chrome、LibreOffice、Fontconfig 和 Poppler 使用系统包管理器安装。程序需要位于
-`PATH`；非标准位置可通过 `CHROME_PATH`、`SOFFICE_BIN`、`TYPST_BIN`、
-`FC_LIST_BIN` 和 `FC_MATCH_BIN` 指定。
+程序需要位于`PATH`；非标准位置可通过 `CHROME_PATH`、`SOFFICE_BIN`、`TYPST_BIN`、`FC_LIST_BIN` 和 `FC_MATCH_BIN` 指定。
 
-默认主题使用：
+默认主题使用的字体：
 
-| 字体 | 用途 | GitHub |
-| --- | --- | --- |
-| Liberation Serif / Liberation Sans | 西文正文和标题 | [liberationfonts/liberation-fonts](https://github.com/liberationfonts/liberation-fonts) |
-| 梦源宋体 CN / 梦源黑体 CN | 中文正文和标题 | [Pal3love/dream-han-cjk](https://github.com/Pal3love/dream-han-cjk) |
-| Maple Mono NF CN | 行内代码和代码块 | [subframe7536/maple-font](https://github.com/subframe7536/maple-font) |
+| 字体 | 用途 | 仓库 | 下载链接 |
+| --- | --- | --- | --- |
+| Liberation Serif / Liberation Sans | 西文正文和标题 | [liberationfonts/liberation-fonts](https://github.com/liberationfonts/liberation-fonts) | [liberation-fonts-ttf-2.1.5.tar.gz](https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-2.1.5.tar.gz) |
+| 梦源宋体 CN / 梦源黑体 CN | 中文正文和标题 | [Pal3love/dream-han-cjk](https://github.com/Pal3love/dream-han-cjk) | [DreamHanSerifCN.zip](https://github.com/Pal3love/dream-han-cjk/releases/latest/download/DreamHanSerifCN.zip)<br>[DreamHanSansCN.zip](https://github.com/Pal3love/dream-han-cjk/releases/latest/download/DreamHanSansCN.zip) |
+| Maple Mono NF CN | 行内代码和代码块 | [subframe7536/maple-font](https://github.com/subframe7536/maple-font) | [MapleMono-NF-CN.zip](https://github.com/subframe7536/maple-font/releases/latest/download/MapleMono-NF-CN.zip) |
 
-从各仓库的 Release 安装字体后刷新缓存：
-
-```sh
-fc-cache -f
-```
-
-字体不是项目锁定的资产。可以修改 [`core/fonts.ts`](core/fonts.ts) 和
-`themes/*.json` 使用已有字体。
-
-完整的 CI 安装命令见 [CI 环境准备](docs/ci.md)。
+字体不是项目锁定的资产。可以修改 [`core/fonts.ts`](core/fonts.ts) 和 `themes/*.json` 使用已有字体。
 
 ## 使用
 
@@ -79,6 +71,5 @@ bun run verify
 - [视觉规范](docs/style.md)
 - [技术架构](docs/architecture.md)
 - [数学公式](docs/math.md)
-- [CI 环境准备](docs/ci.md)
 - [主题源](themes/README.md)
 - [样张说明](specimens/README.md)
