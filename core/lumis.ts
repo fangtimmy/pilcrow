@@ -5,7 +5,9 @@ import {
   type Theme as LumisTheme,
 } from "@lumis-sh/lumis";
 import bash from "@lumis-sh/wasm-bash";
+import c from "@lumis-sh/wasm-c";
 import commentLanguage from "@lumis-sh/wasm-comment";
+import cpp from "@lumis-sh/wasm-cpp";
 import css from "@lumis-sh/wasm-css";
 import html from "@lumis-sh/wasm-html";
 import javascript from "@lumis-sh/wasm-javascript";
@@ -116,6 +118,10 @@ export function categoryForScope(
 }
 
 const LANGUAGE_ALIASES: Record<string, string> = {
+  "c++": "cpp",
+  "cc": "cpp",
+  "cxx": "cpp",
+  "hpp": "cpp",
   cjs: "javascript",
   html: "html",
   js: "javascript",
@@ -141,6 +147,8 @@ export function getLumisHighlighter(): Promise<Highlighter> {
       json,
       yaml,
       bash,
+      c,
+      cpp,
       css,
       html,
       typst,

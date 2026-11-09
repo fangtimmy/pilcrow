@@ -4,6 +4,9 @@ Markdown 经 Markdown-It 生成语义 HTML，再由 Chromium 打印为 PDF。
 
 - 样式来自 `themes/generated/<theme>/theme.css`。
 - 代码块使用统一 Lumis 主题。
+- 已注册的语言：`javascript` / `typescript` / `python` / `json` / `yaml` / `bash` /
+  `c` / `cpp` / `css` / `html` / `typst`（`c++`、`cc`、`cxx`、`hpp` 归到 `cpp`）。
+  其它语言按纯文本代码块输出。
 - 数学使用 KaTeX，字体和 CSS 复制到输出目录。
 - Mermaid fence 预渲染为静态 SVG。
 - 相对图片路径转换为本地 `file://` URL。

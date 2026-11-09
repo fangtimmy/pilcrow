@@ -7,7 +7,9 @@
         "@lumis-sh/lumis": "^0.10.2",
         "@lumis-sh/markdown-it-lumis": "^0.3.3",
         "@lumis-sh/wasm-bash": "^0.26.7",
+        "@lumis-sh/wasm-c": "^0.26.5",
         "@lumis-sh/wasm-comment": "^0.26.4",
+        "@lumis-sh/wasm-cpp": "^0.26.4",
         "@lumis-sh/wasm-css": "^0.26.5",
         "@lumis-sh/wasm-html": "^0.26.5",
         "@lumis-sh/wasm-javascript": "^0.26.4",
@@ -40,13 +42,13 @@
 
     "@lumis-sh/lumis-native-darwin-x64": ["@lumis-sh/lumis-native-darwin-x64@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-darwin-x64/-/lumis-native-darwin-x64-0.10.2.tgz", { "os": "darwin", "cpu": "x64" }, "sha512-YFhuTgtCTCpoKmkmqZxGz7KQe0m/skHF1FmomA9G6B8N+BidEpOV1B8q3jSwnp5k8ocIGf0ASGLpsPYyvwekcQ=="],
 
-    "@lumis-sh/lumis-native-linux-arm64-gnu": ["@lumis-sh/lumis-native-linux-arm64-gnu@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-linux-arm64-gnu/-/lumis-native-linux-arm64-gnu-0.10.2.tgz", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-kwuMulJH0gniQuNbsDI2B0qAO9xFABQoCj4j6dUXQwYSeY3la6rkSOyD1ny8/8jLMWLtH9RLOxJxltgRoiHCFw=="],
+    "@lumis-sh/lumis-native-linux-arm64-gnu": ["@lumis-sh/lumis-native-linux-arm64-gnu@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-linux-arm64-gnu/-/lumis-native-linux-arm64-gnu-0.10.2.tgz", { "os": "linux", "cpu": "arm64" }, "sha512-kwuMulJH0gniQuNbsDI2B0qAO9xFABQoCj4j6dUXQwYSeY3la6rkSOyD1ny8/8jLMWLtH9RLOxJxltgRoiHCFw=="],
 
-    "@lumis-sh/lumis-native-linux-arm64-musl": ["@lumis-sh/lumis-native-linux-arm64-musl@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-linux-arm64-musl/-/lumis-native-linux-arm64-musl-0.10.2.tgz", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-+5wPmVN+PPl5wtdyx3OABqBYnyOZkciGuAMmg3czdNqs9t4H3+CzfxcFcQM4NpLLa8TnYFariLEN2XqT9HvGOw=="],
+    "@lumis-sh/lumis-native-linux-arm64-musl": ["@lumis-sh/lumis-native-linux-arm64-musl@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-linux-arm64-musl/-/lumis-native-linux-arm64-musl-0.10.2.tgz", { "os": "linux", "cpu": "arm64" }, "sha512-+5wPmVN+PPl5wtdyx3OABqBYnyOZkciGuAMmg3czdNqs9t4H3+CzfxcFcQM4NpLLa8TnYFariLEN2XqT9HvGOw=="],
 
-    "@lumis-sh/lumis-native-linux-x64-gnu": ["@lumis-sh/lumis-native-linux-x64-gnu@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-linux-x64-gnu/-/lumis-native-linux-x64-gnu-0.10.2.tgz", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-UGt4qDgNuYASKkDgktvVfge3jfOWclCtfGU0YL4a0DWhabAy13vzyaq/eICU9c0tAn1v30bQ1KJd3C3PWj+lgA=="],
+    "@lumis-sh/lumis-native-linux-x64-gnu": ["@lumis-sh/lumis-native-linux-x64-gnu@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-linux-x64-gnu/-/lumis-native-linux-x64-gnu-0.10.2.tgz", { "os": "linux", "cpu": "x64" }, "sha512-UGt4qDgNuYASKkDgktvVfge3jfOWclCtfGU0YL4a0DWhabAy13vzyaq/eICU9c0tAn1v30bQ1KJd3C3PWj+lgA=="],
 
-    "@lumis-sh/lumis-native-linux-x64-musl": ["@lumis-sh/lumis-native-linux-x64-musl@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-linux-x64-musl/-/lumis-native-linux-x64-musl-0.10.2.tgz", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-8mFzww2fPppq+Fo+tgYHnJzZoDKR5dowzwtO6rgaGD6C+6Uz4oBtAuhaan3QO1CI9oaLFHD4bDkUF9lRB5803w=="],
+    "@lumis-sh/lumis-native-linux-x64-musl": ["@lumis-sh/lumis-native-linux-x64-musl@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-linux-x64-musl/-/lumis-native-linux-x64-musl-0.10.2.tgz", { "os": "linux", "cpu": "x64" }, "sha512-8mFzww2fPppq+Fo+tgYHnJzZoDKR5dowzwtO6rgaGD6C+6Uz4oBtAuhaan3QO1CI9oaLFHD4bDkUF9lRB5803w=="],
 
     "@lumis-sh/lumis-native-win32-arm64-msvc": ["@lumis-sh/lumis-native-win32-arm64-msvc@0.10.2", "https://registry.npmmirror.com/@lumis-sh/lumis-native-win32-arm64-msvc/-/lumis-native-win32-arm64-msvc-0.10.2.tgz", { "os": "win32", "cpu": "arm64" }, "sha512-mTTsZm+yw7WkC3IdrWK872/xR7BKRHlcskUphuufhLBPA3U2svk8f4sFd6kkPs7k4rPzyfVoNbip62wb0wsPyA=="],
 
@@ -56,7 +58,11 @@
 
     "@lumis-sh/wasm-bash": ["@lumis-sh/wasm-bash@0.26.7", "https://registry.npmmirror.com/@lumis-sh/wasm-bash/-/wasm-bash-0.26.7.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-7trWhHl432vzhyftdwu5wTCl6n50SrjYkTkwNLJKa0exje7D2mrHFU4iQjyrFXvOP0bYiCfCSWmTOn4YF6HanA=="],
 
+    "@lumis-sh/wasm-c": ["@lumis-sh/wasm-c@0.26.5", "", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-uspNeFyqZsj4TPx+wSpC7XW8YPXVVkcV5F2ZzL8kVxINRO6rVHIcqXw6linpmLLOKDYSfK3tiLG00F2hBDYpQA=="],
+
     "@lumis-sh/wasm-comment": ["@lumis-sh/wasm-comment@0.26.4", "https://registry.npmmirror.com/@lumis-sh/wasm-comment/-/wasm-comment-0.26.4.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-Q6IVFnA5dIZDzr6/JoGstcRx8VFEXauO5hH/eC7m8a7ATrcYDqWmvYUPTioTHLgjurh7YaQ4a1lhAY6U/gwwag=="],
+
+    "@lumis-sh/wasm-cpp": ["@lumis-sh/wasm-cpp@0.26.4", "", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-TSUmApKkdI1fToWqSpdLGS8IOtMqqq+v/HXqrhD62hXeZbGBiY2zJ1cLV/+NHwccpX5KZ1lQcYVripotlY99Vg=="],
 
     "@lumis-sh/wasm-css": ["@lumis-sh/wasm-css@0.26.5", "https://registry.npmmirror.com/@lumis-sh/wasm-css/-/wasm-css-0.26.5.tgz", { "peerDependencies": { "@lumis-sh/lumis": ">=0.9.0" }, "optionalPeers": ["@lumis-sh/lumis"] }, "sha512-58W3GwhUu0J/Nwos9UMpfXCBpjTLKJREZK7TetYI9bWOCXswiI4Bf9D1K3TIWuEji/lw4+alStJdIQ2PjHms+g=="],
 
@@ -88,13 +94,13 @@
 
     "@resvg/resvg-js-linux-arm-gnueabihf": ["@resvg/resvg-js-linux-arm-gnueabihf@2.6.2", "https://registry.npmmirror.com/@resvg/resvg-js-linux-arm-gnueabihf/-/resvg-js-linux-arm-gnueabihf-2.6.2.tgz", { "os": "linux", "cpu": "arm" }, "sha512-YIV3u/R9zJbpqTTNwTZM5/ocWetDKGsro0SWp70eGEM9eV2MerWyBRZnQIgzU3YBnSBQ1RcxRZvY/UxwESfZIw=="],
 
-    "@resvg/resvg-js-linux-arm64-gnu": ["@resvg/resvg-js-linux-arm64-gnu@2.6.2", "https://registry.npmmirror.com/@resvg/resvg-js-linux-arm64-gnu/-/resvg-js-linux-arm64-gnu-2.6.2.tgz", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-zc2BlJSim7YR4FZDQ8OUoJg5holYzdiYMeobb9pJuGDidGL9KZUv7SbiD4E8oZogtYY42UZEap7dqkkYuA91pg=="],
+    "@resvg/resvg-js-linux-arm64-gnu": ["@resvg/resvg-js-linux-arm64-gnu@2.6.2", "https://registry.npmmirror.com/@resvg/resvg-js-linux-arm64-gnu/-/resvg-js-linux-arm64-gnu-2.6.2.tgz", { "os": "linux", "cpu": "arm64" }, "sha512-zc2BlJSim7YR4FZDQ8OUoJg5holYzdiYMeobb9pJuGDidGL9KZUv7SbiD4E8oZogtYY42UZEap7dqkkYuA91pg=="],
 
-    "@resvg/resvg-js-linux-arm64-musl": ["@resvg/resvg-js-linux-arm64-musl@2.6.2", "https://registry.npmmirror.com/@resvg/resvg-js-linux-arm64-musl/-/resvg-js-linux-arm64-musl-2.6.2.tgz", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-3h3dLPWNgSsD4lQBJPb4f+kvdOSJHa5PjTYVsWHxLUzH4IFTJUAnmuWpw4KqyQ3NA5QCyhw4TWgxk3jRkQxEKg=="],
+    "@resvg/resvg-js-linux-arm64-musl": ["@resvg/resvg-js-linux-arm64-musl@2.6.2", "https://registry.npmmirror.com/@resvg/resvg-js-linux-arm64-musl/-/resvg-js-linux-arm64-musl-2.6.2.tgz", { "os": "linux", "cpu": "arm64" }, "sha512-3h3dLPWNgSsD4lQBJPb4f+kvdOSJHa5PjTYVsWHxLUzH4IFTJUAnmuWpw4KqyQ3NA5QCyhw4TWgxk3jRkQxEKg=="],
 
-    "@resvg/resvg-js-linux-x64-gnu": ["@resvg/resvg-js-linux-x64-gnu@2.6.2", "https://registry.npmmirror.com/@resvg/resvg-js-linux-x64-gnu/-/resvg-js-linux-x64-gnu-2.6.2.tgz", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-IVUe+ckIerA7xMZ50duAZzwf1U7khQe2E0QpUxu5MBJNao5RqC0zwV/Zm965vw6D3gGFUl7j4m+oJjubBVoftw=="],
+    "@resvg/resvg-js-linux-x64-gnu": ["@resvg/resvg-js-linux-x64-gnu@2.6.2", "https://registry.npmmirror.com/@resvg/resvg-js-linux-x64-gnu/-/resvg-js-linux-x64-gnu-2.6.2.tgz", { "os": "linux", "cpu": "x64" }, "sha512-IVUe+ckIerA7xMZ50duAZzwf1U7khQe2E0QpUxu5MBJNao5RqC0zwV/Zm965vw6D3gGFUl7j4m+oJjubBVoftw=="],
 
-    "@resvg/resvg-js-linux-x64-musl": ["@resvg/resvg-js-linux-x64-musl@2.6.2", "https://registry.npmmirror.com/@resvg/resvg-js-linux-x64-musl/-/resvg-js-linux-x64-musl-2.6.2.tgz", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-UOf83vqTzoYQO9SZ0fPl2ZIFtNIz/Rr/y+7X8XRX1ZnBYsQ/tTb+cj9TE+KHOdmlTFBxhYzVkP2lRByCzqi4jQ=="],
+    "@resvg/resvg-js-linux-x64-musl": ["@resvg/resvg-js-linux-x64-musl@2.6.2", "https://registry.npmmirror.com/@resvg/resvg-js-linux-x64-musl/-/resvg-js-linux-x64-musl-2.6.2.tgz", { "os": "linux", "cpu": "x64" }, "sha512-UOf83vqTzoYQO9SZ0fPl2ZIFtNIz/Rr/y+7X8XRX1ZnBYsQ/tTb+cj9TE+KHOdmlTFBxhYzVkP2lRByCzqi4jQ=="],
 
     "@resvg/resvg-js-win32-arm64-msvc": ["@resvg/resvg-js-win32-arm64-msvc@2.6.2", "https://registry.npmmirror.com/@resvg/resvg-js-win32-arm64-msvc/-/resvg-js-win32-arm64-msvc-2.6.2.tgz", { "os": "win32", "cpu": "arm64" }, "sha512-7C/RSgCa+7vqZ7qAbItfiaAWhyRSoD4l4BQAbVDqRRsRgY+S+hgS3in0Rxr7IorKUpGE69X48q6/nOAuTJQxeQ=="],
 
